@@ -7,6 +7,8 @@
 # time the size is unchanged), so a sleeping laptop does not trip it. The `timeout 3000` inside the container did NOT protect
 # the 2026-11-17 pre-con pod: game 7 stalled before turn 1 and that timeout never fired (the container's clock does not
 # advance while the laptop sleeps). FORGE_POLL (default 30) is the poll interval in seconds.
+# FORGE_XMX caps the Java heap (e.g. 2560m). Unset, Java takes a quarter of RAM (3.9 GB here), and 13 pods at once ran the
+# machine out of memory on 2026-11-27 (the kernel killed the claude sessions that ran the queues, which took the pods down).
 # Needs the image: docker build -t btb-forge dev/tools/forge-sim
 W="$(pwd)/dev/tools/forge-sim/work"
 GAMES="$1"; LOG="$2"; shift 2
@@ -15,7 +17,7 @@ STALL="${FORGE_STALL:-600}"; POLL="${FORGE_POLL:-30}"
 NAME="btb-forge-run-$$"
 trap 'docker stop "$NAME" >/dev/null 2>&1' EXIT INT TERM
 : > "$LOG"
-docker run --rm --name "$NAME" -v "$W/decks:/root/.forge/decks/commander" btb-forge -c "cd /forge && timeout ${FORGE_TIMEOUT:-21600} java -Djava.awt.headless=true -jar forge-gui-desktop-2.0.16-jar-with-dependencies.jar sim -d $DECKS -f commander -n $GAMES $FORGE_OPTS 2>&1" > "$LOG" &
+docker run --rm --name "$NAME" -v "$W/decks:/root/.forge/decks/commander" btb-forge -c "cd /forge && timeout ${FORGE_TIMEOUT:-21600} java ${FORGE_XMX:+-Xmx$FORGE_XMX} -Djava.awt.headless=true -jar forge-gui-desktop-2.0.16-jar-with-dependencies.jar sim -d $DECKS -f commander -n $GAMES $FORGE_OPTS 2>&1" > "$LOG" &
 DPID=$!
 last=-1; idle=0
 while kill -0 "$DPID" 2>/dev/null; do
