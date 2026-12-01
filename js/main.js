@@ -294,6 +294,22 @@ async function regenerateWithMode(mode) {
 }
 
 // Combo build: the focus is already a finished "a~b~c" string, so set it directly (regenerateWithMode toggles a repeat pick off).
+// The themes whose owned cards fill the theme pool: the commander's detected themes, then any focused app-only theme
+// (APP_ONLY_THEMES: Lockdown), which otherwise gathered no cards and only nudged scores. Appended, so the detected themes
+// keep their ranks. Limited to app-only themes: adding every focused theme the detection lacks moved default builds
+// (Charix's Voltron + Equipment + Artifacts plan took more artifact filler and dropped Sol Ring, 2026-12-01).
+function withFocusThemes(commanderThemes, focus) {
+  const themes = Array.isArray(commanderThemes) ? [...commanderThemes] : [];
+  const have = new Set(themes.map((theme) => normalizeThemeName(theme)));
+  for (const theme of splitFocusThemes(focus)) {
+    if (theme && APP_ONLY_THEMES.has(normalizeThemeName(theme)) && !have.has(normalizeThemeName(theme))) {
+      themes.push(theme);
+      have.add(normalizeThemeName(theme));
+    }
+  }
+  return themes;
+}
+
 async function regenerateWithFocus(focus) {
   if (!currentRunContext) return;
   setCurrentThemeFocus(focus);
@@ -524,7 +540,7 @@ async function performBuildFromContextInner() {
   const themeCardNames = modePrefs.minimalBuild
     ? new Map()
     : await buildThemeCandidateNames(
-        commanderThemes,
+        withFocusThemes(commanderThemes, getCurrentThemeFocus()),
         collection,
         allOwnedCardData,
         commanders.colors,

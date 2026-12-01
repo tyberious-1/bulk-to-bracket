@@ -940,6 +940,21 @@ function detectCardTags(card) {
 
   if (text.includes("ninjutsu")) tags.push("ninjutsu");
 
+  // Lockdown: an opposing permanent stays on the battlefield but stops working (Kasmina's Transmutation, Frozen in Ice,
+  // Minimus Containment). A commander held this way never returns to the command zone, so it cannot simply be recast.
+  // Effects that end "until end of turn" (Turn to Frog) are combat tricks, and a card that strips its own abilities when it
+  // returns (Hellcat, Retched Wretch) has no "enchanted" or "target" subject, so neither counts.
+  if (!/enchant creature you control/.test(text) && (
+    /enchanted (?:creature|permanent|artifact)[^.]*\blos(?:es|e) all (?:other )?abilities/.test(text) ||
+    /enchanted creature can't attack or block/.test(text) ||
+    /enchanted (?:creature|permanent)[^.]*doesn't untap/.test(text) ||
+    /creatures with [^.]*counters on them lose all abilities/.test(text) ||
+    (/target (?:creature|permanent|nonland permanent)[^.]*\blos(?:es|e) all abilities/.test(text) &&
+      !/loses all abilities[^.]*until end of turn|until end of turn, target[^.]*loses all abilities/.test(text)))
+  ) {
+    tags.push("lockdown");
+  }
+
   // Taking someone else's permanent, whether it stays taken or not.
   if (
     text.includes("gain control of") ||
@@ -1006,7 +1021,7 @@ const DETECTABLE_CARD_TAGS = new Set([
   "sagas", "cascade", "amass", "mutate", "discover", "affinity", "populate",
   "the ring tempts you", "extra combats", "extra turns", "storm", "dungeon",
   "dredge", "descend", "explore", "x spells", "burn", "discard", "etb", "clones",
-  "toughness matters", "defenders", "power matters", ...THEME_TEXT_READER_TAGS
+  "toughness matters", "defenders", "power matters", "lockdown", ...THEME_TEXT_READER_TAGS
 ]);
 
 // strategyProfile's wants* flags are an ambient signal: what this

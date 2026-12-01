@@ -128,6 +128,17 @@ const TRIBAL_PLURAL_ALIASES = {
   warlocks: "warlock tribal"
 };
 
+// Every theme the app can read from card text on its own, whatever EDHREC lists for a commander. The theme pickers offer
+// these after EDHREC's themes, so a plan nobody has posted (Charix as Lockdown) can still be built from the collection.
+// Each name resolves through getThemeAliases to tags detectCardTags produces.
+const APP_THEMES = [
+  "+1/+1 counters", "artifacts", "aristocrats", "auras", "blink", "burn", "card draw", "clones", "control", "counterspells",
+  "defenders", "discard", "enchantress", "equipment", "etb", "extra combats", "extra turns", "go wide", "graveyard",
+  "group hug", "hatebears", "infect", "lands matter", "lifegain", "lockdown", "mill", "ninjutsu", "power matters",
+  "proliferate", "reanimator", "sacrifice", "sagas", "spell copy", "spellslinger", "theft", "tokens",
+  "toughness matters", "unblockable", "vehicles", "voltron", "wheels", "x spells"
+];
+
 function getThemeAliases(theme) {
   const normalized = normalizeThemeName(theme);
   const aliases = new Set([normalized]);
@@ -194,7 +205,8 @@ function getThemeAliases(theme) {
     "power": ["power matters"],
     "go wide": ["gowide", "tokens"],
     "prison": ["hatebears"],
-    "counterspells": ["counterspells", "control"]
+    "counterspells": ["counterspells", "control"],
+    "lockdown": ["lockdown"]
   };
 
   // Keys are written the way EDHREC prints a theme ("+1/+1 counters"), but the lookup uses the normalized name, which
@@ -869,7 +881,7 @@ async function findThemeCandidates(
   // Pass three: what EDHREC's own theme page says the theme is. The only one
   // of the three that can describe a theme with no name in the rules text.
   const exemplarNames = themeCardLists?.[normalizeThemeName(theme)] || [];
-  if (exemplarNames.length < 6) return matches;
+  if (exemplarNames.length < 6) return addTagThemeMatches(theme, matches, collectionData, allOwnedCardData, commanderColors);
 
   const exemplarData = await fetchCardDataBatchWithProgress(
     exemplarNames.slice(0, THEME_EXEMPLAR_LIMIT),
@@ -880,6 +892,27 @@ async function findThemeCandidates(
     matches.add(name);
   }
 
+  return addTagThemeMatches(theme, matches, collectionData, allOwnedCardData, commanderColors);
+}
+
+// Themes the app invented: no EDHREC page, no Scryfall tag, no name in the rules text. Only the app's own card reader can
+// find their cards.
+const APP_ONLY_THEMES = new Set(["lockdown"]);
+
+// Pass four: the app's own card reader (detectCardTags), for an app-only theme (Lockdown, picked from the full theme
+// list), where the first three passes find nothing and the focus would pull no cards. Limited to app-only themes on
+// purpose: run for every short theme, it moved all 13 sample builds offline, where the harness has no Scryfall pass.
+function addTagThemeMatches(theme, matches, collectionData, allOwnedCardData, commanderColors) {
+  if (!APP_ONLY_THEMES.has(normalizeThemeName(theme))) return matches;
+  const aliases = getThemeAliases(theme).filter((alias) => DETECTABLE_CARD_TAGS.has(alias));
+  if (!aliases.length) return matches;
+  for (const entry of getCollectionEntries(collectionData)) {
+    const card = allOwnedCardData.get(entry.normalizedName);
+    if (!card) continue;
+    if (getCardType(card).includes("land")) continue;
+    if (!legalForCommander(card.colors, commanderColors, card)) continue;
+    if (detectCardTags(card).some((tag) => aliases.includes(tag))) matches.add(entry.normalizedName);
+  }
   return matches;
 }
 
