@@ -67,11 +67,17 @@ function renderPriorityButtons(commanderThemes = [], allOwnedCardData = null, ed
 
   const allThemes = Array.from(new Set([...topThemes, ...otherThemes]));
 
+  // Themes the app reads from card text that EDHREC does not list for this commander: offered last, so a plan nobody has
+  // posted can still be picked (the user, 2026-12-01: listing only EDHREC's themes is limiting).
+  const listedKeys = new Set(allThemes.map((theme) => normalizeThemeName(theme)));
+  const appThemes = (typeof APP_THEMES !== "undefined" ? APP_THEMES : [])
+    .filter((theme) => !listedKeys.has(normalizeThemeName(theme)));
+
   // EDHREC names strategy-level themes ("Aggro", "Combo") that no card carries
   // a signal for, and any collection can simply lack a theme's cards. Either
   // way the rebuild returns the same deck, so say so up front rather than let
   // the click look broken.
-  const supportedThemes = getSupportedThemes(allThemes, allOwnedCardData);
+  const supportedThemes = getSupportedThemes([...allThemes, ...appThemes], allOwnedCardData);
 
   const topButtons = topThemes.map((theme) => {
     const supported = supportedThemes.has(theme);
@@ -82,6 +88,12 @@ function renderPriorityButtons(commanderThemes = [], allOwnedCardData = null, ed
       title: supported ? "" : "No cards in your collection match this theme"
     };
   });
+
+  const appOptions = appThemes.map((theme) => ({
+    mode: `theme:${theme}`,
+    label: formatThemeLabel(theme),
+    disabled: !supportedThemes.has(theme)
+  }));
 
   const otherOptions = otherThemes.map((theme) => {
     const supported = supportedThemes.has(theme);
@@ -95,6 +107,9 @@ function renderPriorityButtons(commanderThemes = [], allOwnedCardData = null, ed
   // Every theme EDHREC lists for the commander can go in a combo, the long tail included; unsupported ones stay greyed out.
   const comboOptions = [...topThemes.map((theme) => ({ theme, supported: supportedThemes.has(theme) })),
     ...otherThemes.map((theme) => ({ theme, supported: supportedThemes.has(theme) }))];
+  const comboAppOptions = appThemes.map((theme) => ({ theme, supported: supportedThemes.has(theme) }));
+  const renderComboOption = (opt) => `
+              <option value="${escapeHtml(opt.theme)}" data-unsupported="${opt.supported ? "0" : "1"}" ${opt.supported ? "" : "disabled"}>${escapeHtml(formatThemeLabel(opt.theme))}</option>`;
 
   let html = `
     <div class="priority-section pick-mode-section">
@@ -106,13 +121,12 @@ function renderPriorityButtons(commanderThemes = [], allOwnedCardData = null, ed
     </div>
   `;
 
-  if (themePickMode === "combo" && comboOptions.length) {
+  if (themePickMode === "combo" && (comboOptions.length || comboAppOptions.length)) {
     const slot = (n) => `
           <select class="theme-dropdown combo-select" data-slot="${n}" aria-label="Combo theme ${n + 1}">
             <option value="">Theme ${n + 1}${n < 2 ? "" : " (optional)"}...</option>
-            ${comboOptions.map((opt) => `
-              <option value="${escapeHtml(opt.theme)}" data-unsupported="${opt.supported ? "0" : "1"}" ${opt.supported ? "" : "disabled"}>${escapeHtml(formatThemeLabel(opt.theme))}</option>
-            `).join("")}
+            ${comboOptions.map(renderComboOption).join("")}
+            ${comboAppOptions.length ? `<optgroup label="More themes (read from card text)">${comboAppOptions.map(renderComboOption).join("")}</optgroup>` : ""}
           </select>`;
     html += `
       <div class="priority-section combo-section">
@@ -137,7 +151,7 @@ function renderPriorityButtons(commanderThemes = [], allOwnedCardData = null, ed
     `;
   }
 
-  if (themePickMode === "single" && otherOptions.length) {
+  if (themePickMode === "single" && (otherOptions.length || appOptions.length)) {
     html += `
       <div class="priority-section">
         <div class="priority-section-label">Other Themes</div>
@@ -146,12 +160,14 @@ function renderPriorityButtons(commanderThemes = [], allOwnedCardData = null, ed
           ${otherOptions.map((opt) => `
             <option value="${escapeHtml(opt.mode)}" ${opt.disabled ? "disabled" : ""}>${escapeHtml(opt.label)}</option>
           `).join("")}
+          ${appOptions.length ? `<optgroup label="More themes (read from card text)">${appOptions.map((opt) => `
+            <option value="${escapeHtml(opt.mode)}" ${opt.disabled ? "disabled" : ""}>${escapeHtml(opt.label)}</option>`).join("")}</optgroup>` : ""}
         </select>
       </div>
     `;
   }
 
-  wrap.innerHTML = themePickMode === "single" && !topButtons.length && !otherOptions.length
+  wrap.innerHTML = themePickMode === "single" && !topButtons.length && !otherOptions.length && !appOptions.length
     ? html + '<div class="priority-section"><div class="priority-section-label">No themes detected</div></div>'
     : html;
 
