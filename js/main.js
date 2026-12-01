@@ -194,7 +194,8 @@ async function generateDeck() {
       allOwnedCardData,
       commanders.colors,
       commanders.primary.name,
-      !(edhrecTags && edhrecTags.length)
+      !(edhrecTags && edhrecTags.length),
+      getCommanderTextThemes([commanders.primary?.text, commanders.partner?.text])
     );
     // Start on the first plan the collection supports unless the player already picked one (the Theme tab can hand one over):
     // a blend of every theme serves no plan.

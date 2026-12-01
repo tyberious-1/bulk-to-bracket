@@ -128,6 +128,17 @@ runSuite("fallback-themes", {
     assertEqual(bySupport.map((p) => p.themes[0]), ["food", "spiders"]);
   },
 
+  "addCollectionPlans: a plan the commander's text names outranks a bigger pool, and text order breaks ties": function () {
+    // Slurrk + Alharu (2026-12-01): text about +1/+1 counters, yet Aristocrats (704 owned) beat +1/+1 Counters (509) on owned alone.
+    const { data } = ownedFixture([...many(12, spider), ...many(30, foodMaker)]);
+    const named = addCollectionPlans([], ["spiders", "food"], data, ["B", "G"], "Shelob", false, ["spiders"]);
+    assertEqual(named.map((p) => p.themes[0]), ["spiders", "food"]);
+    const both = addCollectionPlans([], ["food", "spiders"], data, ["B", "G"], "Shelob", false, ["spiders", "food"]);
+    assertEqual(both.map((p) => p.themes[0]), ["spiders", "food"]);
+    const none = addCollectionPlans([], ["spiders", "food"], data, ["B", "G"], "Shelob", false, []);
+    assertEqual(none.map((p) => p.themes[0]), ["food", "spiders"]);
+  },
+
   "pickDefaultPlanFocus: the first plan the collection supports, in the order given": function () {
     const plans = [
       { themes: ["a"], owned: 3, light: true },

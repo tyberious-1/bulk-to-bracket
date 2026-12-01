@@ -299,9 +299,19 @@ function buildComboPlan(themes, allOwnedCardData, commanderColors, commanderName
 // collection barely supports.
 const PLAN_MIN_FILL_OWNED = 5;
 
+// Position of the first of the commander's own words (getCommanderTextThemes, in reading order) that names one of the plan's
+// themes; Infinity when none does. Breaks ties between plans the text names equally often.
+function planTextRank(themes, textThemes) {
+  const signals = (textThemes || []).filter(Boolean);
+  for (let i = 0; i < signals.length; i++) if (planTextMatches(themes, [signals[i]])) return i;
+  return Infinity;
+}
+
 // keepOrder: the themes came ranked (the commander reading puts a named creature type first), so a build's default plan is the
-// first, not the one with the most owned cards. Themes counted from the pool have no ranking worth keeping and sort by owned.
-function addCollectionPlans(plans, detectedThemes, allOwnedCardData, commanderColors, commanderName = "", keepOrder = false) {
+// first, not the one with the most owned cards. Otherwise collection plans rank like EDHREC plans (buildPlanOptions): the ones
+// the commander's own words name first, then by which theme the text names first, then by owned. Sorting by owned alone made
+// Slurrk + Alharu, whose text is about +1/+1 counters, default to Aristocrats (704 owned) over +1/+1 Counters (509), 2026-12-01.
+function addCollectionPlans(plans, detectedThemes, allOwnedCardData, commanderColors, commanderName = "", keepOrder = false, textThemes = []) {
   const out = (plans || []).slice();
   if (out.length >= PLAN_MAX_OPTIONS) return out;
   const covered = new Set(out.flatMap((plan) => plan.themes.map((t) => normalizeThemeName(t))));
@@ -315,7 +325,13 @@ function addCollectionPlans(plans, detectedThemes, allOwnedCardData, commanderCo
     plan.fromCollection = true;
     extra.push(plan);
   }
-  if (!keepOrder) extra.sort((a, b) => b.owned - a.owned);
+  if (!keepOrder) {
+    for (const plan of extra) {
+      plan.textMatches = plan.owned >= PLAN_LIGHT_OWNED ? planTextMatches(plan.themes, textThemes) : 0;
+      plan.textRank = plan.textMatches ? planTextRank(plan.themes, textThemes) : Infinity;
+    }
+    extra.sort((a, b) => b.textMatches - a.textMatches || a.textRank - b.textRank || b.owned - a.owned);
+  }
   return out.concat(extra.slice(0, PLAN_MAX_OPTIONS - out.length));
 }
 
