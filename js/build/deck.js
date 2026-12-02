@@ -738,8 +738,24 @@ function buildDeckFromScoredPool(
           else if (role === "ramp") quality = pcRampQuality(source);
           else quality = 2;
         }
-        let adjusted = quality * 4 + supportRoleFit(source, role) - (Number(card.cmc) || 0) * 1.5 + Number(card.score || 0) / 40;
+        // an X spell lists mana value 1 or 2 but needs X of 3-4 to answer a threat
+        const xCost = source && role === "removal" && /\{x\}/i.test(String(card.manaCost || source.manaCost || (source.raw && source.raw.mana_cost) || source.mana_cost || "")) ? 3 : 0;
+        // sacrificing a creature or discarding a card to cast it is about two mana more (Bone Shards, Eaten Alive)
+        const extraCost = source && role === "removal" && /as an additional cost to cast this spell, [^.]*\b(?:sacrifice|discard|pay \{\d)/.test(getCardText(source)) ? 2 : 0;
+        // removal on an activated ability costs its activation too (Lunatic Pandora {6}, Barrels of Blasting Jelly {5})
+        // (every mana symbol of the activation, plus two for a discard: Sinister Concoction)
+        const actCosts = source && role === "removal" ? [...getCardText(source).matchAll(/(?:^|\n)([^:\n]*\{[^:\n]*):[^\n]*\b(?:destroy target|exile target|deals? \d+ damage to target)/g)].map((m) =>
+          [...m[1].matchAll(/\{([^}]+)\}/g)].reduce((n, x) => n + (/^\d+$/.test(x[1]) ? Number(x[1]) : /^[wubrgc]$/i.test(x[1]) ? 1 : 0), 0) + (/discard/.test(m[1]) ? 2 : 0)) : [];
+        const actCost = actCosts.length ? Math.min(...actCosts) : 0;
+        // an artifact or enchantment answer is as strong as creature removal (Seth 2026-11-05), but a deck needs creature
+        // answers too: past two of them, the next one counts half
+        if (role === "removal" && source && typeof removalKind === "function" && removalKind(source) === "permanent"
+          && deck.filter((d) => { const ds = getRedundancySource(d); return ds && removalKind(ds) === "permanent"; }).length >= 2) quality *= 0.5;
+        let adjusted = quality * 4 + supportRoleFit(source, role) - ((Number(card.cmc) || 0) + xCost + extraCost + actCost) * 1.5 + Number(card.score || 0) / 40;
         if (isPlanCard(card)) adjusted += 1;
+        // removal at instant speed answers an attacker or a fresh engine on another player's turn; the hand-built Evelyn
+        // (12/48 in pods) ran instant removal, the machine build (1/48) sorceries and auras
+        if (role === "removal" && source && (/instant/.test(String(getCardType(source)).toLowerCase()) || /^flash\b|\nflash\b/.test(getCardText(source)))) adjusted += 3;
         // Draw that the deck's own machine sets off (an attack or token trigger that draws) refills the hand while the
         // engine runs, the TMNT and Picard pattern; standalone draw does not grow with the deck.
         if (role === "draw" && webOn && source) adjusted += Math.min(12, webGainOf(source)) * 1.5;
