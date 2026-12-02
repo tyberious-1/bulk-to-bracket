@@ -106,7 +106,10 @@ function machineConsumes(card) {
       else if (/^whenever you draw/.test(clause)) out.push({ event: "draw", filter: [], weight: 1 });
       else if (/^whenever you discard/.test(clause)) out.push({ event: "discard", filter: [], weight: 1 });
       else if (/counters? (?:is|are) put on/.test(clause)) out.push({ event: "counter", filter: [], weight: 1 });
-      else if ((m = /^whenever you cast (?:a|an|your)? ?(.*?)spell/.exec(clause))) out.push({ event: "cast", filter: machineWords(m[1]), weight: 1 });
+      // a cast trigger narrowed after the word "spell" fires on few of the deck's spells: one that targets this card
+      // (heroic), one cast on an opponent's turn, one of mana value 4+ (Triton Fortune Hunter, Voracious Tome-Skimmer,
+      // Tanufel Rimespeaker drew under once a game in pods)
+      else if ((m = /^whenever you cast (?:a|an|your)? ?(.*?)spell/.exec(clause))) out.push({ event: "cast", filter: machineWords(m[1]), weight: /spells? (?:that targets|during an opponent|with (?:mana value|power|toughness) \d|with flash|from (?:exile|your graveyard|anywhere other))/.test(clause) ? 0.25 : 1 });
       else if (/cards? (?:leaves?|are put into) your graveyard|from your graveyard/.test(clause)) out.push({ event: "graveyard", filter: [], weight: 0.5 });
     } else {
       // payoffs that read board state other cards make

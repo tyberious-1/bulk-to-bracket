@@ -658,7 +658,7 @@ function buildDeckFromScoredPool(
     // Candidates: plan cards and every other owned card in the pools; the links decide, not the plan tags alone.
     const webOn = typeof getMachineProfile === "function" && options.webLinks !== false;
     const webPool = webOn ? allPools.flat() : planPool;
-    let webGainOf = null, webAdd = null, webSrc = null;
+    let webGainOf = null, webAdd = null, webSrc = null, webFedOf = null;
     if (webOn) {
       const src = (card) => getRedundancySource(card) || null;
       const cmdSources = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);
@@ -684,6 +684,8 @@ function buildDeckFromScoredPool(
         return g;
       };
       webAdd = (added) => { const as = src(added); if (as) addMember(as, 1); };
+      // only the links into the card's own triggers: how often its payoff (a draw engine's draw) is set off by the deck
+      webFedOf = (card) => { let g = 0; for (const need of getMachineProfile(card).consumes) { let fed = 0; for (const m of web.members) fed += machineFeeds(m, need); g += capped(fed) * need.weight; } return g; };
       webSrc = src;
     }
     const PC_WEB_OVER_CAP = 40;
@@ -734,7 +736,13 @@ function buildDeckFromScoredPool(
         let quality = 0;
         if (source && typeof removalKind === "function") {
           if (role === "removal") quality = REMOVAL_QUALITY[removalKind(source)] || 0;
-          else if (role === "draw") quality = pcDrawQuality(source);
+          else if (role === "draw") {
+            quality = pcDrawQuality(source);
+            // a draw engine is only as good as what sets it off in this deck: full engine value once the machine reader
+            // finds about six feeders, a cantrip's worth with none (Triton Fortune Hunter's heroic, Tanufel Rimespeaker's
+            // 4-drops in a 2.8-curve deck: picked as engines, they drew under once a game in pods)
+            if (webOn && quality === DRAW_QUALITY.engine && !pcIsImpulse(source)) quality = DRAW_QUALITY.cantrip + (DRAW_QUALITY.engine - DRAW_QUALITY.cantrip) * Math.min(1, webFedOf(source) / 6);
+          }
           else if (role === "ramp") quality = pcRampQuality(source);
           else quality = 2;
         }
