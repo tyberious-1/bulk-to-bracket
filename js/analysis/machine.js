@@ -15,6 +15,18 @@
 const MACHINE_FEEDER_FULL = 6;
 const MACHINE_FEEDER_EXTRA = 0.25;
 
+// How often a creature attacks in a four-player game: measured 2026-12-02 over 40 Forge pod logs (Hardest AI, all four
+// seats pooled), the share of creatures able to attack that did. Flat from turn 3 to 12. A card that pays off on attacks
+// gets about a third of a trigger per creature-turn, not one; enter and cast triggers always happen. Evasive creatures
+// attack more because they are safe to send. (Attackers then hit a player 80-90% of the time.)
+const MACHINE_ATTACK_RATE = { plain: 0.33, evasive: 0.42, flying: 0.58 };
+function machineEvasion(text, keywords) {
+  const kw = (keywords || []).map((k) => String(k).toLowerCase());
+  if (kw.includes("flying") || kw.includes("shadow")) return "flying";
+  if (["menace", "trample", "intimidate", "fear", "skulk"].some((k) => kw.includes(k)) || /~ can.t be blocked/.test(text)) return "evasive";
+  return "plain";
+}
+
 const MACHINE_TYPE_WORDS = ["creature", "artifact", "enchantment", "land", "planeswalker", "instant", "sorcery", "token", "nontoken", "legendary"];
 
 function machineWords(phrase) {
@@ -36,10 +48,11 @@ function machineProduces(card) {
   const subtypes = getCardSubtypes(card).map((s) => s.replace(/s$/, ""));
   const ownTypes = [...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes, "nontoken"];
   if (front.includes("land")) return out;   // every deck has lands; land drops are not a deck choice
-  if (front.includes("creature")) { add("enter", 1, ownTypes); add("attack", 1, ownTypes); add("dies", 0.5, ownTypes); }
+  const text = getCardText(card);
+  const attackRate = MACHINE_ATTACK_RATE[machineEvasion(text, (card.raw && card.raw.keywords) || card.keywords)];
+  if (front.includes("creature")) { add("enter", 1, ownTypes); add("attack", attackRate, ownTypes); add("dies", 0.5, ownTypes); }
   else add("enter", 1, ownTypes);
   add("cast", 1, front.includes("creature") ? ["creature", ...subtypes] : ["noncreature", ...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes]);
-  const text = getCardText(card);
   if (/\blifelink\b/.test(text)) add("lifegain", 1);
   for (const ab of getCardAbilities(card)) {
     const repeat = ab.kind === "activated" || (ab.kind === "triggered" && !/^when ~ enters/.test(ab.line)) ? 2 : 1;
@@ -51,7 +64,7 @@ function machineProduces(card) {
       const isCreatureToken = /creature/.test(tok ? tok[1] : "");
       add("token", repeat, ["token", ...words]);
       add("enter", repeat, ["token", ...words, ...(isCreatureToken ? ["creature"] : ["artifact"])]);
-      if (isCreatureToken) { add("attack", repeat * 0.5, ["token", "creature", ...words]); add("dies", repeat * 0.5, ["token", "creature", ...words]); }
+      if (isCreatureToken) { add("attack", repeat * 0.5 * MACHINE_ATTACK_RATE[/flying/.test(tok[1]) ? "flying" : /menace|trample/.test(tok[1]) ? "evasive" : "plain"], ["token", "creature", ...words]); add("dies", repeat * 0.5, ["token", "creature", ...words]); }
     }
     if (/\+1\/\+1 counters?\b/.test(line) && /\b(?:put|puts|enters? with|distribute|proliferate)\b/.test(line)) add("counter", repeat);
     if (/\bproliferate\b/.test(line)) add("counter", repeat);
