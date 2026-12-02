@@ -689,6 +689,12 @@ function buildDeckFromScoredPool(
       webSrc = src;
     }
     const PC_WEB_OVER_CAP = 40;
+    // Threats (machineIsThreat): a flat bonus until the deck holds PC_THREAT_TARGET of them (the hand-built Evelyn ran ~10)
+    const PC_THREAT_TARGET = 8;
+    const PC_THREAT_BONUS = Number(options.threatBonus ?? (typeof window !== "undefined" ? window.BTB_THREAT_BONUS : undefined) ?? 50);
+    const threatOn = webOn && typeof machineIsThreat === "function" && PC_THREAT_BONUS > 0;
+    const isThreat = (card) => machineIsThreat(webSrc(card) || card);
+    let threats = threatOn ? deck.filter(isThreat).length : 0;
     const WEB_LINK_WEIGHT = Number(options.webLinkWeight || (typeof window !== "undefined" && window.BTB_WEB_WEIGHT) || 6);
     let planned = 0;
     while (planned < planSlots) {
@@ -703,11 +709,13 @@ function buildDeckFromScoredPool(
           // builds averaged 2.5-2.7 mana against 3.0-3.3 for the friend decks, and rebuilt small after a wipe)
           - (curveHasRoom(curvePlan, curveCmcOf(card), card) ? 0 : (webOn ? PC_WEB_OVER_CAP : CURVE_OVER_CAP_COST))
           - (creatureShort && !isCreatureCard(card) ? 25 : 0)
-          + (webOn && webSrc(card) ? WEB_LINK_WEIGHT * webGainOf(webSrc(card)) : 0);
+          + (webOn && webSrc(card) ? WEB_LINK_WEIGHT * webGainOf(webSrc(card)) : 0)
+          + (threatOn && threats < PC_THREAT_TARGET && isThreat(card) ? PC_THREAT_BONUS : 0);
         if (adjusted > bestScore) { best = card; bestScore = adjusted; }
       }
       if (!best || !addCard(best, sourceOf(best))) break;
       if (webOn) webAdd(best);
+      if (threatOn && isThreat(best)) threats += 1;
       if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "pc-plan", score: webOn && webSrc(best) ? webGainOf(webSrc(best)) : 0 });
       planned += 1;
     }

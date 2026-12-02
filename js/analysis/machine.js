@@ -27,6 +27,18 @@ function machineEvasion(text, keywords) {
   return "plain";
 }
 
+// A threat: an evasive creature that is big (power 3+) or grows itself. The Forge AI attacks when it is safe, so in pods
+// these are the bodies that attack and deal the damage (48-game pods 2026-12-02: hand-built Evelyn, 12/48, dealt 31 a game,
+// most from Westgate Regent, Bloodthirsty Aerialist, Sengir Vampire, Immersturm Predator; the machine build, with as much
+// total power spread over small bodies, attacked on 24% of turns against 35% and dealt 19).
+function machineIsThreat(card) {
+  if (!card || !/creature/.test(getCardType(card).split("//")[0])) return false;
+  const text = getCardText(card);
+  if (machineEvasion(text, (card.raw && card.raw.keywords) || card.keywords) === "plain") return false;
+  const power = parseInt((card.raw && card.raw.power) != null ? card.raw.power : card.power, 10) || 0;
+  return power >= 3 || /\+1\/\+1 counters? on (?:~|this creature)\b/.test(text);
+}
+
 const MACHINE_TYPE_WORDS = ["creature", "artifact", "enchantment", "land", "planeswalker", "instant", "sorcery", "token", "nontoken", "legendary"];
 
 function machineWords(phrase) {
