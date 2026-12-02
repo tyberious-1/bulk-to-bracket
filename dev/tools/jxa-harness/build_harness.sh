@@ -34,6 +34,7 @@ scripts=(
   js/analysis/connections.js
   js/analysis/collection-summary.js
   js/analysis/terms.js
+  js/analysis/machine.js
   js/analysis/archetypes.js
   js/build/bottom-up-deck.js
   js/analysis/bottom-up.js

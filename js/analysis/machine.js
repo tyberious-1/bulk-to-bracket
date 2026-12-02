@@ -1,0 +1,146 @@
+// The machine reader: how the cards of a deck feed each other (Seth 2026-11-04 "the web", 2026-12-01 "a well-oiled
+// machine"). A link is an EVENT CHAIN, not shared words: one card does something (a token enters, a +1/+1 counter is
+// placed, a creature attacks, a creature dies, life is gained, a spell is cast) and another card's trigger or payoff
+// reads it. Sharing a creature type is not a link by itself; a Vampire is a link only to a card that does something
+// when a Vampire enters, attacks or dies.
+//
+// Checked against play: dev/tools/forge-sim/goldfish.js counts the links that actually fire in solo games (from Forge's
+// own card scripts); this reader must rank decks the way those in-play links do (TMNT lists far above builder Iroas).
+//
+// Pure functions over cards: no DOM, no network. Depends on: cards.js (getCardText, getCardType, getCardSubtypes),
+// abilities.js (getCardAbilities).
+
+// A consumer stops gaining much from more feeders after this many: redundancy is insurance (two engines, several
+// feeders), but the fifteenth token maker adds little to one token payoff.
+const MACHINE_FEEDER_FULL = 6;
+const MACHINE_FEEDER_EXTRA = 0.25;
+
+const MACHINE_TYPE_WORDS = ["creature", "artifact", "enchantment", "land", "planeswalker", "instant", "sorcery", "token", "nontoken", "legendary"];
+
+function machineWords(phrase) {
+  return String(phrase || "").replace(/\b(?:one or more|another|other|a|an|the|you control|under your control|and\/or|or|and|of|your)\b/g, " ")
+    .split(/[\s,]+/).map((w) => w.replace(/s$/, "")).filter((w) => w && w !== "~");
+}
+
+// What a card makes happen: event -> { strength, types } (types: the kinds of permanents involved, for filters)
+function machineProduces(card) {
+  const out = new Map();
+  const add = (event, strength, types = []) => {
+    const cur = out.get(event) || { strength: 0, types: new Set() };
+    cur.strength = Math.max(cur.strength, strength);
+    types.forEach((t) => cur.types.add(t));
+    out.set(event, cur);
+  };
+  const type = getCardType(card).split("//")[0];
+  const front = type.split("—")[0];
+  const subtypes = getCardSubtypes(card).map((s) => s.replace(/s$/, ""));
+  const ownTypes = [...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes, "nontoken"];
+  if (front.includes("land")) return out;   // every deck has lands; land drops are not a deck choice
+  if (front.includes("creature")) { add("enter", 1, ownTypes); add("attack", 1, ownTypes); add("dies", 0.5, ownTypes); }
+  else add("enter", 1, ownTypes);
+  add("cast", 1, front.includes("creature") ? ["creature", ...subtypes] : ["noncreature", ...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes]);
+  const text = getCardText(card);
+  if (/\blifelink\b/.test(text)) add("lifegain", 1);
+  for (const ab of getCardAbilities(card)) {
+    const repeat = ab.kind === "activated" || (ab.kind === "triggered" && !/^when ~ enters/.test(ab.line)) ? 2 : 1;
+    const labels = (ab.effects || []).map((e) => e.label);
+    const line = ab.line;
+    const tok = /\bcreate[sd]? (?:an? |two |three |four |x |that many |\d+ )?([^.]*?) tokens?/.exec(line);
+    if (tok || labels.includes("create-token")) {
+      const words = tok ? machineWords(tok[1]) : [];
+      const isCreatureToken = /creature/.test(tok ? tok[1] : "");
+      add("token", repeat, ["token", ...words]);
+      add("enter", repeat, ["token", ...words, ...(isCreatureToken ? ["creature"] : ["artifact"])]);
+      if (isCreatureToken) { add("attack", repeat * 0.5, ["token", "creature", ...words]); add("dies", repeat * 0.5, ["token", "creature", ...words]); }
+    }
+    if (/\+1\/\+1 counters?\b/.test(line) && /\b(?:put|puts|enters? with|distribute|proliferate)\b/.test(line)) add("counter", repeat);
+    if (/\bproliferate\b/.test(line)) add("counter", repeat);
+    if (labels.includes("gain-life")) add("lifegain", repeat);
+    if (labels.includes("draw") || labels.includes("loot")) add("draw", repeat);
+    if (labels.includes("sacrifice") || (ab.cost || []).includes("sacrifice-other")) { add("sacrifice", repeat); add("dies", repeat); }
+    if (labels.includes("land-to-battlefield")) add("landfall", repeat);
+    if (labels.includes("discard-self")) add("discard", repeat);
+    if (labels.includes("mill-self") || labels.includes("surveil")) add("graveyard", repeat);
+  }
+  return out;
+}
+
+// What a card reads: [{ event, filter: [words], weight, needsCounter }]
+function machineConsumes(card) {
+  const out = [];
+  for (const ab of getCardAbilities(card)) {
+    const line = ab.line.replace(/^[a-z' ]+ — /, "");
+    const clause = line.split(/,(?! and| or)/)[0];
+    if (ab.kind === "triggered") {
+      // a card's own enter or upkeep trigger reads nothing else in the deck
+      if (/^when ~ enters\b/.test(clause) && !/\bor (?:another|a|an)\b/.test(clause)) continue;
+      // raid: a phase trigger that pays off only if you attacked reads the attack (Michelangelo)
+      if (/^at the beginning of/.test(clause)) { if (/if you attacked/.test(line)) out.push({ event: "attack", filter: [], weight: 1 }); continue; }
+      if (/opponent/.test(clause.split(/ you control| you cast/)[0]) && !/you control/.test(clause)) continue;
+      // the subject is only this card ("whenever ~ attacks", "whenever ~ enters or attacks"): it reads its own action
+      const subject = (/^whenever (.*?) (?:you control )?(?:enters?|attacks?|deals?|dies|becomes)\b/.exec(clause) || [])[1] || "";
+      if (/^~$|^~ or (?:~|it)$/.test(subject.trim()) || /^(?:~|equipped creature|enchanted creature)$/.test(subject.trim())) continue;
+      const needsCounter = /with (?:a|one or more) (?:\+1\/\+1 )?counters? on (?:it|them)/.test(clause);
+      let m;
+      if ((m = /^whenever (.*?) (?:you control )?enters?\b/.exec(clause)) && !/\bland\b/.test(m[1])) out.push({ event: /\btokens?\b/.test(m[1]) ? "token" : "enter", filter: machineWords(m[1].replace(/~ or /, "")), weight: 1, needsCounter });
+      else if (/landfall|whenever (?:a|one or more) lands? (?:you control )?enters?/.test(line)) out.push({ event: "landfall", filter: [], weight: 1 });
+      else if (/whenever you create (?:one or more |a )?tokens?/.test(clause)) out.push({ event: "token", filter: [], weight: 1 });
+      else if ((m = /^whenever (.*?) (?:you control )?(?:attacks?|deals? combat damage)/.exec(clause))) out.push({ event: "attack", filter: machineWords(m[1].replace(/~ or /, "").replace(/with .* on (?:it|them)/, "")), weight: /^whenever ~ (?:attacks|deals)/.test(clause) ? 0.5 : 1, needsCounter });
+      else if (/^whenever you attack/.test(clause)) out.push({ event: "attack", filter: [], weight: 1 });
+      else if ((m = /^whenever (.*?) (?:you control )?dies\b/.exec(clause))) out.push({ event: "dies", filter: machineWords(m[1]), weight: 1 });
+      else if (/^whenever you sacrifice/.test(clause)) out.push({ event: "sacrifice", filter: [], weight: 1 });
+      else if (/^whenever you gain life/.test(clause)) out.push({ event: "lifegain", filter: [], weight: 1 });
+      else if (/^whenever you draw/.test(clause)) out.push({ event: "draw", filter: [], weight: 1 });
+      else if (/^whenever you discard/.test(clause)) out.push({ event: "discard", filter: [], weight: 1 });
+      else if (/counters? (?:is|are) put on/.test(clause)) out.push({ event: "counter", filter: [], weight: 1 });
+      else if ((m = /^whenever you cast (?:a|an|your)? ?(.*?)spell/.exec(clause))) out.push({ event: "cast", filter: machineWords(m[1]), weight: 1 });
+      else if (/cards? (?:leaves?|are put into) your graveyard|from your graveyard/.test(clause)) out.push({ event: "graveyard", filter: [], weight: 0.5 });
+    } else {
+      // payoffs that read board state other cards make
+      if (/with (?:a |one or more )?(?:\+1\/\+1 )?counters? on (?:it|them)/.test(line) && /you control/.test(line)) out.push({ event: "counter", filter: [], weight: 1 });
+      if (/\b(?:creature )?tokens you control (?:get|have)/.test(line)) out.push({ event: "token", filter: [], weight: 1 });
+      if (/^sacrifice (?:a|another) (creature|artifact|token)/.test(line) && ab.kind === "activated") out.push({ event: "dies", filter: [], weight: 0.5, outlet: true });
+    }
+  }
+  return out;
+}
+
+const machineCache = new WeakMap();
+function getMachineProfile(card) {
+  if (!card) return { produces: new Map(), consumes: [] };
+  const hit = machineCache.get(card);
+  if (hit) return hit;
+  const profile = { produces: machineProduces(card), consumes: machineConsumes(card) };
+  machineCache.set(card, profile);
+  return profile;
+}
+
+// Does producer card p feed consumer entry c? 0 if not, else the producer's strength for that event.
+function machineFeeds(p, c) {
+  const pro = getMachineProfile(p).produces.get(c.event);
+  if (!pro) return 0;
+  const filter = c.filter.filter((w) => !["creature", "card", "permanent", "spell"].includes(w) || c.filter.length === 1);
+  if (filter.length) {
+    const wants = filter.filter((w) => w !== "nontoken");
+    if (filter.includes("nontoken") && !pro.types.has("nontoken")) return 0;
+    if (wants.length && !wants.some((w) => pro.types.has(w))) return 0;
+  }
+  if (c.needsCounter && !getMachineProfile(p).produces.has("counter")) return pro.strength * 0.5;
+  return pro.strength;
+}
+
+// The machine value of a whole deck (commanders count double as consumers and producers): per consumer, the feeders it
+// has, full value up to MACHINE_FEEDER_FULL and a little after.
+function machineDeckScore(cards, commanders = []) {
+  const all = [...commanders, ...cards];
+  let score = 0;
+  for (const c of all) {
+    for (const need of getMachineProfile(c).consumes) {
+      let feeders = 0;
+      for (const p of all) if (p !== c) feeders += machineFeeds(p, need);
+      const capped = Math.min(feeders, MACHINE_FEEDER_FULL) + Math.max(0, feeders - MACHINE_FEEDER_FULL) * MACHINE_FEEDER_EXTRA;
+      score += capped * need.weight * (commanders.includes(c) ? 2 : 1);
+    }
+  }
+  return score;
+}
