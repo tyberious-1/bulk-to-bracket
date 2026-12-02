@@ -20,6 +20,9 @@ const MACHINE_FEEDER_EXTRA = 0.25;
 // gets about a third of a trigger per creature-turn, not one; enter and cast triggers always happen. Evasive creatures
 // attack more because they are safe to send. (Attackers then hit a player 80-90% of the time.)
 const MACHINE_ATTACK_RATE = { plain: 0.33, evasive: 0.42, flying: 0.58 };
+const MACHINE_CONNECT_RATE = { plain: 0.80, evasive: 0.90, flying: 0.91 };
+// A grow link's weight: 1 + MACHINE_GROW_WEIGHT x attack rate x connect rate (flying x2.1, plain x1.5)
+const MACHINE_GROW_WEIGHT = 2;
 function machineEvasion(text, keywords) {
   const kw = (keywords || []).map((k) => String(k).toLowerCase());
   if (kw.includes("flying") || kw.includes("shadow")) return "flying";
@@ -27,20 +30,9 @@ function machineEvasion(text, keywords) {
   return "plain";
 }
 
-// A threat: an evasive creature that is big (power 3+) or grows itself. The Forge AI attacks when it is safe, so in pods
-// these are the bodies that attack and deal the damage (48-game pods 2026-12-02: hand-built Evelyn, 12/48, dealt 31 a game,
-// most from Westgate Regent, Bloodthirsty Aerialist, Sengir Vampire, Immersturm Predator; the machine build, with as much
-// total power spread over small bodies, attacked on 24% of turns against 35% and dealt 19).
-function machineIsThreat(card) {
-  if (!card || !/creature/.test(getCardType(card).split("//")[0])) return false;
-  const text = getCardText(card);
-  if (machineEvasion(text, (card.raw && card.raw.keywords) || card.keywords) === "plain") return false;
-  const power = parseInt((card.raw && card.raw.power) != null ? card.raw.power : card.power, 10) || 0;
-  return power >= 3 || /\+1\/\+1 counters? on (?:~|this creature)\b/.test(text);
-}
-
 const MACHINE_TYPE_WORDS = ["creature", "artifact", "enchantment", "land", "planeswalker", "instant", "sorcery", "token", "nontoken", "legendary"];
 
+const MACHINE_KEYWORD_TYPES = ["deathtouch", "flying", "lifelink", "trample", "menace", "haste", "vigilance", "first strike", "double strike", "infect", "toxic"];
 function machineWords(phrase) {
   return String(phrase || "").replace(/\b(?:one or more|another|other|a|an|the|you control|under your control|and\/or|or|and|of|your)\b/g, " ")
     .split(/[\s,]+/).map((w) => w.replace(/s$/, "")).filter((w) => w && w !== "~");
@@ -61,6 +53,13 @@ function machineProduces(card) {
   const ownTypes = [...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes, "nontoken"];
   if (front.includes("land")) return out;   // every deck has lands; land drops are not a deck choice
   const text = getCardText(card);
+  // a creature's keywords are part of what it is for a filter ("a creature with deathtouch": Fynn read no feeders at all),
+  // including one it can give itself ("~ gains deathtouch until end of turn")
+  if (front.includes("creature")) {
+    const kw = ((card.raw && card.raw.keywords) || card.keywords || []).map((k) => String(k).toLowerCase());
+    for (const m of text.matchAll(/(?:~|this creature) (?:has|gains?) ((?:\w+(?:, | and | or )?)+?)(?: until| as long|\.|$)/g)) kw.push(...m[1].split(/, | and | or /));
+    for (const k of MACHINE_KEYWORD_TYPES) if (kw.includes(k)) ownTypes.push(k);
+  }
   const attackRate = MACHINE_ATTACK_RATE[machineEvasion(text, (card.raw && card.raw.keywords) || card.keywords)];
   if (front.includes("creature")) { add("enter", 1, ownTypes); add("attack", attackRate, ownTypes); add("dies", 0.5, ownTypes); }
   else add("enter", 1, ownTypes);
@@ -93,6 +92,10 @@ function machineProduces(card) {
 // What a card reads: [{ event, filter: [words], weight, needsCounter }]
 function machineConsumes(card) {
   const out = [];
+  // how often a growing body of this card attacks and hits a player (0 for a noncreature)
+  const isCreature = /creature/.test(getCardType(card).split("//")[0].split("—")[0]);
+  const evasion = machineEvasion(getCardText(card), (card.raw && card.raw.keywords) || card.keywords);
+  const grows = isCreature ? MACHINE_ATTACK_RATE[evasion] * MACHINE_CONNECT_RATE[evasion] : 0;
   for (const ab of getCardAbilities(card)) {
     const line = ab.line.replace(/^[a-z' ]+ — /, "");
     const clause = line.split(/,(?! and| or)/)[0];
@@ -112,7 +115,8 @@ function machineConsumes(card) {
       else if (/whenever you create (?:one or more |a )?tokens?/.test(clause)) out.push({ event: "token", filter: [], weight: 1 });
       else if ((m = /^whenever (.*?) (?:you control )?(?:attacks?|deals? combat damage)/.exec(clause))) out.push({ event: "attack", filter: machineWords(m[1].replace(/~ or /, "").replace(/with .* on (?:it|them)/, "")), weight: /^whenever ~ (?:attacks|deals)/.test(clause) ? 0.5 : 1, needsCounter });
       else if (/^whenever you attack/.test(clause)) out.push({ event: "attack", filter: [], weight: 1 });
-      else if ((m = /^whenever (.*?) (?:you control )?dies\b/.exec(clause))) out.push({ event: "dies", filter: machineWords(m[1]), weight: 1 });
+      // "a creature dealt damage by ~ this turn dies" (Sengir Vampire) reads what this card kills, not the deck's deaths
+      else if ((m = /^whenever (.*?) (?:you control )?dies\b/.exec(clause))) { if (!/dealt damage by ~/.test(m[1])) out.push({ event: "dies", filter: machineWords(m[1]), weight: 1 }); }
       else if (/^whenever you sacrifice/.test(clause)) out.push({ event: "sacrifice", filter: [], weight: 1 });
       else if (/^whenever you gain life/.test(clause)) out.push({ event: "lifegain", filter: [], weight: 1 });
       else if (/^whenever you draw/.test(clause)) out.push({ event: "draw", filter: [], weight: 1 });
@@ -123,6 +127,17 @@ function machineConsumes(card) {
       // Tanufel Rimespeaker drew under once a game in pods)
       else if ((m = /^whenever you cast (?:a|an|your)? ?(.*?)spell/.exec(clause))) out.push({ event: "cast", filter: machineWords(m[1]), weight: /spells? (?:that targets|during an opponent|with (?:mana value|power|toughness) \d|with flash|from (?:exile|your graveyard|anywhere other))/.test(clause) ? 0.25 : 1 });
       else if (/cards? (?:leaves?|are put into) your graveyard|from your graveyard/.test(clause)) out.push({ event: "graveyard", filter: [], weight: 0.5 });
+      // a trigger narrowed by a condition the deck rarely meets: the second draw in a turn (Gurgling Anointer), a creature
+      // that came from a graveyard (Breathless Knight)
+      if (out.length && /\b(?:second|third) card each turn|entered from (?:a|your) graveyard|cast it from (?:a|your) graveyard/.test(line)) out[out.length - 1].weight = Math.min(out[out.length - 1].weight, 0.25);
+      // A creature that grows from the trigger turns the engine's output into damage: the counter stays and hits on every
+      // later attack, so the link is worth more the more often the body attacks and connects (pods 2026-12-02: hand-built
+      // and M10 Evelyn won 12/48 on flying growers fed by lifegain; M9, 7/48, ran the same engine into ground growers and
+      // small bodies). Opponents answer a big creature ~3x as often, so several growers beat one: the bonus is per card.
+      if (grows && out.length && !out[out.length - 1].grows && /\bput (?:a|an|one|two|three|x|that many|\w+) \+1\/\+1 counters? on ~/.test(line)) {
+        out[out.length - 1].weight *= 1 + MACHINE_GROW_WEIGHT * grows;
+        out[out.length - 1].grows = true;
+      }
     } else {
       // payoffs that read board state other cards make
       if (/with (?:a |one or more )?(?:\+1\/\+1 )?counters? on (?:it|them)/.test(line) && /you control/.test(line)) out.push({ event: "counter", filter: [], weight: 1 });
