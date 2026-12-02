@@ -56,7 +56,7 @@ function machineProduces(card) {
     if (/\+1\/\+1 counters?\b/.test(line) && /\b(?:put|puts|enters? with|distribute|proliferate)\b/.test(line)) add("counter", repeat);
     if (/\bproliferate\b/.test(line)) add("counter", repeat);
     if (labels.includes("gain-life")) add("lifegain", repeat);
-    if (labels.includes("draw") || labels.includes("loot")) add("draw", repeat);
+    if (labels.includes("draw") || labels.includes("loot") || /exile the top (?:card|\w+ cards) of your library/.test(line) && /you may (?:play|cast)/.test(getCardText(card))) add("draw", repeat);
     if (labels.includes("sacrifice") || (ab.cost || []).includes("sacrifice-other")) { add("sacrifice", repeat); add("dies", repeat); }
     if (labels.includes("land-to-battlefield")) add("landfall", repeat);
     if (labels.includes("discard-self")) add("discard", repeat);

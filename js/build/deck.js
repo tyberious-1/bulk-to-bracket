@@ -185,7 +185,14 @@ function pcRampQuality(card) {
   return 0;
 }
 // Draw: "whenever you draw" is a payoff, not a draw.
+// Impulse draw: exile the top card(s) and play them for a while. Red's main way to refill (Seth 2026-12-01: red and white
+// are not great at draw), invisible to a reader that looks for the word "draw".
+const PC_IMPULSE = /exile the top (?:card|\w+ cards) of your library[^.]*\.(?:[^.]*\.)?[^.]*\byou may (?:play|cast) (?:it|them|that card|those cards|cards exiled)/;
+function pcIsImpulse(card) {
+  return PC_IMPULSE.test(getCardText(card));
+}
 function pcDrawQuality(card) {
+  if (pcIsImpulse(card)) return /\b(?:whenever|at the beginning of)\b[^.]*\.?[^.]*exile the top/.test(getCardText(card)) ? 3 : 2;
   const text = getCardText(card).replace(/(?:whenever|if) you(?: would)? draw (?:a|your \w+) card/g, " ");
   if (!/\bdraws? /.test(text)) return 0;
   return DRAW_QUALITY[drawKind({ ...card, text, oracle_text: text })] || 0;
@@ -620,10 +627,18 @@ function buildDeckFromScoredPool(
   // and never displaces a plan card. Replaces Phases -1 to 4 when on; Phase 5 and the mana base run as before.
   const PC_ROLE_ORDER = ["draw", "removal", "wipe", "ramp"];
   if (PC) {
-    const roleTarget = (role) => Number(plan.roleBuckets[role]?.target || 0);
+    // A machine spends its hand fast; the friend decks rebuild from fuller hands after a wipe (goldfish wipe test 2026-12-01:
+    // 4.1-5.2 cards in hand at the wipe against 3.1-3.9 for builder decks). Machine builds keep a larger draw share.
+    const machineMode = typeof getMachineProfile === "function" && options.webLinks !== false;
+    const PC_MACHINE_EXTRA_DRAW = 3;
+    const roleTarget = (role) => Number(plan.roleBuckets[role]?.target || 0) + (machineMode && role === "draw" ? PC_MACHINE_EXTRA_DRAW : 0);
     const allPools = [scoredNonlands, themeFallbackPool, genericFallbackPool];
     const sourceOf = (card) => (scoredNonlands.includes(card) ? "edhrec" : offPlanSupportPool.includes(card) ? "support-offplan" : getFallbackSource(card));
-    const rolesOf = (card) => card.roles || getRoleContributions(getRedundancySource(card) || card, isTribalDeck);
+    const rolesOf = (card) => {
+      const src = getRedundancySource(card) || card;
+      const roles = card.roles || getRoleContributions(src, isTribalDeck);
+      return pcIsImpulse(src) && !roles.includes("draw") ? [...roles, "draw"] : roles;
+    };
     const supportSlots = Math.min(Math.round(targetNonlandCount * 0.45), PC_ROLE_ORDER.reduce((sum, role) => sum + roleTarget(role), 0));
     const planSlots = Math.max(0, targetNonlandCount - deck.length - supportSlots);
     // The curve is shaped over the plan's slots only: support cards take no band.
@@ -671,6 +686,7 @@ function buildDeckFromScoredPool(
       webAdd = (added) => { const as = src(added); if (as) addMember(as, 1); };
       webSrc = src;
     }
+    const PC_WEB_OVER_CAP = 40;
     const WEB_LINK_WEIGHT = Number(options.webLinkWeight || (typeof window !== "undefined" && window.BTB_WEB_WEIGHT) || 6);
     let planned = 0;
     while (planned < planSlots) {
@@ -681,7 +697,9 @@ function buildDeckFromScoredPool(
         const key = normalizeCardName(card.name);
         if (usedNames.has(key) || commanderKeys.has(key)) continue;
         const adjusted = Number(card.score || 0) - getRedundancyPenalty(card.redundancyKeys, redundancyCounts)
-          - curveCost(curvePlan, curveCmcOf(card), card)
+          // link gains run to 60+ points, so the usual 10-point over-cap cost let cheap feeders flood the low bands (machine
+          // builds averaged 2.5-2.7 mana against 3.0-3.3 for the friend decks, and rebuilt small after a wipe)
+          - (curveHasRoom(curvePlan, curveCmcOf(card), card) ? 0 : (webOn ? PC_WEB_OVER_CAP : CURVE_OVER_CAP_COST))
           - (creatureShort && !isCreatureCard(card) ? 25 : 0)
           + (webOn && webSrc(card) ? WEB_LINK_WEIGHT * webGainOf(webSrc(card)) : 0);
         if (adjusted > bestScore) { best = card; bestScore = adjusted; }
