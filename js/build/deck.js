@@ -701,6 +701,9 @@ function buildDeckFromScoredPool(
     const PC_DEAD_MAX = 10;
     const PC_WEB_OVER_CAP = 40;
     const WEB_LINK_WEIGHT = Number(options.webLinkWeight || (typeof window !== "undefined" && window.BTB_WEB_WEIGHT) || 6);
+    // a flier or menace body over a plain one when the links are close (machineReach): a 3-power flier is worth about one
+    // link (Seth 2026-12-04: a hand-builder takes the flying Vampire unless the other's text is really good)
+    const PC_REACH_WEIGHT = Number((typeof window !== "undefined" && window.BTB_REACH_WEIGHT) || 8);
     let planned = 0;
     // skipDead: leave out cards whose own triggers or costs the deck barely sets off (the dead-text pass below)
     const pickPlanCard = (creatureShort, skipDead) => {
@@ -715,7 +718,8 @@ function buildDeckFromScoredPool(
           // builds averaged 2.5-2.7 mana against 3.0-3.3 for the friend decks, and rebuilt small after a wipe)
           - (curveHasRoom(curvePlan, curveCmcOf(card), card) ? 0 : (webOn ? PC_WEB_OVER_CAP : CURVE_OVER_CAP_COST))
           - (creatureShort && !isCreatureCard(card) ? 25 : 0)
-          + (webOn && webSrc(card) ? WEB_LINK_WEIGHT * webGainOf(webSrc(card)) : 0);
+          + (webOn && webSrc(card) ? WEB_LINK_WEIGHT * webGainOf(webSrc(card)) : 0)
+          + (webOn && webSrc(card) ? PC_REACH_WEIGHT * machineReach(webSrc(card)) : 0);
         if (adjusted > bestScore) { best = card; bestScore = adjusted; }
       }
       return best;
