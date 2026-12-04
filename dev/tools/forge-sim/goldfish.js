@@ -19,6 +19,11 @@
 //   fire8  triggers from any of the deck's permanents by turn 8 (how much engine the whole deck runs)
 //   eng8   commander triggers by turn 8 (what its engine does: a Vampire enters, it attacks, a spell targets...)
 //   inter  interaction in the deck: removal, counters, protection (not cast in a goldfish, counted)
+//   conv   share of the table's life loss by turn 10 made by the web (trigger drains, poison x4, tokens' and counters' combat damage)
+//   nocmd  damage by turn 10 with the commander never cast, over damage with it
+//   recov  damage turns 7-10 after a wipe at the end of turn 6, over the same turns without it
+//   dead   share of nonland cards cast by turn 10 that did nothing (fired or set off no trigger, dealt no combat damage, made
+//          no mana, cards or tokens, pumped no attacker). conv/nocmd/recov/dead did not track pod wins on 36 decks (2026-12-03)
 // Colors are modeled: lands and rocks make the colors their scripts name, a fetch land is one tapped basic of any color.
 // Known limits: no commander tax, no blockers, no
 // cost reducers, X spells cast at X = 0, +1/+1 counters other than ETB counters are ignored, one interaction spell per
@@ -301,7 +306,8 @@ const drawLog = {};
 const attLog = {};
 const linkLog = {};
 const loopSeen = new Set();
-function simulate(deck, games, seed) {
+function simulate(deck, games, seed, opts = {}) {
+  const WIPE_AT = opts.wipe != null ? opts.wipe : WIPE;
   const rng = mulberry32(seed);
   const cmd = deck.commanders;
   const cmdNames = new Set(cmd.map((c) => c.name));
@@ -309,6 +315,7 @@ function simulate(deck, games, seed) {
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const res = { cmd: [], mana: 0, manaN: 0, seen8: 0, dry: 0, pow6: 0, pow8: 0, dmg8: 0, dmg10: 0, kill1: [], killAll: [], eng8: 0, fire8: 0, chain8: 0, links8: 0, build8: 0, blinks8: 0, mull: 0, handLands: 0, handEarly: 0, handGood: 0, d: { kill: [], cmd: [], dmg5: 0, dmg7: 0, cast5: 0, cast8: 0, trig8: 0, idle: 0, land6: 0 },
     p: { dead: [], dmgOut: 0, kills: 0, lifeLeft: 0 },
+    web10: 0, castN10: 0, dead10: 0, dmg6: 0,
     w: { saved: 0, hand: 0, powPre: 0, pow2: 0, pow4: 0, links4: 0, dmg4: 0, rebuild: [] } };
 
   for (let g = 0; g < games; g++) {
@@ -327,7 +334,7 @@ function simulate(deck, games, seed) {
     // who goes first is random, as in Forge: on the draw (half of duels, three in four pod games) the deck draws on turn 1
     const onDraw = rng() < (DUEL ? 0.5 : 0.75);
     const board = [];             // permanents: { card, sick, power, token }
-    const cmdZone = cmd.slice();
+    const cmdZone = opts.noCmd ? [] : cmd.slice();
     const opp = DUEL ? [40] : [40, 40, 40];
     let casts = 0, castsTurn = 0, landDrops6 = 0, idleTurns = 0;
     // chains: a trigger on one card set off by a different card (the deck feeding itself)
@@ -341,6 +348,9 @@ function simulate(deck, games, seed) {
       if (cause !== "token" && cause !== "attack" && p.card.name !== "token") { linkPairs.add(cause + ">" + p.card.name); if (build) buildPairs.add(cause + ">" + p.card.name); }
     };
     let engine = 0, fires = 0, killed1 = 0, killedAll = 0, cmdAt = 0;
+    // CONVERT: opponents' life lost to what the web made (trigger drains/poison, tokens' and counters' combat damage)
+    // DEAD: cards cast by turn 10 that did nothing (no trigger fired or set off, no combat damage, no mana, no draw)
+    let webDmg = 0; const castNames = [], used = new Set();
     const draw = (n) => { for (let i = 0; i < n && lib.length; i++) { hand.push(lib.shift()); seen++; } };
     const lowest = () => { let k = -1; for (let i = 0; i < 3; i++) if (opp[i] > 0 && (k < 0 || opp[i] < opp[k])) k = i; return k; };
     const poison = [0, 0, 0];
@@ -356,6 +366,7 @@ function simulate(deck, games, seed) {
       try {
       if (t.once) { p.fired = p.fired || new Map(); if (p.fired.get(t) === curTurn) return; p.fired.set(t, curTurn); }
       fires++; chain(p, causeName, t); if (cmdNames.has(p.card.name)) engine++;
+      if (curTurn <= 10) { used.add(p.card.name); if (causeName) used.add(causeName); webDmg += (t.drain || 0) * opp.filter((v) => v > 0).length + (t.poison || 0) * 4; }
       if (process.env.GF_DRAWS && t.draw && curTurn <= 8) drawLog[p.card.name] = (drawLog[p.card.name] || 0) + Math.min(t.draw, lib.length);
       draw(t.draw); drainAll(t.drain);
       if (t.poison) { let k = -1; for (let i = 0; i < 3; i++) if (opp[i] > 0 && (k < 0 || poison[i] > poison[k])) k = i; if (k >= 0) { poison[k] += t.poison; if (poison[k] >= 10) opp[k] = 0; } }
@@ -374,7 +385,7 @@ function simulate(deck, games, seed) {
         if (p === perm) continue;
         for (const t of p.card.triggers) if (t.mode === "ChangesZone" && !t.leaves && matchesValid(t.valid, perm, p)) fire(p, t, [perm], causeName);
         if (p.card.evolve && perm.card.isCreature && !perm.land && perm.power > p.power) {
-          p.power += 1; p.counters = (p.counters || 0) + 1; fires++; chain(p, causeName, { tokens: [], counters: 1, drain: 0 });
+          p.power += 1; p.counters = (p.counters || 0) + 1; fires++; chain(p, causeName, { tokens: [], counters: 1, drain: 0 }); if (curTurn <= 10) { used.add(p.card.name); used.add(causeName); }
         }
       }
     };
@@ -387,6 +398,7 @@ function simulate(deck, games, seed) {
     };
     const castSpell = (card) => {
       casts++; castsTurn++;
+      if (curTurn <= 10 && !card.isLand) { castNames.push(card); if (card.draw || card.mana || card.fetchLands || card.tokens.length || card.drainEtb || card.interaction) used.add(card.name); }
       if (process.env.GF_CASTS && curTurn <= 8) castLog[card.name] = (castLog[card.name] || 0) + 1;
       if (cmdNames.has(card.name) || true) {
         // spell-cast triggers (Ivy, prowess-style engines): count the commander's
@@ -484,7 +496,7 @@ function simulate(deck, games, seed) {
       }
       // leftover mana: one held interaction spell is used on an opponent's turn
       const held = hand.findIndex((c) => !c.isLand && c.interaction && !c.boardProtect && pay(c, false));
-      if (held >= 0) { const c = hand.splice(held, 1)[0]; pay(c, true); draw(c.draw); casts++; castsTurn++; }
+      if (held >= 0) { const c = hand.splice(held, 1)[0]; pay(c, true); draw(c.draw); casts++; castsTurn++; if (turn <= 10) { castNames.push(c); used.add(c.name); } }
       if (turn <= 8) { res.mana += total ? (total - left()) / total : 1; res.manaN++; }
       // combat: every creature that can attacks the lowest opponent; attack triggers fire
       const creatures = board.filter((p) => p.card.isCreature && !p.land);
@@ -511,7 +523,9 @@ function simulate(deck, games, seed) {
       // a damage doubler on board doubles what the creatures it names deal; each doubled attacker is a link into it
       const doublers = board.filter((p) => p.card.doubler);
       const dealt = (a) => { let d = Math.max(0, powerOf(a)); for (const p of doublers) if (matchesValid(p.card.doubler, a, p)) { d *= 2; fires++; chain(p, a.token ? "token" : a.card.name, { tokens: [], counters: 0, drain: 1 }); } return d; };
-      hitLowest(connected.reduce((s, p) => s + dealt(p), 0));
+      const hits = connected.map((p) => [p, dealt(p)]);
+      if (turn <= 10) for (const [p, d] of hits) { if (d > 0) { used.add(p.card.name); for (const { a, src } of anthems) if (anthemApplies(a, p.card, src)) used.add(src); } if (p.token) webDmg += d; else if (p.counters > 0) webDmg += Math.min(d, p.counters); }
+      hitLowest(hits.reduce((s, h) => s + h[1], 0));
       const pow = creatures.reduce((s, p) => s + Math.max(0, powerOf(p)), 0);
       if (turn === 6) res.pow6 += pow;
       if (turn === 8) { res.pow8 += pow; res.seen8 += seen; res.eng8 += engine; res.fire8 += fires; res.chain8 += chains; res.links8 += linkPairs.size; res.build8 += builds; res.blinks8 += buildPairs.size; }
@@ -521,7 +535,8 @@ function simulate(deck, games, seed) {
       if (turn === 7) res.d.dmg7 += lost;
       if (turn === 8) { res.d.cast8 += casts; res.d.trig8 += fires; }
       if (turn === 8) res.dmg8 += lost;
-      if (turn === 10) res.dmg10 += lost;
+      if (turn === 6) res.dmg6 += lost;
+      if (turn === 10) { res.dmg10 += lost; res.web10 += Math.min(webDmg, lost); res.castN10 += castNames.length; res.dead10 += castNames.filter((c) => !used.has(c.name)).length; }
       if (!killed1 && opp.some((v) => v <= 0)) killed1 = turn;
       if (!killedAll && opp.every((v) => v <= 0)) killedAll = turn;
       if (turn >= 4 && turn <= 10 && !hand.some((c) => !c.isLand)) res.dry++;
@@ -547,8 +562,8 @@ function simulate(deck, games, seed) {
         pState.life -= podAt(POD_DAMAGE, turn) * (0.5 + rng());
         if (pState.life <= 0) pState.deadAt = turn;
       }
-      if (WIPE) {
-        if (turn === WIPE) {
+      if (WIPE_AT) {
+        if (turn === WIPE_AT) {
           wipeState = { pre: pow, chains: chains, lost: lost, rebuilt: 0 };
           res.w.powPre += pow; res.w.hand += hand.filter((c) => !c.isLand).length;
           const pi = hand.findIndex((c) => c.boardProtect && pay(c, false));
@@ -561,15 +576,15 @@ function simulate(deck, games, seed) {
               if (cmdNames.has(p.card.name)) cmdZone.push({ ...p.card, generic: p.card.generic + 2, cmc: p.card.cmc + 2 });
             }
           }
-        } else if (wipeState && turn > WIPE) {
-          if (!wipeState.rebuilt && pow >= wipeState.pre * 0.5 && wipeState.pre > 0) wipeState.rebuilt = turn - WIPE;
-          if (turn === WIPE + 2) res.w.pow2 += pow;
-          if (turn === WIPE + 4) { res.w.pow4 += pow; res.w.links4 += chains - wipeState.chains; res.w.dmg4 += lost - wipeState.lost; }
+        } else if (wipeState && turn > WIPE_AT) {
+          if (!wipeState.rebuilt && pow >= wipeState.pre * 0.5 && wipeState.pre > 0) wipeState.rebuilt = turn - WIPE_AT;
+          if (turn === WIPE_AT + 2) res.w.pow2 += pow;
+          if (turn === WIPE_AT + 4) { res.w.pow4 += pow; res.w.links4 += chains - wipeState.chains; res.w.dmg4 += lost - wipeState.lost; }
         }
       }
     }
     if (PRESSURE) { res.p.dead.push(pState.deadAt || 99); res.p.dmgOut += pState.dmgOut; res.p.kills += opp.filter((v) => v <= 0).length; res.p.lifeLeft += Math.max(0, pState.life); }
-    if (WIPE) res.w.rebuild.push(wipeState && wipeState.rebuilt ? wipeState.rebuilt : 9);
+    if (WIPE_AT) res.w.rebuild.push(wipeState && wipeState.rebuilt ? wipeState.rebuilt : 9);
     res.cmd.push(cmdAt || TURNS + 1);
     res.kill1.push(killed1 || TURNS + 1);
     res.d.kill.push(killed1 || 99); res.d.cmd.push(cmdAt || 99); res.d.idle += idleTurns; res.d.land6 += landDrops6;
@@ -580,6 +595,8 @@ function simulate(deck, games, seed) {
 
 function run(deck) {
   const r = simulate(deck, GAMES, 7);
+  const rn = simulate(deck, GAMES, 7, { noCmd: true, wipe: 0 });
+  const rw = simulate(deck, GAMES, 7, { wipe: 6 });
   const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
   const nonland = deck.main.filter((c) => !c.isLand);
   return {
@@ -591,6 +608,8 @@ function run(deck) {
     mull: +(r.mull / GAMES).toFixed(2), hLands: +(r.handLands / GAMES).toFixed(1), hEarly: +(r.handEarly / GAMES).toFixed(1), hGood: +(r.handGood / GAMES).toFixed(2),
     cmd: med(r.cmd), kill1: med(r.kill1), killAll: med(r.killAll), eng8: +(r.eng8 / GAMES).toFixed(1), fire8: +(r.fire8 / GAMES).toFixed(1), chain8: +(r.chain8 / GAMES).toFixed(1), links8: +(r.links8 / GAMES).toFixed(1), build8: +(r.build8 / GAMES).toFixed(1), blinks8: +(r.blinks8 / GAMES).toFixed(1),
     inter: nonland.filter((c) => c.interaction).length,
+    conv: r.dmg10 ? +(r.web10 / r.dmg10).toFixed(2) : 0, nocmd: r.dmg10 ? +(rn.dmg10 / r.dmg10).toFixed(2) : 0,
+    recov: r.dmg10 > r.dmg6 ? +((rw.dmg10 - rw.dmg6) / (r.dmg10 - r.dmg6)).toFixed(2) : 0, dead: r.castN10 ? +(r.dead10 / r.castN10).toFixed(2) : 0,
   };
 }
 
@@ -651,7 +670,7 @@ if (WIPE) {
 const rows = decks.map((f) => run(readDeck(f)));
 if (JSON_OUT) console.log(JSON.stringify(rows));
 else {
-  const cols = ["mull", "hLands", "hEarly", "hGood", "cmd", "lands", "tapped", "avgCmc", "mana", "seen8", "dry", "pow6", "pow8", "dmg8", "dmg10", "kill1", "killAll", "eng8", "fire8", "chain8", "links8", "build8", "blinks8", "inter"];
+  const cols = ["mull", "hLands", "hEarly", "hGood", "cmd", "lands", "tapped", "avgCmc", "mana", "seen8", "dry", "pow6", "pow8", "dmg8", "dmg10", "kill1", "killAll", "eng8", "fire8", "chain8", "links8", "build8", "blinks8", "inter", "conv", "nocmd", "recov", "dead"];
   console.log("deck".padEnd(34) + cols.map((c) => c.padStart(7)).join(""));
   for (const r of rows) console.log((r.deck.slice(0, 32) + (r.missing ? "*" : "")).padEnd(34) + cols.map((c) => String(r[c]).padStart(7)).join(""));
   if (rows.some((r) => r.missing)) console.log("* cards with no Forge script were left out");
