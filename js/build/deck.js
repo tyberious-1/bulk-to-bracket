@@ -406,7 +406,7 @@ function buildDeckFromScoredPool(
   const themeFallbackPool = [];
   const genericFallbackPool = [];
   // Plan-curve experiment: off-plan cards (fitTier 2) still compete for the support package.
-  const PC = Boolean(options.planCurve || (typeof window !== "undefined" && window.BTB_PLAN_CURVE)) && !modePrefs.minimalBuild;
+  const PC = Boolean(options.planCurve || modePrefs.machineBuild || (typeof window !== "undefined" && window.BTB_PLAN_CURVE)) && !modePrefs.minimalBuild;
   const offPlanSupportPool = [];
   const excludeNames = new Set([...(options.exclude || []), ...((typeof window !== "undefined" && window.BTB_EXCLUDE) || [])].map((n) => normalizeCardName(n)));
   if (excludeNames.size) for (let k = scoredNonlands.length - 1; k >= 0; k--) if (excludeNames.has(normalizeCardName(scoredNonlands[k].name))) scoredNonlands.splice(k, 1);

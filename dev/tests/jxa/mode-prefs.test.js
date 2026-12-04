@@ -20,6 +20,10 @@ runSuite("mode-prefs", {
     assertEqual(prefs.themeFocus, "elves");
   },
 
+  "getModePreferences: machineBuild is off by default and on for the machine token": function () {
+    assertEqual(getModePreferences("", { wantsCreatures: false }).machineBuild, false);
+    assertEqual(getModePreferences("curveFirst|machine", { wantsCreatures: false }).machineBuild, true);
+  },
   "getModePreferences: curveFirst is false for an empty mode": function () {
     const prefs = getModePreferences("", { wantsCreatures: false });
     assertEqual(prefs.curveFirst, false);

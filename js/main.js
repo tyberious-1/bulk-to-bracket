@@ -335,6 +335,12 @@ async function toggleEventEngines() {
   await runRegeneration();
 }
 
+async function toggleMachineBuild() {
+  if (!currentRunContext) return;
+  setMachineBuildEnabled(!getMachineBuildEnabled());
+  await runRegeneration();
+}
+
 async function performBuildFromContext() {
   const { commanders } = currentRunContext || {};
   setCommanderCastBlock(commanders ? readCommanderCastBlock([commanders.primary?.text, commanders.partner?.text], commanders.names) : null);
@@ -803,6 +809,12 @@ if (curveFirstToggle) {
 if (eventEnginesToggle) {
   eventEnginesToggle.addEventListener("click", () => {
     toggleEventEngines();
+  });
+}
+
+if (machineBuildToggle) {
+  machineBuildToggle.addEventListener("click", () => {
+    toggleMachineBuild();
   });
 }
 

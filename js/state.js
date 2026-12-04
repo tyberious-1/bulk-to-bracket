@@ -37,6 +37,19 @@ let curveFirstEnabled = false;
 // On by default; the build-mode switch turns it off, and a build then runs without any event.
 let eventEnginesEnabled = true;
 
+// Machine Build: fill the deck by how cards feed each other (machine.js event chains) instead of by role and type quotas.
+// Off by default while it is being tested in Forge pods; MACHINE_BUILD_DEFAULT flips it on for everyone.
+const MACHINE_BUILD_DEFAULT = false;
+let machineBuildEnabled = MACHINE_BUILD_DEFAULT;
+
+function getMachineBuildEnabled() {
+  return machineBuildEnabled;
+}
+
+function setMachineBuildEnabled(enabled) {
+  machineBuildEnabled = Boolean(enabled);
+}
+
 // Deck colors picked for a hybrid commander (getHybridColorOptions), as { key: "<commander names joined by |>", colors }.
 // Kept only while the same commander(s) are built; null means the full color identity.
 let deckColorChoice = null;

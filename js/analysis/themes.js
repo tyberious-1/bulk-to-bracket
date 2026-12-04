@@ -660,6 +660,7 @@ function getModePreferences(mode, strategyProfile) {
     minimalBuild: modeParts.includes("minimal"),
     curveFirst: modeParts.includes("curveFirst"),
     eventEngines: !modeParts.includes("noEvents"),
+    machineBuild: modeParts.includes("machine"),
     synergyBias:
       themeFocus ? 1.45 : 1,
     creatureBias:

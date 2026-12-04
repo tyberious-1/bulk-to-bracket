@@ -200,6 +200,7 @@ function formatBuildModeLabel(mode) {
     if (part === "curveFirst") return "Curve First";
     if (part === "minimal") return "Minimal Build";
     if (part === "noEvents") return "Event Engines off";
+    if (part === "machine") return "Machine Build";
     return part;
   }).join(", ");
 }
@@ -211,6 +212,7 @@ function getCurrentBuildMode() {
   if (getMinimalBuildEnabled()) parts.push("minimal");
   if (getCurveFirstEnabled()) parts.push("curveFirst");
   if (!getEventEnginesEnabled()) parts.push("noEvents");
+  if (getMachineBuildEnabled()) parts.push("machine");
   return parts.join("|");
 }
 
@@ -221,6 +223,8 @@ function updateBuildModeToggle() {
   if (curveFirstToggle) curveFirstToggle.classList.toggle("active", getCurveFirstEnabled());
   const eventEnginesToggle = document.getElementById("eventEnginesToggle");
   if (eventEnginesToggle) eventEnginesToggle.classList.toggle("active", getEventEnginesEnabled());
+  const machineBuildToggle = document.getElementById("machineBuildToggle");
+  if (machineBuildToggle) machineBuildToggle.classList.toggle("active", getMachineBuildEnabled());
 }
 
 function updateProgress(percent, statusText, subStatus = "") {
