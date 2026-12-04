@@ -23,6 +23,12 @@ const MACHINE_ATTACK_RATE = { plain: 0.33, evasive: 0.42, flying: 0.58 };
 const MACHINE_CONNECT_RATE = { plain: 0.80, evasive: 0.90, flying: 0.91 };
 // A grow link's weight: 1 + MACHINE_GROW_WEIGHT x attack rate x connect rate (flying x2.1, plain x1.5)
 const MACHINE_GROW_WEIGHT = 2;
+// A Saga reads lore counters other cards put on it (proliferate, "another counter of that kind"): a chapter sooner each
+// time. Only two or three Sagas are out at once, so a pusher feeds each Saga in the deck a little.
+const MACHINE_SAGA_LORE_WEIGHT = 0.15;
+// Returning your own enchantment or historic permanent to hand is a recast: another cast trigger (Dathon draws, a Saga
+// starts over at chapter I). Riptide Chimera, Geothermal Kami, Guardians of Koilos.
+const MACHINE_REBUY_RE = /\breturn (?:an?|another|up to one (?:other )?target|another target|target) (?:other )?(enchantment|historic permanent|saga)s? you control to (?:its owner's|your) hand/;
 function machineEvasion(text, keywords) {
   const kw = (keywords || []).map((k) => String(k).toLowerCase());
   if (kw.includes("flying") || kw.includes("shadow")) return "flying";
@@ -41,10 +47,13 @@ function machineWords(phrase) {
 // What a card makes happen: event -> { strength, types } (types: the kinds of permanents involved, for filters)
 function machineProduces(card) {
   const out = new Map();
+  // each production is also kept on its own (variants), so a filter is checked against one thing the card makes: a Saga
+  // that makes a Food token is not a "nontoken artifact" entering (Weapons Manufacturing read Leaves from the Vine as one)
   const add = (event, strength, types = []) => {
-    const cur = out.get(event) || { strength: 0, types: new Set() };
+    const cur = out.get(event) || { strength: 0, types: new Set(), variants: [] };
     cur.strength = Math.max(cur.strength, strength);
     types.forEach((t) => cur.types.add(t));
+    cur.variants.push({ strength, types: new Set(types) });
     out.set(event, cur);
   };
   const type = getCardType(card).split("//")[0];
@@ -63,7 +72,13 @@ function machineProduces(card) {
   const attackRate = MACHINE_ATTACK_RATE[machineEvasion(text, (card.raw && card.raw.keywords) || card.keywords)];
   if (front.includes("creature")) { add("enter", 1, ownTypes); add("attack", attackRate, ownTypes); add("dies", 0.5, ownTypes); }
   else add("enter", 1, ownTypes);
-  add("cast", 1, front.includes("creature") ? ["creature", ...subtypes] : ["noncreature", ...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes]);
+  // historic: artifacts, legendaries and Sagas (Jhoira, Weatherlight Captain read no feeders without it)
+  const historic = /artifact|legendary/.test(front) || subtypes.includes("saga") ? ["historic"] : [];
+  // a card with an Adventure is an adventure spell too (Edgewall Innkeeper reads only those)
+  if ((card.raw && card.raw.layout) === "adventure") historic.push("adventure");
+  add("cast", 1, front.includes("creature") ? ["creature", ...MACHINE_TYPE_WORDS.filter((t) => t !== "creature" && front.includes(t)), ...subtypes, ...historic] : ["noncreature", ...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes, ...historic]);
+  // a card with cycling makes a cycle event (Lightning Rift reads it)
+  if (/\bcycling\b/.test(text) || ((card.raw && card.raw.keywords) || card.keywords || []).some((k) => /cycling/i.test(k))) add("cycle", 1);
   if (/\blifelink\b/.test(text)) add("lifegain", 1);
   for (const ab of getCardAbilities(card)) {
     const repeat = ab.kind === "activated" || (ab.kind === "triggered" && !/^when ~ enters/.test(ab.line)) ? 2 : 1;
@@ -79,6 +94,9 @@ function machineProduces(card) {
     }
     if (/\+1\/\+1 counters?\b/.test(line) && /\b(?:put|puts|enters? with|distribute|proliferate)\b/.test(line)) add("counter", repeat);
     if (/\bproliferate\b/.test(line)) add("counter", repeat);
+    if (/\bproliferate\b|\blore counters?\b|another counter of (?:that|each) kind/.test(line)) add("lore", repeat);
+    const rebuy = MACHINE_REBUY_RE.exec(line);
+    if (rebuy) add("cast", repeat, ["noncreature", "enchantment", "historic", ...(rebuy[1] === "historic permanent" ? ["artifact", "legendary", "saga"] : ["saga"])]);
     if (labels.includes("gain-life")) add("lifegain", repeat);
     if (labels.includes("draw") || labels.includes("loot") || /exile the top (?:card|\w+ cards) of your library/.test(line) && /you may (?:play|cast)/.test(getCardText(card))) add("draw", repeat);
     if (labels.includes("sacrifice") || (ab.cost || []).includes("sacrifice-other")) { add("sacrifice", repeat); add("dies", repeat); }
@@ -96,6 +114,7 @@ function machineConsumes(card) {
   const isCreature = /creature/.test(getCardType(card).split("//")[0].split("—")[0]);
   const evasion = machineEvasion(getCardText(card), (card.raw && card.raw.keywords) || card.keywords);
   const grows = isCreature ? MACHINE_ATTACK_RATE[evasion] * MACHINE_CONNECT_RATE[evasion] : 0;
+  if (getCardSubtypes(card).map((s) => s.replace(/s$/, "")).includes("saga")) out.push({ event: "lore", filter: [], weight: MACHINE_SAGA_LORE_WEIGHT });
   for (const ab of getCardAbilities(card)) {
     const line = ab.line.replace(/^[a-z' ]+ — /, "");
     const clause = line.split(/,(?! and| or)/)[0];
@@ -125,10 +144,13 @@ function machineConsumes(card) {
       // a cast trigger narrowed after the word "spell" fires on few of the deck's spells: one that targets this card
       // (heroic), one cast on an opponent's turn, one of mana value 4+ (Triton Fortune Hunter, Voracious Tome-Skimmer,
       // Tanufel Rimespeaker drew under once a game in pods)
-      else if ((m = /^whenever you cast (?:a|an|your)? ?(.*?)spell/.exec(clause))) out.push({ event: "cast", filter: machineWords(m[1]), weight: /spells? (?:that targets|during an opponent|with (?:mana value|power|toughness) \d|with flash|from (?:exile|your graveyard|anywhere other))/.test(clause) ? 0.25 : 1 });
+      else if (/^whenever (?:a player|you) cycles?\b/.test(clause)) out.push({ event: "cycle", filter: [], weight: 1 });
+      else if ((m = /^whenever you cast (?:an|a|your)? ?(.*?)spell/.exec(clause))) out.push({ event: "cast", filter: [...machineWords(m[1]), ...(/spells? that (?:has|have) (?:an? )?(\w+)/.exec(clause) || []).slice(1)].filter((w, i, all) => !/spells? that (?:has|have) (?:an? )?\w+/.test(clause) || i === all.length - 1), weight: /spells? (?:that targets|during an opponent|with (?:mana value|power|toughness) \d|with flash|from (?:exile|your graveyard|anywhere other))/.test(clause) ? 0.25 : 1 });
       else if (/cards? (?:leaves?|are put into) your graveyard|from your graveyard/.test(clause)) out.push({ event: "graveyard", filter: [], weight: 0.5 });
       // a trigger narrowed by a condition the deck rarely meets: the second draw in a turn (Gurgling Anointer), a creature
       // that came from a graveyard (Breathless Knight)
+      // a second payoff for a narrower spell in the same trigger ("if it's a Saga spell, ~ deals 2 damage": Dathon)
+      if ((m = /^whenever you cast\b.*\bif it's an? (\w+) spell/.exec(line))) out.push({ event: "cast", filter: [m[1]], weight: 1 });
       if (out.length && /\b(?:second|third) card each turn|entered from (?:a|your) graveyard|cast it from (?:a|your) graveyard/.test(line)) out[out.length - 1].weight = Math.min(out[out.length - 1].weight, 0.25);
       // A creature that grows from the trigger turns the engine's output into damage: the counter stays and hits on every
       // later attack, so the link is worth more the more often the body attacks and connects (pods 2026-12-02: hand-built
@@ -142,6 +164,9 @@ function machineConsumes(card) {
       // payoffs that read board state other cards make
       if (/with (?:a |one or more )?(?:\+1\/\+1 )?counters? on (?:it|them)/.test(line) && /you control/.test(line)) out.push({ event: "counter", filter: [], weight: 1 });
       if (/\b(?:creature )?tokens you control (?:get|have)/.test(line)) out.push({ event: "token", filter: [], weight: 1 });
+      // an ability paid by tapping other permanents of a type needs that type in the deck (Crackling Perimeter: Gates)
+      let tm;
+      if (ab.kind === "activated" && (tm = /^tap (?:an|two|three|x) untapped (\w+?)s? you control\b/.exec(line)) && !["creature", "artifact"].includes(tm[1])) out.push({ event: "enter", filter: [tm[1]], weight: 1 });
       if (/^sacrifice (?:a|another) (creature|artifact|token)/.test(line) && ab.kind === "activated") out.push({ event: "dies", filter: [], weight: 0.5, outlet: true });
     }
   }
@@ -163,13 +188,20 @@ function machineFeeds(p, c) {
   const pro = getMachineProfile(p).produces.get(c.event);
   if (!pro) return 0;
   const filter = c.filter.filter((w) => !["creature", "card", "permanent", "spell"].includes(w) || c.filter.length === 1);
+  let strength = pro.strength;
   if (filter.length) {
     const wants = filter.filter((w) => w !== "nontoken");
-    if (filter.includes("nontoken") && !pro.types.has("nontoken")) return 0;
     if (wants.length && !wants.some((w) => pro.types.has(w))) return 0;
+    // "nontoken" is checked per production: a Saga that makes a Food token is not a nontoken artifact entering (Weapons
+    // Manufacturing read Leaves from the Vine as one). A production with no kinds named takes the card's own.
+    if (filter.includes("nontoken")) {
+      const fits = (types) => types.has("nontoken") && (!wants.length || wants.some((w) => types.has(w)));
+      strength = Math.max(0, ...pro.variants.map((v) => fits(v.types.size ? v.types : pro.types) ? v.strength : 0));
+      if (!strength) return 0;
+    }
   }
-  if (c.needsCounter && !getMachineProfile(p).produces.has("counter")) return pro.strength * 0.5;
-  return pro.strength;
+  if (c.needsCounter && !getMachineProfile(p).produces.has("counter")) return strength * 0.5;
+  return strength;
 }
 
 // The machine value of a whole deck (commanders count double as consumers and producers): per consumer, the feeders it

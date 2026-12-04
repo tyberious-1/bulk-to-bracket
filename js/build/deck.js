@@ -658,7 +658,7 @@ function buildDeckFromScoredPool(
     // Candidates: plan cards and every other owned card in the pools; the links decide, not the plan tags alone.
     const webOn = typeof getMachineProfile === "function" && options.webLinks !== false;
     const webPool = webOn ? allPools.flat() : planPool;
-    let webGainOf = null, webAdd = null, webSrc = null, webFedOf = null;
+    let webGainOf = null, webAdd = null, webSrc = null, webFedOf = null, webRebuild = null, webOwnFed = null;
     if (webOn) {
       const src = (card) => getRedundancySource(card) || null;
       const cmdSources = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);
@@ -687,17 +687,41 @@ function buildDeckFromScoredPool(
       // only the links into the card's own triggers: how often its payoff (a draw engine's draw) is set off by the deck
       webFedOf = (card) => { let g = 0; for (const need of getMachineProfile(card).consumes) { let fed = 0; for (const m of web.members) fed += machineFeeds(m, need); g += capped(fed) * need.weight; } return g; };
       webSrc = src;
+      webRebuild = () => {
+        web.members = []; web.consumers = [];
+        for (const c of cmdSources) addMember(c, 2);
+        for (const d of deck) { const ds = src(d); if (ds) addMember(ds, 1); }
+      };
+      // Words a need's filter may use and still be judged: every kind some owned card makes, plus nonbasic land types and minus colors (token words name colors, cards do not: lands
+      // feed nothing in the reader, and the builder never picks lands for a payoff). A need with any other word ("blue",
+      // "enchanted", "power 2") is a reading gap, not dead text: Gadwick, Hateful Eidolon and Mentor of the Meek read 0.
+      const known = new Set(["gate", "desert", "cave", "town", "sphere"]);
+      for (const c of webPool) { const cs = src(c); if (cs) for (const pro of getMachineProfile(cs).produces.values()) pro.types.forEach((t) => known.add(t)); }
+      for (const c of cmdSources) for (const pro of getMachineProfile(c).produces.values()) pro.types.forEach((t) => known.add(t));
+      for (const color of ["white", "blue", "black", "red", "green", "colorles", "multicolored", "monocolored"]) known.delete(color);
+      // feeders the deck as it stands gives a card's own triggers and costs (the light Saga lore read is left out)
+      webOwnFed = (card) => {
+        const needs = getMachineProfile(card).consumes.filter((n) => n.weight >= 0.5 && n.filter.every((w) => known.has(w)));
+        if (!needs.length) return Infinity;
+        let fed = 0;
+        for (const need of needs) for (const m of web.members) if (m !== card) fed += machineFeeds(m, need);
+        return fed;
+      };
     }
+    // a plan card whose own triggers the finished deck sets off fewer times than this is dead text (step 4 below)
+    const PC_DEAD_FED = 2;
+    const PC_DEAD_MAX = 10;
     const PC_WEB_OVER_CAP = 40;
     const WEB_LINK_WEIGHT = Number(options.webLinkWeight || (typeof window !== "undefined" && window.BTB_WEB_WEIGHT) || 6);
     let planned = 0;
-    while (planned < planSlots) {
+    // skipDead: leave out cards whose own triggers or costs the deck barely sets off (the dead-text pass below)
+    const pickPlanCard = (creatureShort, skipDead) => {
       let best = null;
       let bestScore = -Infinity;
-      const creatureShort = Math.max(0, creatureTarget - deck.filter(isCreatureCard).length) >= planSlots - planned;
       for (const card of webPool) {
         const key = normalizeCardName(card.name);
         if (usedNames.has(key) || commanderKeys.has(key)) continue;
+        if (skipDead && webSrc(card) && webOwnFed(webSrc(card)) < PC_DEAD_FED) continue;
         const adjusted = Number(card.score || 0) - getRedundancyPenalty(card.redundancyKeys, redundancyCounts)
           // link gains run to 60+ points, so the usual 10-point over-cap cost let cheap feeders flood the low bands (machine
           // builds averaged 2.5-2.7 mana against 3.0-3.3 for the friend decks, and rebuilt small after a wipe)
@@ -706,6 +730,11 @@ function buildDeckFromScoredPool(
           + (webOn && webSrc(card) ? WEB_LINK_WEIGHT * webGainOf(webSrc(card)) : 0);
         if (adjusted > bestScore) { best = card; bestScore = adjusted; }
       }
+      return best;
+    };
+    while (planned < planSlots) {
+      const creatureShort = Math.max(0, creatureTarget - deck.filter(isCreatureCard).length) >= planSlots - planned;
+      const best = pickPlanCard(creatureShort, false);
       if (!best || !addCard(best, sourceOf(best))) break;
       if (webOn) webAdd(best);
       if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "pc-plan", score: webOn && webSrc(best) ? webGainOf(webSrc(best)) : 0 });
@@ -775,7 +804,10 @@ function buildDeckFromScoredPool(
       if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "pc-support-" + role });
     }
 
-    // 3. Slots left (plan pool dry, roles full): best card left, plan cards first, curve as a cost.
+    // 3. Slots left (plan pool dry, roles full): best card left, plan cards first, curve as a cost. With the machine reader,
+    // a card whose own triggers or costs the deck does not set off is skipped (this step took Crackling Perimeter with no
+    // Gates and Lightning Rift with no cycling for Dathon).
+    if (webOn) webRebuild();
     for (const pool of [planPool, allPools.flat()]) {
       while (deck.length < targetNonlandCount) {
         let best = null;
@@ -783,12 +815,44 @@ function buildDeckFromScoredPool(
         for (const card of pool) {
           const key = normalizeCardName(card.name);
           if (usedNames.has(key) || commanderKeys.has(key)) continue;
+          if (webOn && webSrc(card) && webOwnFed(webSrc(card)) < PC_DEAD_FED) continue;
           const adjusted = Number(card.score || 0) - getRedundancyPenalty(card.redundancyKeys, redundancyCounts)
             - curveCost(curvePlan, curveCmcOf(card), card);
           if (adjusted > bestScore) { best = card; bestScore = adjusted; }
         }
         if (!best || !addCard(best, sourceOf(best))) break;
+        if (webOn) webAdd(best);
         if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "pc-rest" });
+      }
+    }
+
+    // 4. Dead text (Seth 2026-12-04, Dathon: Crackling Perimeter with no Gates, Lightning Rift with no cycling): links INTO
+    // a card were counted while the deck was still filling, so a payoff could go in on feeders that never came. A plan card
+    // whose own triggers or costs the finished deck sets off fewer than PC_DEAD_FED times is swapped for the best card whose
+    // text works here, the weakest-fed first. A card with no trigger of its own (removal, a plain enchantment for an
+    // enchantment commander) is never dead.
+    if (webOn) {
+      for (let swaps = 0; swaps < PC_DEAD_MAX; swaps += 1) {
+        let victim = -1;
+        let low = PC_DEAD_FED;
+        deck.forEach((d, i) => {
+          if (d.source === "fun-pick" || d.supportOnly || !webSrc(d)) return;
+          const fed = webOwnFed(webSrc(d));
+          if (fed < low) { low = fed; victim = i; }
+        });
+        if (victim < 0) break;
+        const gone = deck[victim];
+        releaseDeckPick(gone);
+        adjustRedundancy(gone, -1);
+        deck.splice(victim, 1);
+        webRebuild();
+        // the name stays in usedNames: the refill must not take the dead card again
+        const creatureShort = Math.max(0, creatureTarget - deck.filter(isCreatureCard).length) >= 1;
+        const best = pickPlanCard(creatureShort, true);
+        if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: gone.name, phase: "pc-dead-out", score: low });
+        if (!best || !addCard(best, sourceOf(best))) continue;
+        webAdd(best);
+        if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "pc-dead-in" });
       }
     }
   }
