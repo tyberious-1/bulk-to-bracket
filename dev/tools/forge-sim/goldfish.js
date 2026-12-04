@@ -1,0 +1,661 @@
+// Goldfish a Forge .dck: the deck plays alone against three 40-life opponents who do nothing, many games, in seconds.
+// It answers "does the deck's plan happen?" before a Forge pod (5 minutes a game) is spent on it.
+//
+// Usage (repo root): node dev/tools/forge-sim/goldfish.js [--games N] [--json] <deck.dck> [<deck.dck> ...]
+//   FORGE_CARDS=<dir>  the Forge cardsfolder, unzipped (default: $FORGE_CARDS, else dev/tools/forge-sim/work/cardsfolder)
+//
+// Cards are read from their Forge scripts (the same rules Forge plays), so every deck reads alike, precons included.
+// Per deck it reports:
+//   mull   share of games that mulliganed (kept 2-6 lands, at most two mulligans; Forge's AI keeps about as often)
+//   hLands, hEarly  lands and spells costing 3 or less in the kept hand
+//   hGood  share of kept hands with 3-4 lands and 2+ spells costing 3 or less
+//   cmd    median turn the commander is cast
+//   mana   share of available mana spent, turns 1-8
+//   seen   cards seen by turn 8 (opening 7 + draws)
+//   dry    own turns 4-10 that end with no spell left in hand (the deck has run out of cards)
+//   pow6/8 total power on board at turns 6 and 8 (anthems applied)
+//   dmg8/10 life the table has lost by turns 8 and 10 (attacks on the lowest opponent, drains on all)
+//   kill1  median turn the first opponent dies; killAll the turn all three are dead (16 = not by turn 15)
+//   fire8  triggers from any of the deck's permanents by turn 8 (how much engine the whole deck runs)
+//   eng8   commander triggers by turn 8 (what its engine does: a Vampire enters, it attacks, a spell targets...)
+//   inter  interaction in the deck: removal, counters, protection (not cast in a goldfish, counted)
+// Colors are modeled: lands and rocks make the colors their scripts name, a fetch land is one tapped basic of any color.
+// Known limits: no commander tax, no blockers, no
+// cost reducers, X spells cast at X = 0, +1/+1 counters other than ETB counters are ignored, one interaction spell per
+// turn is "cast" with leftover mana (spent on the opponents' turns). Read it as a comparison between decks, not a clock.
+const fs = require("fs");
+const path = require("path");
+
+const args = process.argv.slice(2);
+let GAMES = 2000, JSON_OUT = false, DUEL = false, WIPE = 0, PRESSURE = false, POD = false;
+const decks = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--games") GAMES = Number(args[++i]);
+  else if (args[i] === "--json") JSON_OUT = true;
+  else if (args[i] === "--duel") DUEL = true;
+  else if (args[i] === "--wipe") WIPE = Number(args[++i]);
+  else if (args[i] === "--pressure") PRESSURE = POD = true;
+  else if (args[i] === "--pod") POD = true;
+  else decks.push(args[i]);
+}
+const TURNS = 15;
+const CARD_DIR = process.env.FORGE_CARDS || path.join(__dirname, "work", "cardsfolder");
+
+// ---- card scripts --------------------------------------------------------------------------------------------------
+let scriptIndex = null;
+function loadIndex() {
+  scriptIndex = new Map();
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith(".txt")) {
+        const t = fs.readFileSync(p, "utf8");
+        const m = t.match(/^Name:(.*)$/m);
+        if (m) scriptIndex.set(m[1].trim().toLowerCase(), t);
+      }
+    }
+  })(CARD_DIR);
+}
+function scriptOf(name) {
+  if (!scriptIndex) loadIndex();
+  const n = name.toLowerCase();
+  return scriptIndex.get(n) || scriptIndex.get(n.split(" // ")[0]) || null;
+}
+
+function cmcOf(cost) {
+  if (!cost || cost === "no cost") return 0;
+  let n = 0;
+  for (const sym of cost.trim().split(/\s+/)) {
+    if (/^\d+$/.test(sym)) n += Number(sym);
+    else if (sym === "X") n += 0;
+    else n += 1;
+  }
+  return n;
+}
+
+const field = (front, key) => { const m = front.match(new RegExp("^" + key + ":(.*)$", "m")); return m ? m[1].trim() : ""; };
+const prop = (line, key) => { const m = line.match(new RegExp("\\b" + key + "\\$ ?([^|]*)")); return m ? m[1].trim() : ""; };
+const num = (v, d = 1) => (/^\d+$/.test(v) ? Number(v) : d);
+
+// Everything the simulator needs from one card, read from its Forge script (front face).
+function readCard(name) {
+  const script = scriptOf(name);
+  if (!script) return null;
+  const front = script.split(/^ALTERNATE$/m)[0];
+  const types = field(front, "Types");
+  const lc = types.toLowerCase();
+  const isLand = /\bland\b/.test(lc) && !/\bcreature\b/.test(lc);
+  const isCreature = /\bcreature\b/.test(lc);
+  const subtypes = types.split(/\s+/);
+  const pt = field(front, "PT").split("/");
+  const kw = (front.match(/^K:(.*)$/gm) || []).map((k) => k.slice(2).toLowerCase());
+  const oracle = field(front, "Oracle").toLowerCase();
+  const lines = front.split("\n");
+  const svars = {};
+  for (const l of lines) { const m = l.match(/^SVar:([^:]+):(.*)$/); if (m) svars[m[1]] = m[2]; }
+  // an ability line plus the sub-abilities it chains to
+  const chain = (l, depth = 0) => {
+    let out = l;
+    const sub = prop(l, "SubAbility") || prop(l, "Execute");
+    if (sub && svars[sub] && depth < 4) out += " || " + chain(svars[sub], depth + 1);
+    return out;
+  };
+  const evasion = kw.some((k) => /^(flying|shadow|horsemanship)$/.test(k)) ? "flying"
+    : kw.some((k) => /^(menace|trample|intimidate|fear|skulk)$/.test(k)) || /CantBlockBy|Unblockable/.test(front) ? "evasive" : "";
+  const card = {
+    name, types, evasion, deathtouch: kw.includes("deathtouch"), isLand, isCreature, subtypes, cmc: cmcOf(field(front, "ManaCost")),
+    power: num(pt[0], 0), toughness: num(pt[1], 0), haste: kw.includes("haste"), flash: kw.includes("flash"),
+    tappedLand: isLand && /enters (the battlefield )?tapped/.test(oracle) && !/unless|you may pay|if you control/.test(oracle),
+    landMana: 0, mana: 0, manaSick: false, fetchLands: 0, draw: 0, tokens: [], etbCounters: 0,
+    anthems: [], drainEtb: 0, triggers: [], interaction: false, isInstant: /\binstant\b/.test(lc),
+  };
+  if (isLand) card.landMana = 1;
+  // colors: what the card costs (pips) and what it makes (produces)
+  card.generic = 0; card.pips = [];
+  for (const sym of (field(front, "ManaCost") === "no cost" ? "" : field(front, "ManaCost")).trim().split(/\s+/).filter(Boolean)) {
+    if (/^\d+$/.test(sym)) card.generic += Number(sym);
+    else if (sym === "X") continue;
+    else if (/P/.test(sym)) continue;                       // Phyrexian: pay with life
+    else if (/^2/.test(sym)) card.generic += 1;            // {2/W}: pay generic
+    else card.pips.push(sym === "C" ? "C" : sym.replace(/[^WUBRG]/g, ""));
+  }
+  const ALL = "WUBRGC";
+  const produced = new Set();
+  for (const raw of lines) {
+    if (!/^A:AB\$ Mana/.test(raw)) continue;
+    const p = prop(raw, "Produced");
+    if (/Any|ColorIdentity|Chosen/.test(p)) for (const c of "WUBRG") produced.add(c);
+    else for (const c of p.replace(/Combo/, "").split(/\s+/)) if (c && ALL.includes(c)) produced.add(c);
+  }
+  if (isLand) {
+    for (const [t, c] of [["Plains", "W"], ["Island", "U"], ["Swamp", "B"], ["Mountain", "R"], ["Forest", "G"]]) if (subtypes.includes(t)) produced.add(c);
+    // a fetch land (Evolving Wilds) or a land with no readable mana: one basic of any color, entering tapped
+    if (!produced.size) { for (const c of "WUBRG") produced.add(c); card.tappedLand = true; }
+  }
+  card.produces = [...produced].join("");
+  card.evolve = kw.includes("evolve");
+  // damage doublers (Raphael: creatures with counters deal double): a replacement effect, read from R: lines
+  const dbl = lines.find((r) => r.startsWith("R:") && /Event\$ DamageDone/.test(r) && /DmgTwice|Double/.test(r) && /ValidSource\$ Creature/.test(r));
+  card.doubler = dbl ? prop(dbl, "ValidSource") : "";
+
+  for (const raw of lines) {
+    const l = raw.startsWith("T:") ? chain(raw) : raw.startsWith("A:") ? chain(raw) : raw;
+    const isSpell = raw.startsWith("A:SP$");
+    const isAbility = raw.startsWith("A:AB$");
+    const isTrig = raw.startsWith("T:");
+    const isStatic = raw.startsWith("S:");
+    // mana
+    if (isAbility && /AB\$ Mana/.test(raw) && /Cost\$ T\b/.test(raw) && !isLand) {
+      const paid = (prop(raw, "Cost").match(/\b\d+\b/g) || []).reduce((s, v) => s + Number(v), 0);
+      card.mana = Math.max(card.mana, num(prop(raw, "Amount"), 1) - paid);
+      card.manaSick = isCreature;
+    }
+    if (/ChangeZone/.test(l) && /Origin\$ Library/.test(l) && /Destination\$ Battlefield/.test(l) && /ChangeType\$ [^|]*Land/.test(l) && (isSpell || isTrig))
+      card.fetchLands += num(prop(l, "ChangeNum"), 1);
+    // impulse draw (exile the top cards, play them for a while): counted as draw, it refills the hand the same way
+    const impulse = /\$ Dig\b/.test(l) && /DestinationZone\$ Exile/.test(l) && /\$ Effect\b[^|]*\|[^|]*StaticAbilities/.test(l) ? num(prop(l, "DigNum"), 1) : 0;
+    if (impulse && (isSpell || (isTrig && /Mode\$ ChangesZone/.test(raw) && /ValidCard\$ Card\.Self/.test(raw)))) card.draw += impulse;
+    // draw on cast or on entering
+    if ((isSpell || (isTrig && /Mode\$ ChangesZone/.test(raw) && /ValidCard\$ Card\.Self/.test(raw))) && /\$ Draw\b/.test(l) && !/Defined\$ (Targeted|Player\.Opponent)/.test(l))
+      card.draw += num(prop(l, "NumCards"), 1);
+    // tokens on cast or on entering
+    if ((isSpell || (isTrig && /Mode\$ ChangesZone/.test(raw) && /ValidCard\$ Card\.Self/.test(raw))) && /\$ Token\b/.test(l)) {
+      card.tokens.push(...tokensOf(l));
+      if (/\$ Attach\b/.test(l)) card.attachToToken = true;   // Foot Chopper: make a token, then equip it
+    }
+    if (/etbCounter:P1P1:(\d+)/i.test(raw)) card.etbCounters += Number(raw.match(/etbCounter:P1P1:(\d+)/i)[1]);
+    // drain on entering
+    if (isTrig && /Mode\$ ChangesZone/.test(raw) && /ValidCard\$ Card\.Self/.test(raw) && /\$ (LoseLife|DealDamage)/.test(l) && /Player\.Opponent|Opponent/.test(l))
+      card.drainEtb += num(prop(l, "LifeAmount") || prop(l, "NumDmg"), 1);
+    // anthems
+    if (isStatic && /Mode\$ Continuous/.test(raw) && /Affected\$ Creature[^|]*YouCtrl/.test(raw) && /AddPower\$ \d/.test(raw))
+      card.anthems.push({ affected: prop(raw, "Affected"), power: num(prop(raw, "AddPower"), 0) });
+    // repeatable triggers (engines): what they listen for and what they do
+    if (isTrig) {
+      const mode = prop(raw, "Mode");
+      const valid = prop(raw, "ValidCard") || prop(raw, "ValidSource") || prop(raw, "ValidActivatingPlayer") || "";
+      const phase = prop(raw, "Phase");
+      const t = { mode, valid, phase, draw: 0, tokens: [], drain: 0, counters: 0, countersAll: 0, counterTo: "",
+        once: /ResolvedLimit\$ 1|ActivationLimit\$ 1/.test(raw), raid: /RaidTest|Count\$AttackersDeclared|AttackedThisTurn/.test(raw) || /if you attacked/i.test(prop(raw, "TriggerDescription")),
+        afterCombat: (phase === "Main" && /PhaseCount\$ 2/.test(raw)) || /^(Main2|End of Turn|EndCombat|End Combat)$/.test(phase),
+        oppTurns: /ValidPlayer\$ Opponent/.test(raw),
+        leaves: mode === "ChangesZone" && /Origin\$ (Battlefield|Graveyard)/.test(raw) && !/Destination\$ Battlefield/.test(raw), self: /Card\.Self$/.test(valid) && mode === "ChangesZone" };
+      if (/\$ Draw\b/.test(l) && !/Defined\$ (Targeted|Player\.Opponent)/.test(l)) t.draw = num(prop(l, "NumCards"), 1);
+      if (impulse) t.draw += impulse;
+      if (/\$ Token\b/.test(l)) t.tokens.push(...tokensOf(l));
+      if (/\$ (LoseLife|DealDamage)/.test(l) && /Opponent/.test(l)) t.drain = num(prop(l, "LifeAmount") || prop(l, "NumDmg"), 1);
+      if (/\$ Poison\b/.test(l)) t.poison = num(prop(l.slice(l.search(/\$ Poison\b/)), "Num"), 1);
+      if (/PutCounterAll/.test(l) && /P1P1/.test(l)) t.countersAll = num(prop(l, "CounterNum"), 1);
+      else if (/PutCounter/.test(l) && /P1P1/.test(l)) {
+        t.counters = num(prop(l, "CounterNum"), 1);
+        const def = prop(l.slice(l.indexOf("PutCounter")), "Defined");
+        t.counterTo = /Triggered/.test(def) ? "cause" : /Self/.test(def) ? "self" : "target";
+      }
+      if (!t.self) card.triggers.push(t);
+    }
+    // repeatable tap abilities that make tokens or draw (Bloodline Keeper)
+    if (isAbility && /Cost\$ T\b/.test(raw) && !/AB\$ Mana/.test(raw)) {
+      const t = { mode: "Tap", valid: "", phase: "", draw: 0, tokens: [], drain: 0, counters: 0, countersAll: 0, counterTo: "" };
+      if (/\$ Draw\b/.test(l)) t.draw = num(prop(l, "NumCards"), 1);
+      if (/AB\$ Token\b/.test(raw)) t.tokens.push(...tokensOf(raw));
+      if (/\$ (LoseLife|DealDamage)/.test(l) && /Opponent/.test(l)) t.drain = num(prop(l, "LifeAmount") || prop(l, "NumDmg"), 1);
+      if (t.draw || t.tokens.length || t.drain) card.triggers.push(t);
+    }
+    // interaction: removal, counters, protection
+    if ((isSpell || isTrig || isAbility) && /\$ (Destroy|DestroyAll|Counter|ChangeZoneAll|DamageAll|Fight|Sacrifice)\b/.test(l)) card.interaction = true;
+    if ((isSpell || isTrig) && /\$ ChangeZone\b/.test(l) && /Origin\$ Battlefield/.test(l) && /ValidTgts/.test(l)) card.interaction = true;
+    if ((isSpell || isTrig) && /\$ DealDamage\b/.test(l) && /ValidTgts\$ [^|]*(Creature|Any|Planeswalker)/.test(l)) card.interaction = true;
+    if (isSpell && /\$ (Pump|PumpAll|Protection)\b/.test(l) && /KW\$ [^|]*(Hexproof|Indestructible|Protection|Shroud)/.test(l)) card.interaction = true;
+    if ((isSpell || isAbility) && ((/\$ PumpAll\b/.test(l) && /ValidCards\$ (Creature|Permanent)[^|]*YouCtrl/.test(l) && /KW\$ [^|]*Indestructible/.test(l)) || (/\$ Phases\b/.test(l) && /YouCtrl|You\b/.test(l)))) card.boardProtect = true;
+  }
+  return card;
+}
+
+// "b_1_1_ninja" -> a 1/1 Ninja; several scripts comma separated
+function tokensOf(l) {
+  const out = [];
+  const n = num(prop(l, "TokenAmount"), 1);
+  for (const script of prop(l, "TokenScript").split(",")) {
+    const m = script.match(/^[a-z]+_(\d+)_(\d+)_([a-z_]+)/);
+    const a = script.match(/^[a-z]+_a_([a-z]+)/);   // a noncreature token: Food, Treasure, Clue, Mutagen
+    if (a) out.push({ n, power: 0, artifact: true, sub: [a[1][0].toUpperCase() + a[1].slice(1)] });
+    if (m) out.push({ n, power: Number(m[1]), deathtouch: /_deathtouch/.test(script), evasion: /_flying|_shadow/.test(script) ? "flying" : /_menace|_trample/.test(script) ? "evasive" : "", sub: m[3].split("_").filter((w) => w && !/^(flying|lifelink|haste|trample|vigilance|deathtouch|menace|reach|noble|ward)$/.test(w)).map((w) => w[0].toUpperCase() + w.slice(1)) });
+  }
+  return out;
+}
+
+// ---- deck ----------------------------------------------------------------------------------------------------------
+function readDeck(file) {
+  let section = "", name = path.basename(file, ".dck");
+  const commanders = [], main = [], missing = [];
+  for (const raw of fs.readFileSync(file, "utf8").split("\n")) {
+    const line = raw.trim();
+    const s = line.match(/^\[(.*)\]$/);
+    if (s) { section = s[1].toLowerCase(); continue; }
+    if (/^Name=/.test(line)) { name = line.slice(5); continue; }
+    const m = line.match(/^(\d+)\s+(.+)$/);
+    if (!m) continue;
+    const cardName = m[2].split("|")[0].trim();
+    const card = readCard(cardName);
+    if (!card) { missing.push(cardName); continue; }
+    for (let i = 0; i < Number(m[1]); i++) (section === "commander" ? commanders : section === "main" ? main : []).push(card);
+  }
+  return { name, file, commanders, main, missing };
+}
+
+// Does permanent `perm` match a Forge filter like "Vampire.Other+YouCtrl", "Card.token+YouCtrl", "Creature.YouCtrl+HasCounters",
+// "Creature.AttachedBy" (equipped by the source), "Card.Self"? `src` is the permanent whose trigger is asking.
+function matchesValid(valid, perm, src) {
+  if (!valid || !perm) return false;
+  const card = perm.card;
+  return valid.split(",").some((alt) => {
+    const [base, ...q] = alt.split(".");
+    const quals = q.join(".");
+    if (/Self/.test(quals)) return perm === src;
+    if (/Other/.test(quals) && perm === src) return false;
+    if (/(^|\+)(nonToken|!token)/.test(quals) && perm.token) return false;
+    if (/(^|\+)token/.test(quals) && !perm.token) return false;
+    if (/HasCounters/.test(quals) && !(perm.counters > 0)) return false;
+    if (/AttachedBy|EquippedBy/.test(quals) && perm.equippedBy !== src) return false;
+    if (/nonLand/.test(quals) && perm.land) return false;
+    if (/withDeathtouch/.test(quals) && !card.deathtouch) return false;
+    if (base === "Card" || base === "Permanent") return true;
+    if (base === "Creature") return Boolean(card.isCreature) && !perm.land;
+    if (base === "Land") return Boolean(perm.land);
+    if (base === "Artifact") return /Artifact/.test(card.types);
+    if (base === "Enchantment") return /Enchantment/.test(card.types);
+    return (card.subtypes || []).includes(base);
+  });
+}
+
+function anthemApplies(a, creature, sourceName) {
+  const aff = a.affected;
+  if (/Other/.test(aff) && creature.name === sourceName) return false;
+  if (/token/.test(aff) && !creature.token) return false;
+  const base = aff.split(".")[0];
+  if (base === "Creature") return true;
+  return creature.subtypes.includes(base);
+}
+
+// --pressure: the friend pod's pressure on our seat, measured from 380 Hardest-AI pod games (hd_*.txt, 2026-12-02), per
+// round (one of our turns): damage dealt to us, the chance a wipe is cast, how many of our permanents die, and the chance our
+// commander is removed. Round 14+ repeats round 13. Permanents lost include wipe deaths, so spot removal takes 60% of it.
+const POD_DAMAGE = [0, 0, 0, 0.2, 0.8, 1.7, 3.1, 4.0, 6.1, 6.2, 7.1, 12.7, 8.1, 10.5];
+const POD_WIPE = [0, 0, 0, 0.02, 0.07, 0.24, 0.29, 0.25, 0.24, 0.30, 0.22, 0.17, 0.18, 0.17];
+const POD_LOST = [0, 0.01, 0.08, 0.16, 0.23, 0.54, 0.67, 0.74, 0.85, 1.04, 0.87, 0.91, 1.03, 0.98];
+const POD_CMD = [0, 0, 0, 0.01, 0.03, 0.09, 0.12, 0.14, 0.14, 0.20, 0.13, 0.18, 0.17, 0.15];
+const podAt = (a, t) => a[Math.min(t, a.length - 1)];
+
+// --pod: combat as the Hardest AI plays it in a four-player pod, measured 2026-12-02 over 40 pod logs (hd_*, long_*), all
+// four seats pooled: the share of creatures able to attack that do attack, and the share of attackers that deal combat damage
+// to a player. Flat from turn 3 to 12. Goldfish without it attacks with everything and always connects.
+const POD_ATTACK = { "": 0.33, flying: 0.58, evasive: 0.42 };
+const POD_CONNECT = { "": 0.80, flying: 0.91, evasive: 0.90 };
+
+function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ---- one deck, many games ------------------------------------------------------------------------------------------
+const castLog = {};
+const drawLog = {};
+const attLog = {};
+const linkLog = {};
+const loopSeen = new Set();
+function simulate(deck, games, seed) {
+  const rng = mulberry32(seed);
+  const cmd = deck.commanders;
+  const cmdNames = new Set(cmd.map((c) => c.name));
+  const needColors = [...new Set(cmd.flatMap((c) => c.pips.join("").split("")))].join("") || "WUBRG";
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const res = { cmd: [], mana: 0, manaN: 0, seen8: 0, dry: 0, pow6: 0, pow8: 0, dmg8: 0, dmg10: 0, kill1: [], killAll: [], eng8: 0, fire8: 0, chain8: 0, links8: 0, build8: 0, blinks8: 0, mull: 0, handLands: 0, handEarly: 0, handGood: 0, d: { kill: [], cmd: [], dmg5: 0, dmg7: 0, cast5: 0, cast8: 0, trig8: 0, idle: 0, land6: 0 },
+    p: { dead: [], dmgOut: 0, kills: 0, lifeLeft: 0 },
+    w: { saved: 0, hand: 0, powPre: 0, pow2: 0, pow4: 0, links4: 0, dmg4: 0, rebuild: [] } };
+
+  for (let g = 0; g < games; g++) {
+    let lib, hand;
+    for (let mull = 0; ; mull++) {
+      lib = shuffle(deck.main.slice()); hand = lib.splice(0, 7);
+      const lc = hand.filter((c) => c.isLand).length;
+      if ((lc >= 2 && lc <= 6) || mull >= 2) {
+        for (let b = 0; b < Math.max(0, mull - 1); b++) lib.push(hand.pop());
+        const kl = hand.filter((c) => c.isLand).length, early = hand.filter((c) => !c.isLand && c.cmc <= 3).length;
+        res.mull += mull ? 1 : 0; res.handLands += kl; res.handEarly += early; if (kl >= 3 && kl <= 4 && early >= 2) res.handGood++;
+        break;
+      }
+    }
+    let seen = 7;
+    // who goes first is random, as in Forge: on the draw (half of duels, three in four pod games) the deck draws on turn 1
+    const onDraw = rng() < (DUEL ? 0.5 : 0.75);
+    const board = [];             // permanents: { card, sick, power, token }
+    const cmdZone = cmd.slice();
+    const opp = DUEL ? [40] : [40, 40, 40];
+    let casts = 0, castsTurn = 0, landDrops6 = 0, idleTurns = 0;
+    // chains: a trigger on one card set off by a different card (the deck feeding itself)
+    let chains = 0, builds = 0; const linkPairs = new Set(), buildPairs = new Set();
+    // a build link grows the board or hurts opponents (tokens, +1/+1 counters, drain); a draw link only fills the hand
+    const chain = (p, cause, t) => {
+      if (!cause || cause === p.card.name) return;
+      const build = Boolean(t && (t.tokens.length || t.counters || t.countersAll || t.drain));
+      chains++; if (build) builds++;
+      if (process.env.GF_LINKS && curTurn <= 8) { const k = (cause === "token" ? "(token)" : cause) + " > " + p.card.name + (build ? "  [build]" : "  [draw/other]"); linkLog[k] = (linkLog[k] || 0) + 1; }
+      if (cause !== "token" && cause !== "attack" && p.card.name !== "token") { linkPairs.add(cause + ">" + p.card.name); if (build) buildPairs.add(cause + ">" + p.card.name); }
+    };
+    let engine = 0, fires = 0, killed1 = 0, killedAll = 0, cmdAt = 0;
+    const draw = (n) => { for (let i = 0; i < n && lib.length; i++) { hand.push(lib.shift()); seen++; } };
+    const lowest = () => { let k = -1; for (let i = 0; i < 3; i++) if (opp[i] > 0 && (k < 0 || opp[i] < opp[k])) k = i; return k; };
+    const poison = [0, 0, 0];
+    const drainAll = (n) => { for (let i = 0; i < 3; i++) if (opp[i] > 0) opp[i] -= n; };
+    const hitLowest = (n) => { let left = n; while (left > 0) { const k = lowest(); if (k < 0) break; const d = Math.min(left, opp[k]); opp[k] -= d; left -= d; } };
+
+    // one trigger resolving: what it makes and whom its counters land on. causes: the permanents that set it off
+    let depth = 0;
+    const fire = (p, t, causes, causeName) => {
+      // a loop (a token that makes a token) stops after a few layers, as a real loop would need a way to end
+      if (depth > 6) { if (process.env.GF_DEBUG && !loopSeen.has(p.card.name)) { loopSeen.add(p.card.name); console.error("LOOP", p.card.name); } return; }
+      depth++;
+      try {
+      if (t.once) { p.fired = p.fired || new Map(); if (p.fired.get(t) === curTurn) return; p.fired.set(t, curTurn); }
+      fires++; chain(p, causeName, t); if (cmdNames.has(p.card.name)) engine++;
+      if (process.env.GF_DRAWS && t.draw && curTurn <= 8) drawLog[p.card.name] = (drawLog[p.card.name] || 0) + Math.min(t.draw, lib.length);
+      draw(t.draw); drainAll(t.drain);
+      if (t.poison) { let k = -1; for (let i = 0; i < 3; i++) if (opp[i] > 0 && (k < 0 || poison[i] > poison[k])) k = i; if (k >= 0) { poison[k] += t.poison; if (poison[k] >= 10) opp[k] = 0; } }
+      if (t.countersAll) for (const c of board) if (c.card.isCreature && !c.land) { c.power += t.countersAll; c.counters = (c.counters || 0) + t.countersAll; }
+      if (t.counters) {
+        const to = t.counterTo === "cause" ? causes : t.counterTo === "self" ? [p] : [board.filter((c) => c.card.isCreature && !c.land).sort((a, b) => b.power - a.power)[0]].filter(Boolean);
+        for (const c of to) { c.power += t.counters; c.counters = (c.counters || 0) + t.counters; }
+      }
+      for (const tk of t.tokens) for (let i = 0; i < tk.n; i++) makeToken(tk, p.card.name);
+      } finally { depth--; }
+    };
+    // a permanent arrives: every "whenever X enters" trigger on the board that matches it, and evolve
+    const arrive = (perm) => {
+      const causeName = perm.token ? "token" : perm.card.name;
+      for (const p of board.slice()) {
+        if (p === perm) continue;
+        for (const t of p.card.triggers) if (t.mode === "ChangesZone" && !t.leaves && matchesValid(t.valid, perm, p)) fire(p, t, [perm], causeName);
+        if (p.card.evolve && perm.card.isCreature && !perm.land && perm.power > p.power) {
+          p.power += 1; p.counters = (p.counters || 0) + 1; fires++; chain(p, causeName, { tokens: [], counters: 1, drain: 0 });
+        }
+      }
+    };
+    const makeToken = (tk, maker, equippedBy = null) => {
+      const perm = { card: { name: "token", isCreature: !tk.artifact, subtypes: [tk.artifact ? "Artifact" : "Creature", ...(tk.sub || [])], token: true, triggers: [], anthems: [], types: tk.artifact ? "Artifact" : "Creature", evasion: tk.evasion || "", deathtouch: Boolean(tk.deathtouch) },
+        sick: true, power: tk.power, token: true, counters: 0, equippedBy };
+      board.push(perm);
+      arrive(perm);
+      return perm;
+    };
+    const castSpell = (card) => {
+      casts++; castsTurn++;
+      if (process.env.GF_CASTS && curTurn <= 8) castLog[card.name] = (castLog[card.name] || 0) + 1;
+      if (cmdNames.has(card.name) || true) {
+        // spell-cast triggers (Ivy, prowess-style engines): count the commander's
+        for (const p of board.slice()) for (const t of p.card.triggers) if (t.mode === "SpellCast" && !t.oppTurns) fire(p, t, [], card.name);
+      }
+      if (process.env.GF_DRAWS && card.draw && curTurn <= 8) drawLog[card.name] = (drawLog[card.name] || 0) + card.draw;
+      draw(card.draw);
+      // fetched lands enter tapped (Cultivate, Rampant Growth); a basic of a color the deck needs, else any land
+      for (let k = 0; k < card.fetchLands; k++) {
+        let j = lib.findIndex((x) => x.isLand && /Basic/.test(x.types) && x.produces.split("").some((c) => needColors.includes(c)));
+        if (j < 0) j = lib.findIndex((x) => x.isLand);
+        if (j >= 0) { const land = lib.splice(j, 1)[0]; const lp = { card: land, land: true, power: 0, enteredTurn: curTurn, tapped: true }; board.push(lp); arrive(lp); }
+      }
+      const isPerm = !card.isLand && !/Instant|Sorcery/.test(card.types);
+      if (!isPerm) for (const tk of card.tokens) for (let i = 0; i < tk.n; i++) makeToken(tk, card.name);
+      if (isPerm) {
+        const perm = { card, sick: !card.haste, power: card.power + card.etbCounters, counters: card.etbCounters, token: false, enteredTurn: curTurn };
+        board.push(perm);
+        // its own enter-the-battlefield tokens come after it lands (Foot Chopper then equips the first)
+        let first = true;
+        for (const tk of card.tokens) for (let i = 0; i < tk.n; i++) { makeToken(tk, card.name, card.attachToToken && first ? perm : null); first = false; }
+        // a rock taps for mana the turn it lands; a mana creature from next turn
+        if (card.mana && !card.manaSick) for (let k = 0; k < card.mana; k++) pool.push({ colors: card.produces || "C", used: false });
+        drainAll(card.drainEtb);
+        arrive(perm);
+      } else drainAll(card.drainEtb);
+    };
+
+    let landCount = 0, curTurn = 0, pool = [], wipeState = null;
+    const pState = { life: 40, deadAt: 0, dmgOut: 0 };
+    for (let turn = 1; turn <= TURNS; turn++) {
+      if (PRESSURE && pState.deadAt) break;
+      curTurn = turn;
+      castsTurn = 0;
+      if (turn > 1 || onDraw) draw(1);
+      for (const p of board) { p.sick = false; p.tapped = false; }
+      // upkeep / each-turn triggers and tap abilities
+      for (const p of board.slice()) for (const t of p.card.triggers) {
+        if ((t.mode === "Phase" && !t.afterCombat && !t.raid && !t.oppTurns) || t.mode === "Tap") fire(p, t, [], "");
+      }
+      // land drop: the land that adds a color the hand needs most, untapped first
+      const handNeeds = (land) => hand.reduce((s, c) => s + (c.isLand ? 0 : c.pips.filter((p) => p.split("").some((col) => land.produces.includes(col))).length), 0)
+        + cmdZone.reduce((s, c) => s + c.pips.filter((p) => p.split("").some((col) => land.produces.includes(col))).length, 0);
+      let li = -1, liScore = -1e9;
+      for (let i = 0; i < hand.length; i++) {
+        const c = hand[i];
+        if (!c.isLand) continue;
+        const sc = handNeeds(c) * 2 + (c.tappedLand ? -3 : 0) + c.produces.length * 0.1;
+        if (sc > liScore) { liScore = sc; li = i; }
+      }
+      if (li >= 0) { const land = hand.splice(li, 1)[0]; landCount++; if (turn <= 6) landDrops6++; const lp = { card: land, land: true, power: 0, enteredTurn: turn, tapped: land.tappedLand }; board.push(lp); arrive(lp); }
+      // the mana this turn: untapped lands, rocks, and mana creatures that have been here since last turn
+      pool = [];
+      for (const p of board) {
+        if (p.land) { if (!p.tapped) pool.push({ colors: p.card.produces, used: false }); continue; }
+        if (p.card.mana && (!p.card.manaSick || p.enteredTurn < turn)) for (let k = 0; k < p.card.mana; k++) pool.push({ colors: p.card.produces || "C", used: false });
+      }
+      const total = pool.length;
+      // pay a cost from the pool: each colored pip from the narrowest source that can make it, then generic
+      const pay = (c, commit) => {
+        const free = pool.filter((s) => !s.used);
+        const taken = new Set();
+        const pips = c.pips.slice().sort((a, b) => free.filter((s) => a.split("").some((x) => s.colors.includes(x))).length - free.filter((s) => b.split("").some((x) => s.colors.includes(x))).length);
+        for (const pip of pips) {
+          let best = null;
+          for (const s of free) if (!taken.has(s) && pip.split("").some((x) => s.colors.includes(x)) && (!best || s.colors.length < best.colors.length)) best = s;
+          if (!best) return false;
+          taken.add(best);
+        }
+        const rest = free.filter((s) => !taken.has(s)).sort((a, b) => a.colors.length - b.colors.length);
+        if (rest.length < c.generic) return false;
+        if (commit) { for (const s of taken) s.used = true; for (let k = 0; k < c.generic; k++) rest[k].used = true; }
+        return true;
+      };
+      const left = () => pool.filter((s) => !s.used).length;
+      // cast: commander when it fits, ramp early, then the dearest spell that fits; interaction is held
+      for (let guard = 0; guard < 20; guard++) {
+        let best = -1, bestPri = -1e9, bestCmd = -1;
+        for (let i = 0; i < cmdZone.length; i++) if (pay(cmdZone[i], false)) { bestCmd = i; break; }
+        if (bestCmd >= 0) { const c = cmdZone.splice(bestCmd, 1)[0]; pay(c, true); castSpell(c); if (!cmdZone.length) cmdAt = turn; continue; }
+        for (let i = 0; i < hand.length; i++) {
+          const c = hand[i];
+          if (c.isLand || c.cmc > left()) continue;
+          if (c.interaction && !c.tokens.length && !c.draw && !c.isCreature) continue;
+          if (!pay(c, false)) continue;
+          let pri = c.cmc;
+          if ((c.mana || c.fetchLands) && turn <= 5) pri += 50;
+          if (c.draw && turn <= 6) pri += 10;
+          if (pri > bestPri) { bestPri = pri; best = i; }
+        }
+        if (best < 0) break;
+        const c = hand.splice(best, 1)[0];
+        pay(c, true);
+        castSpell(c);
+      }
+      // leftover mana: one held interaction spell is used on an opponent's turn
+      const held = hand.findIndex((c) => !c.isLand && c.interaction && !c.boardProtect && pay(c, false));
+      if (held >= 0) { const c = hand.splice(held, 1)[0]; pay(c, true); draw(c.draw); casts++; castsTurn++; }
+      if (turn <= 8) { res.mana += total ? (total - left()) / total : 1; res.manaN++; }
+      // combat: every creature that can attacks the lowest opponent; attack triggers fire
+      const creatures = board.filter((p) => p.card.isCreature && !p.land);
+      const anthems = board.flatMap((p) => (p.card.anthems || []).map((a) => ({ a, src: p.card.name })));
+      const powerOf = (p) => p.power + anthems.reduce((s, { a, src }) => s + (anthemApplies(a, p.card, src) ? a.power : 0), 0);
+      const attackers = creatures.filter((p) => !p.sick && (!POD || rng() < POD_ATTACK[p.card.evasion || ""]));
+      // creatures that deal combat damage to a player: all attackers in a goldfish, fewer in a pod
+      const connected = POD ? attackers.filter((p) => rng() < POD_CONNECT[p.card.evasion || ""]) : attackers;
+      if (process.env.GF_ATT) { attLog[turn] = (attLog[turn] || 0) + attackers.length; }
+      for (const p of board.slice()) for (const t of p.card.triggers) {
+        if (!/^(Attacks|DamageDone|AttackerUnblocked|AttackersDeclared|DamageDoneOnce)$/.test(t.mode) || !attackers.length) continue;
+        const pool = /^(DamageDone|DamageDoneOnce|AttackerUnblocked)$/.test(t.mode) ? connected : attackers;
+        if (!pool.length) continue;
+        const who = t.mode === "AttackersDeclared" ? pool.slice(0, 1)
+          : pool.filter((a) => matchesValid(t.valid || "Card.Self", a, p));
+        if (!who.length) continue;
+        if (t.mode === "DamageDoneOnce" || t.mode === "AttackersDeclared") fire(p, t, who, who.find((a) => a !== p) ? (who.find((a) => a !== p).token ? "token" : who.find((a) => a !== p).card.name) : p.card.name);
+        else for (const a of who) fire(p, t, [a], a.token ? "token" : a.card.name);
+      }
+      for (const p of board.slice()) for (const t of p.card.triggers)
+        if (t.mode === "Phase" && (t.afterCombat || t.raid) && !t.oppTurns && (!t.raid || attackers.length)) fire(p, t, [], t.raid ? "attack" : "");
+      // a commander with no triggers (a static lord like Iroas or Samut): its engine is the team attacking under it
+      if (board.some((p) => cmdNames.has(p.card.name) && !p.card.triggers.length)) engine += attackers.filter((p) => !cmdNames.has(p.card.name)).length;
+      // a damage doubler on board doubles what the creatures it names deal; each doubled attacker is a link into it
+      const doublers = board.filter((p) => p.card.doubler);
+      const dealt = (a) => { let d = Math.max(0, powerOf(a)); for (const p of doublers) if (matchesValid(p.card.doubler, a, p)) { d *= 2; fires++; chain(p, a.token ? "token" : a.card.name, { tokens: [], counters: 0, drain: 1 }); } return d; };
+      hitLowest(connected.reduce((s, p) => s + dealt(p), 0));
+      const pow = creatures.reduce((s, p) => s + Math.max(0, powerOf(p)), 0);
+      if (turn === 6) res.pow6 += pow;
+      if (turn === 8) { res.pow8 += pow; res.seen8 += seen; res.eng8 += engine; res.fire8 += fires; res.chain8 += chains; res.links8 += linkPairs.size; res.build8 += builds; res.blinks8 += buildPairs.size; }
+      const lost = 40 * opp.length - opp.reduce((s, v) => s + Math.max(0, v), 0);
+      if (turn >= 3 && turn <= 8 && !castsTurn) idleTurns++;
+      if (turn === 5) { res.d.dmg5 += lost; res.d.cast5 += casts; }
+      if (turn === 7) res.d.dmg7 += lost;
+      if (turn === 8) { res.d.cast8 += casts; res.d.trig8 += fires; }
+      if (turn === 8) res.dmg8 += lost;
+      if (turn === 10) res.dmg10 += lost;
+      if (!killed1 && opp.some((v) => v <= 0)) killed1 = turn;
+      if (!killedAll && opp.every((v) => v <= 0)) killedAll = turn;
+      if (turn >= 4 && turn <= 10 && !hand.some((c) => !c.isLand)) res.dry++;
+      if (PRESSURE && !pState.deadAt) {
+        pState.dmgOut = lost;
+        const killCreature = (filter) => {
+          let best = -1;
+          for (let k = 0; k < board.length; k++) { const p = board[k]; if (!p.card.isCreature || p.land || !filter(p)) continue; if (best < 0 || p.power > board[best].power) best = k; }
+          if (best < 0) return false;
+          const p = board.splice(best, 1)[0];
+          if (cmdNames.has(p.card.name)) cmdZone.push({ ...p.card, generic: p.card.generic + 2, cmc: p.card.cmc + 2 });
+          return true;
+        };
+        if (rng() < podAt(POD_WIPE, turn)) {
+          const pi = hand.findIndex((c) => c.boardProtect && pay(c, false));
+          if (pi >= 0) { const c = hand.splice(pi, 1)[0]; pay(c, true); }
+          else for (let k = board.length - 1; k >= 0; k--) { const p = board[k]; if (!p.card.isCreature || p.land) continue; board.splice(k, 1); if (cmdNames.has(p.card.name)) cmdZone.push({ ...p.card, generic: p.card.generic + 2, cmc: p.card.cmc + 2 }); }
+        } else {
+          if (rng() < podAt(POD_CMD, turn)) killCreature((p) => cmdNames.has(p.card.name));
+          let spot = podAt(POD_LOST, turn) * 0.6;
+          while (spot > 0) { if (rng() < Math.min(1, spot)) killCreature((p) => !p.token); spot -= 1; }
+        }
+        pState.life -= podAt(POD_DAMAGE, turn) * (0.5 + rng());
+        if (pState.life <= 0) pState.deadAt = turn;
+      }
+      if (WIPE) {
+        if (turn === WIPE) {
+          wipeState = { pre: pow, chains: chains, lost: lost, rebuilt: 0 };
+          res.w.powPre += pow; res.w.hand += hand.filter((c) => !c.isLand).length;
+          const pi = hand.findIndex((c) => c.boardProtect && pay(c, false));
+          if (pi >= 0) { const c = hand.splice(pi, 1)[0]; pay(c, true); res.w.saved++; }
+          else {
+            for (let k = board.length - 1; k >= 0; k--) {
+              const p = board[k];
+              if (!p.card.isCreature || p.land) continue;
+              board.splice(k, 1);
+              if (cmdNames.has(p.card.name)) cmdZone.push({ ...p.card, generic: p.card.generic + 2, cmc: p.card.cmc + 2 });
+            }
+          }
+        } else if (wipeState && turn > WIPE) {
+          if (!wipeState.rebuilt && pow >= wipeState.pre * 0.5 && wipeState.pre > 0) wipeState.rebuilt = turn - WIPE;
+          if (turn === WIPE + 2) res.w.pow2 += pow;
+          if (turn === WIPE + 4) { res.w.pow4 += pow; res.w.links4 += chains - wipeState.chains; res.w.dmg4 += lost - wipeState.lost; }
+        }
+      }
+    }
+    if (PRESSURE) { res.p.dead.push(pState.deadAt || 99); res.p.dmgOut += pState.dmgOut; res.p.kills += opp.filter((v) => v <= 0).length; res.p.lifeLeft += Math.max(0, pState.life); }
+    if (WIPE) res.w.rebuild.push(wipeState && wipeState.rebuilt ? wipeState.rebuilt : 9);
+    res.cmd.push(cmdAt || TURNS + 1);
+    res.kill1.push(killed1 || TURNS + 1);
+    res.d.kill.push(killed1 || 99); res.d.cmd.push(cmdAt || 99); res.d.idle += idleTurns; res.d.land6 += landDrops6;
+    res.killAll.push(killedAll || TURNS + 1);
+  }
+  return res;
+}
+
+function run(deck) {
+  const r = simulate(deck, GAMES, 7);
+  const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  const nonland = deck.main.filter((c) => !c.isLand);
+  return {
+    deck: deck.name, missing: deck.missing.length,
+    lands: deck.main.length - nonland.length, avgCmc: +(nonland.reduce((s, c) => s + c.cmc, 0) / nonland.length).toFixed(2),
+    tapped: deck.main.filter((c) => c.tappedLand).length,
+    mana: +(r.mana / r.manaN).toFixed(3), seen8: +(r.seen8 / GAMES).toFixed(1), dry: +(r.dry / GAMES).toFixed(2),
+    pow6: +(r.pow6 / GAMES).toFixed(1), pow8: +(r.pow8 / GAMES).toFixed(1), dmg8: +(r.dmg8 / GAMES).toFixed(1), dmg10: +(r.dmg10 / GAMES).toFixed(1),
+    mull: +(r.mull / GAMES).toFixed(2), hLands: +(r.handLands / GAMES).toFixed(1), hEarly: +(r.handEarly / GAMES).toFixed(1), hGood: +(r.handGood / GAMES).toFixed(2),
+    cmd: med(r.cmd), kill1: med(r.kill1), killAll: med(r.killAll), eng8: +(r.eng8 / GAMES).toFixed(1), fire8: +(r.fire8 / GAMES).toFixed(1), chain8: +(r.chain8 / GAMES).toFixed(1), links8: +(r.links8 / GAMES).toFixed(1), build8: +(r.build8 / GAMES).toFixed(1), blinks8: +(r.blinks8 / GAMES).toFixed(1),
+    inter: nonland.filter((c) => c.interaction).length,
+  };
+}
+
+// --duel: one 40-life goldfish and the columns gf_parse.js reads from a Forge goldfish log, for a side-by-side check.
+function runDuel(deck) {
+  const r = simulate(deck, GAMES, 7);
+  const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  const a = (k) => +(r.d[k] / GAMES).toFixed(1);
+  return { deck: deck.name, missing: deck.missing.length, games: GAMES, kill: med(r.d.kill), cmd: med(r.d.cmd), dmg5: a("dmg5"), dmg7: a("dmg7"), cast5: a("cast5"), cast8: a("cast8"), trig8: a("trig8"), idle: a("idle"), land6: a("land6") };
+}
+if (DUEL) {
+  const rows = decks.map((f) => runDuel(readDeck(f)));
+  if (JSON_OUT) console.log(JSON.stringify(rows));
+  else {
+    const cols = ["games", "kill", "cmd", "dmg5", "dmg7", "cast5", "cast8", "trig8", "idle", "land6"];
+    console.log("deck".padEnd(34) + cols.map((c) => c.padStart(7)).join(""));
+    for (const r of rows) console.log((r.deck.slice(0, 32) + (r.missing ? "*" : "")).padEnd(34) + cols.map((c) => String(r[c]).padStart(7)).join(""));
+  }
+  if (process.env.GF_LINKS) for (const [n, c] of Object.entries(linkLog).sort((a, b) => b[1] - a[1])) console.error("LINK", (c / GAMES).toFixed(2), n);
+  if (process.env.GF_ATT) console.error("ATT", Object.entries(attLog).map(([t, c]) => "t" + t + " " + (c / GAMES).toFixed(2)).join(" | "));
+  if (process.env.GF_DRAWS) for (const [n, c] of Object.entries(drawLog).sort((a, b) => b[1] - a[1])) console.error("DRAW", (c / GAMES).toFixed(2), n);
+  if (process.env.GF_CASTS) for (const [n, c] of Object.entries(castLog).sort((a, b) => b[1] - a[1])) console.error("CAST", (c / GAMES).toFixed(2), n);
+  process.exit(0);
+}
+// --pressure: report survival and what the deck did to the table before it died.
+//   dies   median turn our life hits 0 (99 = alive after turn 15)
+//   dmgOut life the three opponents lost to us by then
+//   kills  opponents we killed per game (of three)
+if (PRESSURE) {
+  const cols = ["dies", "dmgOut", "kills"];
+  const rows = [];
+  for (const f of decks) {
+    const deck = readDeck(f);
+    const r = simulate(deck, GAMES, 7);
+    const med = (a) => { const x = a.slice().sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
+    rows.push({ deck: deck.name, dies: med(r.p.dead), dmgOut: +(r.p.dmgOut / GAMES).toFixed(1), kills: +(r.p.kills / GAMES).toFixed(2) });
+  }
+  if (JSON_OUT) console.log(JSON.stringify(rows));
+  else { console.log("deck (pod pressure)".padEnd(34) + cols.map((c) => c.padStart(8)).join("")); for (const r of rows) console.log(r.deck.slice(0, 33).padEnd(34) + cols.map((c) => String(r[c]).padStart(8)).join("")); }
+  process.exit(0);
+}
+// --wipe N: every creature dies at the end of turn N unless the deck holds board protection it can pay for. Reports how the
+// machine comes back: board power before, 2 and 4 turns after, links fired and damage dealt in the 4 turns after, the median
+// turns to get back to half the board power (9 = not within the game), and how often protection saved the board.
+if (WIPE) {
+  const cols = ["saved", "hand", "powPre", "pow2", "pow4", "links4", "dmg4", "rebuild"];
+  console.log(("deck (wipe after turn " + WIPE + ")").padEnd(34) + cols.map((c) => c.padStart(8)).join(""));
+  for (const f of decks) {
+    const deck = readDeck(f);
+    const r = simulate(deck, GAMES, 7);
+    const med = (a) => { const x = a.slice().sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
+    const a = (k) => +(r.w[k] / GAMES).toFixed(1);
+    const row = { saved: Math.round(100 * r.w.saved / GAMES) + "%", hand: a("hand"), powPre: a("powPre"), pow2: a("pow2"), pow4: a("pow4"), links4: a("links4"), dmg4: a("dmg4"), rebuild: med(r.w.rebuild) };
+    console.log(deck.name.slice(0, 33).padEnd(34) + cols.map((c) => String(row[c]).padStart(8)).join(""));
+  }
+  process.exit(0);
+}
+const rows = decks.map((f) => run(readDeck(f)));
+if (JSON_OUT) console.log(JSON.stringify(rows));
+else {
+  const cols = ["mull", "hLands", "hEarly", "hGood", "cmd", "lands", "tapped", "avgCmc", "mana", "seen8", "dry", "pow6", "pow8", "dmg8", "dmg10", "kill1", "killAll", "eng8", "fire8", "chain8", "links8", "build8", "blinks8", "inter"];
+  console.log("deck".padEnd(34) + cols.map((c) => c.padStart(7)).join(""));
+  for (const r of rows) console.log((r.deck.slice(0, 32) + (r.missing ? "*" : "")).padEnd(34) + cols.map((c) => String(r[c]).padStart(7)).join(""));
+  if (rows.some((r) => r.missing)) console.log("* cards with no Forge script were left out");
+}
+
+
+if (process.env.GF_LINKS) for (const [n, c] of Object.entries(linkLog).sort((a, b) => b[1] - a[1])) console.error("LINK", (c / GAMES).toFixed(2), n);
