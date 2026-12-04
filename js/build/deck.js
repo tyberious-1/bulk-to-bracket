@@ -692,24 +692,12 @@ function buildDeckFromScoredPool(
         for (const c of cmdSources) addMember(c, 2);
         for (const d of deck) { const ds = src(d); if (ds) addMember(ds, 1); }
       };
-      // Words a need's filter may use and still be judged: every kind some owned card makes, plus nonbasic land types and minus colors (token words name colors, cards do not: lands
-      // feed nothing in the reader, and the builder never picks lands for a payoff). A need with any other word ("blue",
-      // "enchanted", "power 2") is a reading gap, not dead text: Gadwick, Hateful Eidolon and Mentor of the Meek read 0.
-      const known = new Set(["gate", "desert", "cave", "town", "sphere"]);
-      for (const c of webPool) { const cs = src(c); if (cs) for (const pro of getMachineProfile(cs).produces.values()) pro.types.forEach((t) => known.add(t)); }
-      for (const c of cmdSources) for (const pro of getMachineProfile(c).produces.values()) pro.types.forEach((t) => known.add(t));
-      for (const color of ["white", "blue", "black", "red", "green", "colorles", "multicolored", "monocolored"]) known.delete(color);
-      // feeders the deck as it stands gives a card's own triggers and costs (the light Saga lore read is left out)
-      webOwnFed = (card) => {
-        const needs = getMachineProfile(card).consumes.filter((n) => n.weight >= 0.5 && n.filter.every((w) => known.has(w)));
-        if (!needs.length) return Infinity;
-        let fed = 0;
-        for (const need of needs) for (const m of web.members) if (m !== card) fed += machineFeeds(m, need);
-        return fed;
-      };
+      // dead text: machine.js machineOwnFed
+      const known = machineKnownWords([...webPool.map(src), ...cmdSources]);
+      webOwnFed = (card) => machineOwnFed(card, web.members, known);
     }
     // a plan card whose own triggers the finished deck sets off fewer times than this is dead text (step 4 below)
-    const PC_DEAD_FED = 2;
+    const PC_DEAD_FED = MACHINE_DEAD_FED;
     const PC_DEAD_MAX = 10;
     const PC_WEB_OVER_CAP = 40;
     const WEB_LINK_WEIGHT = Number(options.webLinkWeight || (typeof window !== "undefined" && window.BTB_WEB_WEIGHT) || 6);
@@ -1215,6 +1203,46 @@ function buildDeckFromScoredPool(
         deck.splice(victimIndex, 1);
         addCard(cand, source || getFallbackSource(cand));
         swaps++;
+      }
+    }
+
+    // Phase 6: dead text (machine.js machineOwnFed). A card whose own triggers or costs the finished deck sets off fewer
+    // than MACHINE_DEAD_FED times (Dathon: Crackling Perimeter with no Gates, Lightning Rift with no cycling) gives way to
+    // the best card Phase 2 would take that is not dead itself, the weakest-fed first. Fun picks and cards a support role
+    // still needs stay. Machine Build does this inside its own fill.
+    if (!PC && typeof machineOwnFed === "function") {
+      const src = (card) => getRedundancySource(card) || null;
+      const cmdSources = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);
+      const pool = [...scoredNonlands, ...themeFallbackPool, ...genericFallbackPool];
+      const known = machineKnownWords([...pool.map(src), ...cmdSources]);
+      const out = new Set();
+      for (let swaps = 0; swaps < DEAD_TEXT_SWAP_MAX; swaps += 1) {
+        const members = [...cmdSources, ...deck.map(src)];
+        const roleCounts = getDeckRoleCounts();
+        let victimIndex = -1;
+        let low = MACHINE_DEAD_FED;
+        deck.forEach((existing, i) => {
+          if (existing.fun || existing.source === "fun-pick" || !src(existing)) return;
+          const existingRoles = existing.roles || getRoleContributions(src(existing), isTribalDeck);
+          if (existingRoles.some((r) => supportRoles.includes(r) && roleCounts[r] <= Number(plan.roleBuckets[r]?.target || 0))) return;
+          const fed = machineOwnFed(src(existing), members, known);
+          if (fed < low) { low = fed; victimIndex = i; }
+        });
+        if (victimIndex === -1) break;
+        const gone = deck[victimIndex];
+        releaseDeckPick(gone);
+        adjustRedundancy(gone, -1);
+        deck.splice(victimIndex, 1);
+        out.add(normalizeCardName(gone.name));
+        // candidates: not used, not taken out, not dead against the deck without the victim
+        const rest = [...cmdSources, ...deck.map(src)];
+        const blocked = new Set([...usedNames, ...out]);
+        const alive = (card) => { const cs = src(card); return !cs || machineOwnFed(cs, rest, known) >= MACHINE_DEAD_FED; };
+        const tiers = flexibleTiers.map((tier) => tier.filter((c) => !blocked.has(normalizeCardName(c.name)) && alive(c)));
+        const best = pickFromTiers(tiers, (tier) => chooseBestFlexibleCard(tier, deck, plan, blocked, commanderKeys, curvePlan, planCards()));
+        // nothing better: the card goes back (its name never left usedNames, so nothing later re-adds it)
+        if (!best) { deck.splice(victimIndex, 0, gone); if (!gone.supportOnly && !gone.cheatedIn) recordCurvePick(curvePlan, curveCmcOf(gone)); adjustRedundancy(gone, 1); break; }
+        addCard(best, scoredNonlands.includes(best) ? "edhrec" : getFallbackSource(best));
       }
     }
   }

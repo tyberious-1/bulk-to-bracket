@@ -279,6 +279,7 @@ function buildCurvePlan(nonlandCount, shares = DEFAULT_CURVE_SHARES) {
 }
 
 const CENTER_UPGRADE_MAX = 12;   // most deck cards a build swaps out for strong center links (deck.js Phase 5)
+const DEAD_TEXT_SWAP_MAX = 10;  // most deck cards a build swaps out for dead text (deck.js Phase 6, machine.js machineOwnFed)
 const CENTER_LINK_KEEP = 3;     // a deck card with at least this center bonus is not swapped out
 const CENTER_STRONG_LINK = 14;  // engines.js getCenterBonus at or above this: the card is a plan card
 

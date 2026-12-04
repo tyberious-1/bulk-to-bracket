@@ -219,3 +219,25 @@ function machineDeckScore(cards, commanders = []) {
   }
   return score;
 }
+
+// Dead text (Seth 2026-12-04, Dathon: Crackling Perimeter with no Gates, Lightning Rift with no cycling, Weapons
+// Manufacturing with no artifacts): a card whose own triggers or costs the deck never sets off. Only needs whose filter
+// words the reader understands are judged: every kind some card in the given pool makes, plus nonbasic land types (lands
+// feed nothing in the reader and the builder never picks lands for a payoff), minus colors (token words name colors,
+// cards do not carry them). A need with any other word ("blue", "enchanted", "power 2") is a reading gap, not dead text:
+// Gadwick, Hateful Eidolon and Mentor of the Meek read 0 feeders. The light Saga lore read is left out.
+const MACHINE_DEAD_FED = 2;
+function machineKnownWords(cards) {
+  const known = new Set(["gate", "desert", "cave", "town", "sphere"]);
+  for (const c of cards) if (c) for (const pro of getMachineProfile(c).produces.values()) pro.types.forEach((t) => known.add(t));
+  for (const color of ["white", "blue", "black", "red", "green", "colorles", "multicolored", "monocolored"]) known.delete(color);
+  return known;
+}
+// How many times the members set off card's judged needs (Infinity: nothing to judge, the card is never dead).
+function machineOwnFed(card, members, known) {
+  const needs = getMachineProfile(card).consumes.filter((n) => n.weight >= 0.5 && n.filter.every((w) => known.has(w)));
+  if (!needs.length) return Infinity;
+  let fed = 0;
+  for (const need of needs) for (const m of members) if (m && m !== card) fed += machineFeeds(m, need);
+  return fed;
+}
