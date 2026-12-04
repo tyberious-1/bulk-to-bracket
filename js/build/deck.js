@@ -168,6 +168,36 @@ function isLandRamp(card) {
 const PLAN_ROLE_OVERFLOW = 4;
 const PLAN_ROLE_OVERFLOW_LINK = 6;
 const PLAN_ROLE_BONUS = 12;
+// Plan-curve support readers (experiment). Ramp: a land onto the battlefield is the best ramp (it stays); a tap
+// ability counts the mana it nets (Sol Ring 2, a Signet 1); a land to hand only fixes; Treasure and attack mana are one-shot.
+function pcRampQuality(card) {
+  const text = getCardText(card).replace(/\([^)]*\)/g, " ");
+  if (/search your library for (?:up to two|two)[^.]*lands?[^.]*onto the battlefield/.test(text)) return 4;
+  if (/search your library for [^.]*\blands?\b[^.]*onto the battlefield|put (?:a|up to one) (?:basic )?land card[^.]*onto the battlefield/.test(text)) return 3;
+  const tap = text.split("\n").find((line) => /^(?:\{[^}]+\}, )?\{t\}[^:]*: add /.test(line));
+  if (tap) {
+    const add = tap.slice(tap.indexOf(": add ") + 6).split(".")[0];
+    const produced = Math.max(...add.split(/ or |, /).map((alt) => (alt.match(/\{[wubrgc]\}/g) || []).length + (/one mana/.test(alt) ? 1 : 0) + (/two mana/.test(alt) ? 2 : 0)));
+    const paid = (tap.slice(0, tap.indexOf("{t}")).match(/\{\d+\}/g) || []).reduce((n, sym) => n + Number(sym.slice(1, -1)), 0);
+    return Math.max(0, Math.min(4, (produced - paid) * 1.5));
+  }
+  if (/search your library for [^.]*\blands?\b[^.]*into your hand/.test(text)) return 1;
+  return 0;
+}
+// Draw: "whenever you draw" is a payoff, not a draw.
+// Impulse draw: exile the top card(s) and play them for a while. Red's main way to refill (Seth 2026-12-01: red and white
+// are not great at draw), invisible to a reader that looks for the word "draw".
+const PC_IMPULSE = /exile the top (?:card|\w+ cards) of your library[^.]*\.(?:[^.]*\.)?[^.]*\byou may (?:play|cast) (?:it|them|that card|those cards|cards exiled)/;
+function pcIsImpulse(card) {
+  return PC_IMPULSE.test(getCardText(card));
+}
+function pcDrawQuality(card) {
+  if (pcIsImpulse(card)) return /\b(?:whenever|at the beginning of)\b[^.]*\.?[^.]*exile the top/.test(getCardText(card)) ? 3 : 2;
+  const text = getCardText(card).replace(/(?:whenever|if) you(?: would)? draw (?:a|your \w+) card/g, " ");
+  if (!/\bdraws? /.test(text)) return 0;
+  return DRAW_QUALITY[drawKind({ ...card, text, oracle_text: text })] || 0;
+}
+
 function isPlanCard(card) {
   return Boolean(card && (card.themeMatch || card.planTagged || Number(card.centerWeight || 0) >= CENTER_LINK_KEEP));
 }
@@ -375,10 +405,15 @@ function buildDeckFromScoredPool(
 
   const themeFallbackPool = [];
   const genericFallbackPool = [];
+  // Plan-curve experiment: off-plan cards (fitTier 2) still compete for the support package.
+  const PC = Boolean(options.planCurve || (typeof window !== "undefined" && window.BTB_PLAN_CURVE)) && !modePrefs.minimalBuild;
+  const offPlanSupportPool = [];
+  const excludeNames = new Set([...(options.exclude || []), ...((typeof window !== "undefined" && window.BTB_EXCLUDE) || [])].map((n) => normalizeCardName(n)));
+  if (excludeNames.size) for (let k = scoredNonlands.length - 1; k >= 0; k--) if (excludeNames.has(normalizeCardName(scoredNonlands[k].name))) scoredNonlands.splice(k, 1);
   const collectionEntries = getCollectionEntries(collectionData);
   for (const entry of collectionEntries) {
     const normalizedName = entry.normalizedName;
-    if (commanderKeys.has(normalizedName)) continue;
+    if (commanderKeys.has(normalizedName) || excludeNames.has(normalizedName)) continue;
 
     const card = allOwnedCardData.get(normalizedName);
     if (!card) continue;
@@ -386,7 +421,18 @@ function buildDeckFromScoredPool(
     if (!legalForCommander(card.colors, commanderColors, card) || deadForColors(card, commanderColors)) continue;
 
     const fit = classifyBackfillModeFit(card, modePrefs, isTribalDeck);
-    if (fit.tier >= 2) continue;
+    if (fit.tier >= 2) {
+      if (PC) {
+        const roles = getRoleContributions(card, isTribalDeck);
+        if (roles.length) offPlanSupportPool.push({
+          name: card.name, role: detectRole(card, isTribalDeck), manaCost: card.manaCost,
+          score: scoreFallbackCard(card, commanderThemes, strategyProfile, commanderColors, modePrefs) - 10,
+          type: getCardType(card), cmc: card.cmc, curveCmc: card.cmc, colors: card.colors, modeFitTier: fit.tier,
+          themeMatch: null, popularity: popularityOf(card), redundancyKeys: getCardRedundancyKeys(card, planTraits), roles
+        });
+      }
+      continue;
+    }
     const modeFitAdjustment = fit.tier === 0 ? 12 : -10;
 
     const themeMatch = themeCardNames.get(normalizedName) || null;
@@ -576,10 +622,181 @@ function buildDeckFromScoredPool(
     }
   }
 
+  // Plan-curve build (experiment, Seth 2026-12-01): plan cards fill the mana curve first, best score per slot; then the
+  // support package (draw, removal, wipe, ramp -- draw and removal first) goes in outside the curve, cheaper preferred,
+  // and never displaces a plan card. Replaces Phases -1 to 4 when on; Phase 5 and the mana base run as before.
+  const PC_ROLE_ORDER = ["draw", "removal", "wipe", "ramp"];
+  if (PC) {
+    // A machine spends its hand fast; the friend decks rebuild from fuller hands after a wipe (goldfish wipe test 2026-12-01:
+    // 4.1-5.2 cards in hand at the wipe against 3.1-3.9 for builder decks). Machine builds keep a larger draw share.
+    const machineMode = typeof getMachineProfile === "function" && options.webLinks !== false;
+    const PC_MACHINE_EXTRA_DRAW = 3;
+    const roleTarget = (role) => Number(plan.roleBuckets[role]?.target || 0) + (machineMode && role === "draw" ? PC_MACHINE_EXTRA_DRAW : 0);
+    const allPools = [scoredNonlands, themeFallbackPool, genericFallbackPool];
+    const sourceOf = (card) => (scoredNonlands.includes(card) ? "edhrec" : offPlanSupportPool.includes(card) ? "support-offplan" : getFallbackSource(card));
+    const rolesOf = (card) => {
+      const src = getRedundancySource(card) || card;
+      const roles = card.roles || getRoleContributions(src, isTribalDeck);
+      return pcIsImpulse(src) && !roles.includes("draw") ? [...roles, "draw"] : roles;
+    };
+    const supportSlots = Math.min(Math.round(targetNonlandCount * 0.45), PC_ROLE_ORDER.reduce((sum, role) => sum + roleTarget(role), 0));
+    const planSlots = Math.max(0, targetNonlandCount - deck.length - supportSlots);
+    // The curve is shaped over the plan's slots only: support cards take no band.
+    Object.assign(curvePlan.caps, buildCurvePlan(planSlots + deck.length, curveShares).caps);
+
+    // 1. Plan cards fill the curve, best score per slot (a full band is a cost, not a wall).
+    const planPool = allPools.flat().filter((card) => isPlanCard(card));
+    // Creatures the deck still needs (EDHREC's creature share): a plan of spells alone left Ivy with nothing to target.
+    // Soft: a noncreature card pays once the slots left are only enough for the creatures still needed.
+    const creatureTarget = Math.round(Number(plan.typeBuckets?.Creature?.target || 0) * (planSlots + deck.length) / Math.max(1, targetNonlandCount));
+    const isCreatureCard = (card) => /creature/.test(String(card.type || card.type_line || "").toLowerCase());
+    // The web (Seth 2026-11-04, 2026-12-01: a deck is a well-oiled machine): a card is worth the links it adds to what the
+    // deck already holds. A link is one card making what another needs (terms.js: makes / need clauses), weighted by how
+    // rare the need is in the pool; a link with the commander counts double. (Replaced by machine.js event chains: terms.js
+    // links counted shared types and ranked TMNT near the bottom; machine.js agrees with in-play goldfish links, 0.55.) Gains are kept per candidate and updated as
+    // each card goes in, so feeders gather around engines and a second feeder is insurance, not a repeat.
+    // Candidates: plan cards and every other owned card in the pools; the links decide, not the plan tags alone.
+    const webOn = typeof getMachineProfile === "function" && options.webLinks !== false;
+    const webPool = webOn ? allPools.flat() : planPool;
+    let webGainOf = null, webAdd = null, webSrc = null, webFedOf = null;
+    if (webOn) {
+      const src = (card) => getRedundancySource(card) || null;
+      const cmdSources = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);
+      const capped = (fed) => Math.min(fed, MACHINE_FEEDER_FULL) + Math.max(0, fed - MACHINE_FEEDER_FULL) * MACHINE_FEEDER_EXTRA;
+      // The machine so far: its members and every consumer among them (the commanders' count double) with how much it is fed.
+      const web = { members: [], consumers: [] };
+      const addMember = (card, mult) => {
+        for (const c of web.consumers) c.fed += machineFeeds(card, c.need);
+        for (const need of getMachineProfile(card).consumes) {
+          let fed = 0;
+          for (const m of web.members) fed += machineFeeds(m, need);
+          web.consumers.push({ need, fed, mult });
+        }
+        web.members.push(card);
+      };
+      for (const c of cmdSources) addMember(c, 2);
+      for (const d of deck) { const ds = src(d); if (ds) addMember(ds, 1); }
+      // What a card would add: feeding consumers already in (up to their cap), and its own needs fed by the members.
+      webGainOf = (card) => {
+        let g = 0;
+        for (const c of web.consumers) { const fv = machineFeeds(card, c.need); if (fv) g += (capped(c.fed + fv) - capped(c.fed)) * c.need.weight * c.mult; }
+        for (const need of getMachineProfile(card).consumes) { let fed = 0; for (const m of web.members) fed += machineFeeds(m, need); g += capped(fed) * need.weight; }
+        return g;
+      };
+      webAdd = (added) => { const as = src(added); if (as) addMember(as, 1); };
+      // only the links into the card's own triggers: how often its payoff (a draw engine's draw) is set off by the deck
+      webFedOf = (card) => { let g = 0; for (const need of getMachineProfile(card).consumes) { let fed = 0; for (const m of web.members) fed += machineFeeds(m, need); g += capped(fed) * need.weight; } return g; };
+      webSrc = src;
+    }
+    const PC_WEB_OVER_CAP = 40;
+    const WEB_LINK_WEIGHT = Number(options.webLinkWeight || (typeof window !== "undefined" && window.BTB_WEB_WEIGHT) || 6);
+    let planned = 0;
+    while (planned < planSlots) {
+      let best = null;
+      let bestScore = -Infinity;
+      const creatureShort = Math.max(0, creatureTarget - deck.filter(isCreatureCard).length) >= planSlots - planned;
+      for (const card of webPool) {
+        const key = normalizeCardName(card.name);
+        if (usedNames.has(key) || commanderKeys.has(key)) continue;
+        const adjusted = Number(card.score || 0) - getRedundancyPenalty(card.redundancyKeys, redundancyCounts)
+          // link gains run to 60+ points, so the usual 10-point over-cap cost let cheap feeders flood the low bands (machine
+          // builds averaged 2.5-2.7 mana against 3.0-3.3 for the friend decks, and rebuilt small after a wipe)
+          - (curveHasRoom(curvePlan, curveCmcOf(card), card) ? 0 : (webOn ? PC_WEB_OVER_CAP : CURVE_OVER_CAP_COST))
+          - (creatureShort && !isCreatureCard(card) ? 25 : 0)
+          + (webOn && webSrc(card) ? WEB_LINK_WEIGHT * webGainOf(webSrc(card)) : 0);
+        if (adjusted > bestScore) { best = card; bestScore = adjusted; }
+      }
+      if (!best || !addCard(best, sourceOf(best))) break;
+      if (webOn) webAdd(best);
+      if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "pc-plan", score: webOn && webSrc(best) ? webGainOf(webSrc(best)) : 0 });
+      planned += 1;
+    }
+
+    // 2. Support package outside the curve: the role furthest under target, draw and removal first on ties.
+    const exhausted = new Set();
+    while (deck.length < targetNonlandCount) {
+      const counts = getDeckRoleCounts();
+      let role = null;
+      let gap = 0;
+      for (const r of PC_ROLE_ORDER) {
+        if (exhausted.has(r)) continue;
+        const g = roleTarget(r) - counts[r];
+        if (g > gap) { role = r; gap = g; }
+      }
+      if (!role) break;
+      let best = null;
+      let bestScore = -Infinity;
+      for (const card of [...allPools.flat(), ...offPlanSupportPool]) {
+        const key = normalizeCardName(card.name);
+        if (usedNames.has(key) || commanderKeys.has(key)) continue;
+        if (!rolesOf(card).includes(role)) continue;
+        const source = getRedundancySource(card);
+        // How well it does the job (archetypes.js readers): the role tags are loose (a one-shot Treasure is "ramp",
+        // a loot is "draw"), so without this Shiny Impetus took ramp slots over Sol Ring.
+        let quality = 0;
+        if (source && typeof removalKind === "function") {
+          if (role === "removal") quality = REMOVAL_QUALITY[removalKind(source)] || 0;
+          else if (role === "draw") {
+            quality = pcDrawQuality(source);
+            // a draw engine is only as good as what sets it off in this deck: full engine value once the machine reader
+            // finds about six feeders, a cantrip's worth with none (Triton Fortune Hunter's heroic, Tanufel Rimespeaker's
+            // 4-drops in a 2.8-curve deck: picked as engines, they drew under once a game in pods)
+            if (webOn && quality === DRAW_QUALITY.engine && !pcIsImpulse(source)) quality = DRAW_QUALITY.cantrip + (DRAW_QUALITY.engine - DRAW_QUALITY.cantrip) * Math.min(1, webFedOf(source) / 6);
+          }
+          else if (role === "ramp") quality = pcRampQuality(source);
+          else quality = 2;
+        }
+        // an X spell lists mana value 1 or 2 but needs X of 3-4 to answer a threat
+        const xCost = source && role === "removal" && /\{x\}/i.test(String(card.manaCost || source.manaCost || (source.raw && source.raw.mana_cost) || source.mana_cost || "")) ? 3 : 0;
+        // sacrificing a creature or discarding a card to cast it is about two mana more (Bone Shards, Eaten Alive)
+        const extraCost = source && role === "removal" && /as an additional cost to cast this spell, [^.]*\b(?:sacrifice|discard|pay \{\d)/.test(getCardText(source)) ? 2 : 0;
+        // removal on an activated ability costs its activation too (Lunatic Pandora {6}, Barrels of Blasting Jelly {5})
+        // (every mana symbol of the activation, plus two for a discard: Sinister Concoction)
+        const actCosts = source && role === "removal" ? [...getCardText(source).matchAll(/(?:^|\n)([^:\n]*\{[^:\n]*):[^\n]*\b(?:destroy target|exile target|deals? \d+ damage to target)/g)].map((m) =>
+          [...m[1].matchAll(/\{([^}]+)\}/g)].reduce((n, x) => n + (/^\d+$/.test(x[1]) ? Number(x[1]) : /^[wubrgc]$/i.test(x[1]) ? 1 : 0), 0) + (/discard/.test(m[1]) ? 2 : 0)) : [];
+        const actCost = actCosts.length ? Math.min(...actCosts) : 0;
+        // an artifact or enchantment answer is as strong as creature removal (Seth 2026-11-05), but a deck needs creature
+        // answers too: past two of them, the next one counts half
+        if (role === "removal" && source && typeof removalKind === "function" && removalKind(source) === "permanent"
+          && deck.filter((d) => { const ds = getRedundancySource(d); return ds && removalKind(ds) === "permanent"; }).length >= 2) quality *= 0.5;
+        let adjusted = quality * 4 + supportRoleFit(source, role) - ((Number(card.cmc) || 0) + xCost + extraCost + actCost) * 1.5 + Number(card.score || 0) / 40;
+        if (isPlanCard(card)) adjusted += 1;
+        // removal at instant speed answers an attacker or a fresh engine on another player's turn; the hand-built Evelyn
+        // (12/48 in pods) ran instant removal, the machine build (1/48) sorceries and auras
+        if (role === "removal" && source && (/instant/.test(String(getCardType(source)).toLowerCase()) || /^flash\b|\nflash\b/.test(getCardText(source)))) adjusted += 3;
+        // Draw that the deck's own machine sets off (an attack or token trigger that draws) refills the hand while the
+        // engine runs, the TMNT and Picard pattern; standalone draw does not grow with the deck.
+        if (role === "draw" && webOn && source) adjusted += Math.min(12, webGainOf(source)) * 1.5;
+        if (role === "ramp" && source && isLandRamp(source)) adjusted += 3;
+        if (adjusted > bestScore) { best = card; bestScore = adjusted; }
+      }
+      if (!best) { exhausted.add(role); continue; }
+      addCard(best, sourceOf(best), true);
+      if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "pc-support-" + role });
+    }
+
+    // 3. Slots left (plan pool dry, roles full): best card left, plan cards first, curve as a cost.
+    for (const pool of [planPool, allPools.flat()]) {
+      while (deck.length < targetNonlandCount) {
+        let best = null;
+        let bestScore = -Infinity;
+        for (const card of pool) {
+          const key = normalizeCardName(card.name);
+          if (usedNames.has(key) || commanderKeys.has(key)) continue;
+          const adjusted = Number(card.score || 0) - getRedundancyPenalty(card.redundancyKeys, redundancyCounts)
+            - curveCost(curvePlan, curveCmcOf(card), card);
+          if (adjusted > bestScore) { best = card; bestScore = adjusted; }
+        }
+        if (!best || !addCard(best, sourceOf(best))) break;
+        if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "pc-rest" });
+      }
+    }
+  }
+
   // Phase -1: seed a few cheap theme-payoff cards before Phase 0 can spend
   // the whole low end of the curve on generic support cards (see
   // pickCheapThemeSeeds above).
-  for (const card of pickCheapThemeSeeds(themeFallbackPool, curvePlan, usedNames, commanderKeys)) {
+  if (!PC) for (const card of pickCheapThemeSeeds(themeFallbackPool, curvePlan, usedNames, commanderKeys)) {
     addCard(card, getFallbackSource(card));
   }
 
@@ -653,7 +870,7 @@ function buildDeckFromScoredPool(
     return pickRoleCandidate(inBudget) || pickRoleCandidate(ignoringCurve);
   }
 
-  while (deck.length < targetNonlandCount) {
+  while (!PC && deck.length < targetNonlandCount) {
     const counts = getDeckRoleCounts();
 
     let neediestRole = null;
@@ -694,7 +911,7 @@ function buildDeckFromScoredPool(
   // exactly what Minimal Build is asking to skip.
   if (!modePrefs.minimalBuild) {
     // Phase 1: satisfy missing type minimums from the rest of the collection.
-    for (const neededBucket of getCardsNeededForTypeMinimums(planCards(), typePlan.buckets)) {
+    for (const neededBucket of (PC ? [] : getCardsNeededForTypeMinimums(planCards(), typePlan.buckets))) {
       if (deck.length >= targetNonlandCount) break;
 
       const edhrecPick = pickBestCardForBucket(scoredNonlands, usedNames, commanderKeys, neededBucket, curvePlan);
@@ -723,7 +940,7 @@ function buildDeckFromScoredPool(
     // fails the quality floor (clearsTypeTargetFloor): padding it with filler
     // is worse than leaving the slot to Phase 2's score-ordered fill.
     const bucketsPastFloor = new Set();
-    for (const neededBucket of getCardsNeededForTypeTargets(planCards(), typePlan.buckets)) {
+    for (const neededBucket of (PC ? [] : getCardsNeededForTypeTargets(planCards(), typePlan.buckets))) {
       if (deck.length >= targetNonlandCount) break;
       if (bucketsPastFloor.has(neededBucket)) continue;
 
@@ -769,7 +986,7 @@ function buildDeckFromScoredPool(
     // them: it is this commander's own card list, so it is on-theme by
     // construction and should never be skipped in favour of a generic backfill.
     const flexibleTiers = fallbackTiers.map((tier) => [...scoredNonlands, ...tier]);
-    while (deck.length < targetNonlandCount) {
+    while (!PC && deck.length < targetNonlandCount) {
       const best = pickFromTiers(flexibleTiers, (tier) =>
         chooseBestFlexibleCard(tier, deck, plan, usedNames, commanderKeys, curvePlan, planCards()));
       if (!best) break;
@@ -827,7 +1044,7 @@ function buildDeckFromScoredPool(
       return best;
     }
 
-    for (const role of supportRoles) {
+    for (const role of (PC ? [] : supportRoles)) {
       let guard = Number(plan.roleBuckets[role]?.target || 0) * 2;
       while (getDeckRoleCounts()[role] < Number(plan.roleBuckets[role]?.target || 0) && guard-- > 0) {
         const edhrecPick = pickForRoleIgnoringBucketRoom(scoredNonlands, role, false);
@@ -869,7 +1086,7 @@ function buildDeckFromScoredPool(
 
     // Phase 4: emergency creature backfill if the collection was extremely spell-heavy.
     const creatureRule = typePlan?.buckets?.Creature;
-    if (creatureRule) {
+    if (creatureRule && !PC) {
       while ((countByType(deck).Creature || 0) < creatureRule.min && deck.length) {
         const fallbackCreature = pickFromTiers(fallbackTiers, (tier) =>
           pickBestFallbackCard(tier, usedNames, commanderKeys, "Creature", curvePlan, redundancyCounts));
@@ -1002,6 +1219,7 @@ function buildDeckFromScoredPool(
   const landRuleData = new Map();
   for (const [key, card] of allOwnedCardData) {
     const keepsTribalPath = strategyProfile.wantsTribal && normalizeCardName(card.name) === "path of ancestry";
+    if (excludeNames.has(normalizeCardName(card.name))) continue;
     if (!getCardType(card).includes("land") || isBasicLand(card.name) || keepsTribalPath || landRuleAllows(card)) landRuleData.set(key, card);
   }
 

@@ -83,6 +83,43 @@ runSuite("archetypes", {
     assertEqual(removalKind(beast), "hard");
   },
 
+  "removalKind: small damage and small -N/-N are chip or burn, not hard removal": () => {
+    const torch = buCard("Cinder Strike", "sorcery", "cinder strike deals 2 damage to target creature or planeswalker.", 1, ["R"]);
+    assertEqual(removalKind(torch), "chip");
+    const bolt = buCard("Lightning Bolt", "instant", "lightning bolt deals 3 damage to any target.", 1, ["R"]);
+    assertEqual(removalKind(bolt), "burn");
+    const murder = buCard("Murder", "instant", "destroy target creature.", 3, ["B"]);
+    assertEqual(removalKind(murder), "hard");
+    const big = buCard("Flame Slash", "sorcery", "flame slash deals 5 damage to target creature.", 1, ["R"]);
+    assertEqual(removalKind(big), "hard");
+    assertTrue(REMOVAL_QUALITY.chip < REMOVAL_QUALITY.burn && REMOVAL_QUALITY.burn < REMOVAL_QUALITY.hard);
+  },
+
+  "removalKind: blinking your own creature, small-target and combat-gated answers are not hard removal": () => {
+    const portal = buCard("Splash Portal", "sorcery", "exile target creature you control, then return it to the battlefield under its owner's control.", 1, ["U"]);
+    assertEqual(removalKind(portal), "other");
+    const hex = buCard("Requiting Hex", "instant", "kicker\u2014pay 2 life.\ndestroy target creature with mana value 2 or less. if this spell was kicked, you gain 2 life.", 1, ["B"]);
+    assertEqual(removalKind(hex), "conditional");
+    const will = buCard("Flamespeaker's Will", "enchantment \u2014 aura", "enchant creature you control\nenchanted creature gets +1/+1.\nwhenever enchanted creature deals combat damage to a player, you may sacrifice flamespeaker's will. if you do, destroy target artifact.", 1, ["R"]);
+    assertEqual(removalKind(will), "conditional");
+    const incision = buCard("Planar Incision", "instant", "exile target artifact or creature, then return it to the battlefield under its owner's control with a +1/+1 counter on it.", 2, ["U"]);
+    assertEqual(removalKind(incision), "other");
+    const lesson = buCard("Firebending Lesson", "instant", "kicker {4}\nfirebending lesson deals 2 damage to target creature. if this spell was kicked, it deals 5 damage to that creature instead.", 1, ["R"]);
+    assertEqual(removalKind(lesson), "chip");
+    const raze = buCard("Raze the Effigy", "instant", "choose one \u2014\n\u2022 destroy target artifact.\n\u2022 target attacking creature gets +2/+2 until end of turn.", 1, ["R"]);
+    assertEqual(removalKind(raze), "permanent");
+    const deathmark = buCard("Deathmark", "sorcery", "destroy target green or white creature.", 1, ["B"]);
+    assertEqual(removalKind(deathmark), "conditional");
+    const blade = buCard("Doom Blade", "instant", "destroy target nonblack creature.", 2, ["B"]);
+    assertEqual(removalKind(blade), "hard");
+    assertEqual(removalKind(buCard("Human Frailty", "instant", "destroy target human creature.", 1, ["B"])), "conditional");
+    assertEqual(removalKind(buCard("Clear a Path", "sorcery", "destroy target creature with defender.", 1, ["R"])), "conditional");
+    assertEqual(removalKind(buCard("Reckless Air Strike", "sorcery", "choose one \u2014\n\u2022 reckless air strike deals 3 damage to target creature with flying.\n\u2022 destroy target artifact.", 1, ["R"])), "conditional");
+    assertEqual(removalKind(buCard("Spite of Mogis", "sorcery", "spite of mogis deals damage to target creature equal to the number of instant and sorcery cards in your graveyard. scry 1.", 1, ["R"])), "conditional");
+    assertEqual(removalKind(buCard("Murder", "instant", "destroy target creature.", 3, ["B"])), "hard");
+    assertEqual(removalKind(buCard("Swords", "instant", "exile target attacking creature.", 1, ["W"])), "hard");
+  },
+
   "answerFloor: artifact and enchantment answers are reserved in every archetype and scale with the deck": () => {
     assertEqual(answerFloor("aggro"), 1);
     assertEqual(answerFloor("midrange"), 2);

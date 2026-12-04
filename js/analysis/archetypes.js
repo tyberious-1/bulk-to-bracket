@@ -40,7 +40,10 @@ function bottomUpLandCount(archetype, colors) {
   return Math.min(38, Math.max(35, adjusted));
 }
 
-const REMOVAL_QUALITY = { hard: 3, permanent: 3, counter: 2, softcounter: 1.5, narrowcounter: 1.5, bounce: 1, conditional: 1, other: 0 };
+// chip: 1-2 damage or -1/-1, -2/-2 (kills a mana dork, not a threat); burn: 3-4 damage. 48-game pods 2026-12-02: the machine
+// Evelyn build filled removal with Blazing Torch, Cinder Strike and Arc Spitter (all "hard" before, and cheaper) over owned
+// Murder, Doom Blade and Terminate, and won 1/48 against the hand-built list (12/48) that ran the hard spells.
+const REMOVAL_QUALITY = { hard: 3, permanent: 3, burn: 2, chip: 1, counter: 2, softcounter: 1.5, narrowcounter: 1.5, bounce: 1, conditional: 1, other: 0 };
 
 // Counterspells reserved inside the removal slots, as [blue with other colors, mono-blue].
 // Control leans on them most; aggro does not run them.
@@ -262,9 +265,41 @@ function removalKind(card) {
     return isNarrowCounterSpell(text) ? "narrowcounter" : "counter";
   }
   if (/return (?:target|up to)[^.]*to (?:its|their) owner/.test(text)) return "bounce";
+  // exiling or destroying only your own permanent is a blink or a sacrifice, not an answer (Splash Portal)
+  const aimed = text.match(/\b(?:destroy|exile) (?:up to \w+ )?target [^.]*/g) || [];
+  if (aimed.length && aimed.every((p) => /\byou control\b/.test(p) && !/you don't control|opponent controls/.test(p))
+    && !/deals? (?:\d+|x) damage|gets? -(?:\d+|x)\/-|sacrifices? an? creature/.test(text)) return "other";
+  // a flicker returns the card (Planar Incision, Cloudshift-style): not an answer
+  if (aimed.length === 1 && /^exile target/.test(aimed[0]) && /then return (?:it|that card) to the battlefield|return (?:it|that card) to the battlefield under its owner's control at the beginning of the next end step/.test(text)) return "other";
+  // an answer that waits on this card's creature connecting first (Flamespeaker's Will)
+  if (/whenever [^\n]*deals combat damage[^\n]*\b(?:destroy|exile) target/.test(text) && aimed.length === 1) return "conditional";
   if (isPermanentAnswer(text)) return "permanent";
+  // modal: the only destroy/exile hits artifacts or enchantments; another mode pumps or targets a creature (Raze the Effigy)
+  if (aimed.length && aimed.every((p) => /\b(?:artifact|enchantment)\b/.test(p) && !/\b(?:creature|permanent|planeswalker)\b/.test(p))
+    && !/deals? (?:\d+|x) damage to (?:target|any)|gets? -(?:\d+|x)\//.test(text)) return "permanent";
+  // only a narrow kind of creature: a subtype (Human Frailty), a keyword (Clear a Path: defender; Reckless Air Strike: flying)
+  const GENERIC_TARGET = /^(?:another|other|attacking|blocking|tapped|untapped|nontoken|legendary|enchanted|equipped|artifact|commander)$/;
+  const narrow = (p) => { const m = p.match(/target (\w+) creature/); return (m && !/^non/.test(m[1]) && !GENERIC_TARGET.test(m[1])) || /target creature with (?:flying|defender|reach|haste|trample|a counter)/.test(p); };
+  const dmgAimed = text.match(/deals? \d+ damage to target [^.]*/g) || [];
+  if ((aimed.length || dmgAimed.length) && [...aimed, ...dmgAimed].every((p) => narrow(p) || /\b(?:artifact|enchantment)\b/.test(p) && !/creature/.test(p))
+    && [...aimed, ...dmgAimed].some(narrow)) return "conditional";
+  // damage that depends on a count the deck may not have (Spite of Mogis: instants and sorceries in your graveyard)
+  if (/damage [^.]*equal to the number of/.test(text) && !aimed.length) return "conditional";
+  // only creatures of named colors (Deathmark: green or white); "nonblack" (Doom Blade) stays hard
+  if (aimed.length && aimed.every((p) => /target (?:(?:white|blue|black|red|green)(?:,? (?:or|and\/or) )?)+ (?:creature|permanent)/.test(p))) return "conditional";
   if (/destroy target|exile target/.test(text) && /that was dealt damage/.test(text)) return "conditional";
+  // only small targets (Requiting Hex: mana value 2 or less)
+  if (/target [^.]*\bwith (?:mana value|power|toughness) \d+ or less\b/.test(text) && !/target [^.]*(?:artifact|enchantment)/.test(text)) return "conditional";
   if (namesOnlyCreatureTypes(text) && !/\bfights?\b|damage to|\bdeals? (?:\d+|x) damage|gets? -\d+\/-\d+|-x\/-x|sacrifices? an? creature/.test(text)) return "conditional";
+  // damage or -N/-N alone: how much decides whether it answers a threat
+  if (!/destroy target|exile target|(?:destroy|exile) up to \w+ (?:other |another )?target|put target [^.]*owner's library|sacrifices? an? creature|-x\/-x|deals? x damage|damage equal to/.test(text)) {
+    // the first number is the base mode; kicker and tiered spells list the bigger damage after it at a higher cost
+    const dmg = Number((text.match(/deals? (\d+) damage/) || [])[1] || 0);
+    const minus = Math.max(0, ...[...text.matchAll(/gets? -(\d+)\/-\d+/g)].map((m) => Number(m[1])));
+    const hit = Math.max(dmg, minus);
+    if (hit > 0 && hit <= 2) return "chip";
+    if (hit > 0 && hit <= 4) return "burn";
+  }
   if (/destroy target|exile target|(?:destroy|exile) up to \w+ (?:other |another )?target|put target [^.]*owner's library|sacrifices? an? creature|deals? \d+ damage|damage to target|gets? -\d+\/-\d+|-x\/-x/.test(text)) return "hard";
   return "other";
 }
