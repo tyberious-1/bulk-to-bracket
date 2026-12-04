@@ -28,7 +28,7 @@ for(let a=0;a<args.length;a+=2){
      continue}
    // poison: 10 counters kill, so one counter counts as 4 life
    if(m=l.match(/^Damage: Ai\((\d)\)-.* receives (\d+) poison counters? from Ai\((\d)\)/)){const tgt=+m[1],s=+m[3];if(s!==tgt){P[s].dmgTo[tgt]=(P[s].dmgTo[tgt]||0)+4*m[2];P[s].src.poison=(P[s].src.poison||0)+4*m[2]}continue}
-   if(m=l.match(/^Damage: (.+?) \((\d+)\) deals (\d+) (?:combat )?damage to Ai\((\d)\)/)){const tgt=+m[4];let s=owner[m[2]];
+   if(m=l.match(/^Damage: (.+?) \((\d+)\) deals (\d+) (?:combat |non-combat )?damage to Ai\((\d)\)/)){const tgt=+m[4];let s=owner[m[2]];
      if(!s)for(const k of [1,2,3,4])if(decks[k].names.has(m[1])){s=k;break}
      if(s&&s!==tgt){P[s].dmgTo[tgt]=(P[s].dmgTo[tgt]||0)+ +m[3];P[s].src[m[1]]=(P[s].src[m[1]]||0)+ +m[3]}}
   }
