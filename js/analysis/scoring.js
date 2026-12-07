@@ -765,7 +765,57 @@ const THEME_TEXT_READERS = [
   ["crime", /\bcommit(?:s|ted)? a crime\b/],
   ["lessons", /\blessons?\b/],
   ["deserts", /\bdeserts?\b/],
-  ["sneak attack", /\bput (?:a|an) [^.]*creature card from your hand onto the battlefield\b/]
+  ["sneak attack", /\bput (?:a|an) [^.]*creature card from your hand onto the battlefield\b/],
+  // 2026-12-05 audit of all 426 EDHREC tags: these had no reader at all (the theme's own name is on no card)
+  ["forests matter", /\bforests?\b/],
+  ["islands matter", /\bislands?\b/],
+  ["mountains matter", /\bmountains?\b/],
+  ["swamps matter", /\bswamps?\b/],
+  ["plains matter", /\bplains\b/],
+  ["pillow fort", /\bcan't attack you\b|\battacks? you (?:or (?:a )?planeswalkers? you control )?unless\b|\bcreatures can't attack (?:you|planeswalkers you control)\b/],
+  ["lure", /\bmust be blocked\b|\ball creatures able to block [^.]*do so\b|\bblocks? (?:~|it|enchanted creature|equipped creature) (?:this turn )?if able\b/],
+  ["turbo fog", /\bprevent all combat damage\b/],
+  ["aikido", /\bredirect\b|\bprevent [^.]*damage[^.]*\.[^.]*\bdeals? (?:that much|damage equal to)\b|\binstead (?:deals|that damage)\b/],
+  ["fling", /\bsacrifice (?:a|another) creature\b[^.]*\bdamage equal to (?:the sacrificed creature's|its) power\b/],
+  ["voting", /\bvotes?\b|\bwill of the council\b|\bcouncil's dilemma\b/],
+  ["plot", /\bplot(?:ted)?\b/],
+  ["day night", /\bdaybound\b|\bnightbound\b|\bit becomes (?:day|night)\b/],
+  ["transform", (type, text, card) => /\btransforms?\b|\bdaybound\b|\bnightbound\b/.test(text) || Boolean(card && card.raw && card.raw.layout === "transform")],
+  ["second draw", /\bsecond card (?:each|this) turn\b/],
+  ["color hack", /\bchange the text\b|\bcolor word\b|\bbasic land type of your choice\b|\bbecomes? the colors? of your choice\b/],
+  ["type hack", /\bevery creature type\b|\ball creature types\b|\bchangeling\b|\bcreature type of your choice\b/],
+  ["polymorph", /\breveal cards from the top of your library until you reveal a creature card\b[^.]*\bonto the battlefield\b|\bpolymorph/],
+  ["power up", /\bpower-up\b/],
+  ["web slinging", /\bweb-slinging\b/],
+  ["speed", /\bstart your engines\b|\byour speed\b|\bmax speed\b/],
+  ["stun", /\bstun counters?\b/],
+  ["clash", /\bclash/],
+  ["incubate", /\bincubat/],
+  ["villainous choice", /\bvillainous choice\b/],
+  ["spacecraft", /\bspacecraft\b|\bstation\b/],
+  ["-1 -1 counters", /-1\/-1 counters?\b|\bwither\b|\bpersist\b/],
+  ["mana dorks", (type, text) => type.includes("creature") && /\{t\}: add\b/.test(text)],
+  ["mana rocks", (type, text) => type.includes("artifact") && !type.includes("creature") && /\{t\}(?:, [^:]*)?: add\b/.test(text)],
+  ["ltb effects", /\bleaves the battlefield\b/],
+  ["modal spells", /\bchoose (?:one|two|three|one or more|one or both|any number)\b/],
+  ["extra upkeeps", /\badditional upkeep\b|\bat the beginning of your upkeep\b/],
+  ["saboteurs", /\bdeals combat damage to (?:a player|an opponent|one or more players)\b/],
+  ["guildgates", /\bgates?\b/],
+  ["sea creatures", (type) => /\b(?:kraken|leviathan|octopus|serpent|squid|whale|cephalid)\b/.test(type)],
+  ["stax", /\bcosts? \{\d+\} more\b|\bdon't untap\b|\bcan't (?:cast|untap|search|draw more)\b|\bplayers can't\b|\beach player can't\b/],
+  ["prison", /\bcosts? \{\d+\} more\b|\bdon't untap\b|\bcan't attack you\b|\bcan't (?:cast|untap|be activated)\b/],
+  ["discover", /\bdiscover\b/],
+  ["explore", /\bexplores?\b/],
+  ["treasure", /\btreasures?\b/],
+  ["food", /\bfoods?\b/],
+  ["clues", /\bclues?\b|\binvestigate/],
+  ["thopters", /\bthopters?\b/],
+  // named-card decks ("a deck can have any number of cards named ~"): the card itself is the theme
+  ...[["rat colony", "rat colony"], ["relentless rats", "relentless rats"], ["shadowborn apostles", "shadowborn apostle"],
+    ["persistent petitioners", "persistent petitioners"], ["dragon's approach", "dragon's approach"],
+    ["slime against humanity", "slime against humanity"], ["hare apparent", "hare apparent"], ["tempest hawk", "tempest hawk"],
+    ["templar knights", "templar knight"]]
+    .map(([tag, name]) => [tag, (type, text, card) => String((card && card.name) || "").toLowerCase() === name])
 ];
 const THEME_TEXT_READER_TAGS = new Set(THEME_TEXT_READERS.map(([tag]) => tag));
 
@@ -884,7 +934,7 @@ function detectCardTags(card) {
   }
 
   for (const [tag, reads] of THEME_TEXT_READERS) {
-    if (typeof reads === "function" ? reads(type, text) : reads.test(combined)) tags.push(tag);
+    if (typeof reads === "function" ? reads(type, text, card) : reads.test(combined)) tags.push(tag);
   }
 
   if (

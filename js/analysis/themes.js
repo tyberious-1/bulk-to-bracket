@@ -180,9 +180,11 @@ function getThemeAliases(theme) {
     "spell copy": ["spell copy", "spellslinger"],
     "storm": ["spellslinger", "spell copy"],
     "stax": ["hatebears"],
-    "treasure": ["artifacts", "tokens"],
-    "food": ["artifacts", "tokens", "lifegain"],
-    "clues": ["artifacts", "tokens"],
+    // Food, Treasure, Clues and Thopters read their own token words (scoring.js THEME_TEXT_READERS): "artifacts" and "tokens"
+    // here made 22-24% of all cards read as Food (2026-12-05 audit)
+    "treasure": ["treasure"],
+    "food": ["food"],
+    "clues": ["clues"],
     "populate": ["tokens", "gowide"],
     "proliferate": ["counters", "countersmatter"],
     "modified creatures": ["counters", "countersmatter", "voltron"],
@@ -192,7 +194,7 @@ function getThemeAliases(theme) {
     "hydras": ["hydra tribal", "counters"],
     "artificers": ["artificer tribal", "artifacts"],
     "golems": ["golem tribal", "artifacts"],
-    "thopters": ["thopter tribal", "artifacts", "tokens"],
+    "thopters": ["thopter tribal", "thopters"],
     "constructs": ["construct tribal", "artifacts"],
     "x spells": ["x spells"],
     "burn": ["burn"],
