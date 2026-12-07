@@ -23,6 +23,24 @@ const MACHINE_ATTACK_RATE = { plain: 0.33, evasive: 0.42, flying: 0.58 };
 const MACHINE_CONNECT_RATE = { plain: 0.80, evasive: 0.90, flying: 0.91 };
 // A grow link's weight: 1 + MACHINE_GROW_WEIGHT x attack rate x connect rate (flying x2.1, plain x1.5)
 const MACHINE_GROW_WEIGHT = 2;
+// How often a repeating ability fires, by what sets it off: measured 2026-12-04 over 234 Forge pod logs (all seats, fires per
+// own turn after the card is cast): upkeep/end step 1.11, another creature enters or dies 0.55, you cast 0.38, this creature
+// attacks or deals combat damage 0.18, lifelink creature 0.11. Scaled so upkeep stays at the old flat 2 for every repeating
+// trigger: Epicure of Blood read 14 lifegain feeders at full strength in Evelyn M11 and fired twice per cast in pods.
+const MACHINE_FIRE_RATE = { step: 2, other: 1, cast: 0.7, self: 0.35, lifelink: 0.2 };
+// Activated abilities fired 0.05-0.07 per turn in the same logs at any cost (Forge AI; players use them more: Inferred), so a
+// mana-costed one counts as 1, a one-shot (sacrifice ~) as 1, a free tap or sacrifice outlet keeps 2.
+function machineRepeat(ab) {
+  if (ab.kind === "activated") { const cost = ab.cost || []; return cost.includes("mana") || cost.includes("sacrifice-self") ? 1 : 2; }
+  if (ab.kind !== "triggered") return 2;
+  const line = ab.line;
+  if (/^when ~ enters/.test(line)) return 1;
+  if (/^at the beginning of/.test(line)) return MACHINE_FIRE_RATE.step;
+  if (/^whenever ~ (?:attacks|deals (?:combat )?damage|blocks|becomes blocked)/.test(line)) return MACHINE_FIRE_RATE.self;
+  if (/^whenever you cast/.test(line)) return MACHINE_FIRE_RATE.cast;
+  if (/^whenever /.test(line)) return MACHINE_FIRE_RATE.other;
+  return 2;
+}
 // A Saga reads lore counters other cards put on it (proliferate, "another counter of that kind"): a chapter sooner each
 // time. Only two or three Sagas are out at once, so a pusher feeds each Saga in the deck a little.
 const MACHINE_SAGA_LORE_WEIGHT = 0.15;
@@ -79,9 +97,10 @@ function machineProduces(card) {
   add("cast", 1, front.includes("creature") ? ["creature", ...MACHINE_TYPE_WORDS.filter((t) => t !== "creature" && front.includes(t)), ...subtypes, ...historic] : ["noncreature", ...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes, ...historic]);
   // a card with cycling makes a cycle event (Lightning Rift reads it)
   if (/\bcycling\b/.test(text) || ((card.raw && card.raw.keywords) || card.keywords || []).some((k) => /cycling/i.test(k))) add("cycle", 1);
-  if (/\blifelink\b/.test(text)) add("lifegain", 1);
+  // a lifelink creature gains life only when it deals damage (0.11 per turn in pods); a card that gives others lifelink stays 1
+  if (/\blifelink\b/.test(text)) add("lifegain", ownTypes.includes("lifelink") && !/(?:creatures|other \w+s?) you control (?:have|gain) [^.]*lifelink/.test(text) ? MACHINE_FIRE_RATE.lifelink : 1);
   for (const ab of getCardAbilities(card)) {
-    const repeat = ab.kind === "activated" || (ab.kind === "triggered" && !/^when ~ enters/.test(ab.line)) ? 2 : 1;
+    const repeat = ab.kind === "activated" || ab.kind === "triggered" ? machineRepeat(ab) : 1;
     const labels = (ab.effects || []).map((e) => e.label);
     const line = ab.line;
     const tok = /\bcreate[sd]? (?:an? |two |three |four |x |that many |\d+ )?([^.]*?) tokens?/.exec(line);
@@ -241,3 +260,4 @@ function machineOwnFed(card, members, known) {
   for (const need of needs) for (const m of members) if (m && m !== card) fed += machineFeeds(m, need);
   return fed;
 }
+
