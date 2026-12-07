@@ -261,16 +261,3 @@ function machineOwnFed(card, members, known) {
   return fed;
 }
 
-// A creature's own reach: how much more of its power lands on opponents than a plain body's does (attack rate x connect
-// rate, over plain). Seth 2026-12-04: a hand-builder picks the flying Vampire over a ground one unless the other's text is
-// really good. A tie-break per card, not a slot count: Evelyn M11 kept 3 fliers of the 13 owned the hand-built deck plays.
-const MACHINE_REACH_POWER_CAP = 4;
-function machineReach(card) {
-  const raw = card.raw || card;
-  const type = String(raw.type_line || card.type || "").toLowerCase();
-  if (!type.includes("creature")) return 0;
-  const ev = machineEvasion(String(raw.oracle_text || "").toLowerCase().replace(new RegExp(String(raw.name || "").toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), "~"), raw.keywords || card.keywords);
-  const power = Math.min(MACHINE_REACH_POWER_CAP, Math.max(0, parseInt(raw.power, 10) || 0));
-  const rate = (k) => MACHINE_ATTACK_RATE[k] * MACHINE_CONNECT_RATE[k];
-  return (rate(ev) - rate("plain")) * power;
-}
