@@ -11,8 +11,13 @@ const http = require("http");
 const { spawn, execSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../../..");
-const [commander, ownedArg, out, partner = ""] = process.argv.slice(2);
-if (!commander || !ownedArg || !out) { console.error('usage: node app_build.js "<commander>" <owned json> <out.dck> ["<partner>"]'); process.exit(1); }
+// "RANDOM" as the commander clicks the app's Rank my commanders and Random buttons (Commanders tab) and builds what they
+// pick, partner included; RANDOM_SKIP (comma list, default rosheen,ivy) re-rolls those. With RANDOM, pass a folder ending
+// in "/" as the out path: the deck is written as <folder>/<Commander>.dck.
+const [commanderArg, ownedArg, outArg, partnerArg = ""] = process.argv.slice(2);
+const commander = commanderArg, partner = partnerArg;
+const RANDOM_SKIP = (process.env.RANDOM_SKIP || "rosheen,ivy").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+if (!commanderArg || !ownedArg || !outArg) { console.error('usage: node app_build.js "<commander>|RANDOM" <owned json> <out.dck|folder/> ["<partner>"]'); process.exit(1); }
 // A Partner / Background commander is tested with its pair (see the btb-forge-sim skill); both must be in the owned json.
 const ownedRel = path.relative(ROOT, path.resolve(ownedArg));
 if (!ownedRel.startsWith("dev/tools/forge-sim/work/")) { console.error("owned json must be under dev/tools/forge-sim/work/"); process.exit(1); }
@@ -51,9 +56,28 @@ const INJECT = `
     csvFileInput.files = dt.files;
     csvFileInput.dispatchEvent(new Event("change", { bubbles: true }));
     await new Promise((r) => setTimeout(r, 4000));
-    commanderInput.value = ${JSON.stringify(commander)};
-    commanderInput.dispatchEvent(new Event("input", { bubbles: true }));
-    const partnerName = ${JSON.stringify(partner)};
+    let chosen = null;
+    if (${JSON.stringify(commander)} === "RANDOM") {
+      // The app's own Random button (Commanders tab): it picks from the list "Rank my commanders" fills, ranked or not.
+      activateTab("commanders");
+      document.getElementById("rankCommandersBtn").click();
+      for (let i = 0; i < 600 && !document.getElementById("randomCommanderBtn"); i++) await new Promise((r) => setTimeout(r, 500));
+      for (let i = 0; i < 600 && commanderScanBusy; i++) await new Promise((r) => setTimeout(r, 500));
+      const skip = ${JSON.stringify(RANDOM_SKIP)};
+      for (let roll = 0; roll < 20; roll++) {
+        commanderInput.value = ""; partnerInput.value = "";
+        document.getElementById("randomCommanderBtn").click();
+        for (let i = 0; i < 60 && !commanderInput.value; i++) await new Promise((r) => setTimeout(r, 250));
+        await new Promise((r) => setTimeout(r, 3000));
+        chosen = { commander: commanderInput.value.trim(), partner: partnerInput.value.trim() };
+        if (chosen.commander && !skip.some((s) => (chosen.commander + " " + chosen.partner).toLowerCase().includes(s))) break;
+      }
+      activateTab("build");
+    } else {
+      commanderInput.value = ${JSON.stringify(commander)};
+      commanderInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    const partnerName = chosen ? "" : ${JSON.stringify(partner)};
     if (partnerName) {
       // The app reveals the partner field once it has read the commander's pairing ability; wait for that, then fill it.
       for (let i = 0; i < 30 && partnerRow.classList.contains("hidden"); i++) {
@@ -72,7 +96,7 @@ const INJECT = `
       if (document.getElementById("buildBreakdown").textContent.trim() && document.getElementById("moxfieldExport").value.trim()) break;
     }
     await new Promise((r) => setTimeout(r, 1500));
-    done({ ok: true, errors, exportText: document.getElementById("moxfieldExport").value,
+    done({ ok: true, errors, chosen, exportText: document.getElementById("moxfieldExport").value,
       focus: typeof getCurrentThemeFocus === "function" ? getCurrentThemeFocus() : null,
       plans: (currentRunContext && currentRunContext.planOptions || []).map((p) => p.label + " (" + p.owned + ")") });
   } catch (e) { done({ ok: false, error: String(e && e.stack || e), errors }); }
@@ -122,6 +146,10 @@ function cleanup() {
 function finish(d) {
   cleanup();
   if (!d || !d.ok || !(d.exportText || "").trim()) { console.error("build failed: " + JSON.stringify(d).slice(0, 1500)); process.exit(1); }
+  const commander = d.chosen ? d.chosen.commander : commanderArg;
+  const partner = d.chosen ? d.chosen.partner : partnerArg;
+  // an out path ending in "/" is a folder: the deck is named for its commander there (RANDOM picks the name)
+  const out = outArg.endsWith("/") ? path.join(outArg, commander.split(",")[0].replace(/[^A-Za-z0-9]+/g, "_") + ".dck") : outArg;
   const main = [];
   for (const raw of d.exportText.split("\n")) {
     const m = /^(\d+)x?\s+(.+?)(\s+\([A-Z0-9]+\).*)?$/.exec(raw.trim());
