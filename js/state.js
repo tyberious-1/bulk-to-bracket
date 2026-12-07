@@ -38,8 +38,9 @@ let curveFirstEnabled = false;
 let eventEnginesEnabled = true;
 
 // Machine Build: fill the deck by how cards feed each other (machine.js event chains) instead of by role and type quotas.
-// Off by default while it is being tested in Forge pods; MACHINE_BUILD_DEFAULT flips it on for everyone.
-const MACHINE_BUILD_DEFAULT = false;
+// On by default since 2026-12-06: in 24-48 game Forge pods against the friend decks it played at least as well as the old
+// builder on 8 of 9 commanders (Evelyn the exception). The toggle still turns it off.
+const MACHINE_BUILD_DEFAULT = true;
 let machineBuildEnabled = MACHINE_BUILD_DEFAULT;
 
 function getMachineBuildEnabled() {
