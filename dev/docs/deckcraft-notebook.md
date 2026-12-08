@@ -38,6 +38,8 @@ Status: open | answered | superseded by <entry>
 
 ## Lessons (newest first)
 
+- 2026-12-07: In winning friend decks the commander is the main draw engine and the 99 feeds it (Picard 448 fires,
+  Tellah 310; Tellah tokens feed Curiosity Crafter). Draw that fires is draw the deck feeds.
 - 2026-12-07: A card that can draw is not an engine unless the deck sets it off; repeatable-source counts did not predict
   dry (r = 0.01 over 27 decks). Measure firing, not cards.
 - 2026-12-07: Wins are one metric. Coming close many times (last two alive, winner left low) points at a bad matchup or a
@@ -168,3 +170,22 @@ as many draw cards as Tellah on paper). Tidus wins 23% with almost no draw firin
 board pressure is another. Caveat: a stack item is not a card drawn (a trigger may draw 0 or 3), and 1 pod only.
 Lesson: measure engines by how often they fire in games.
 Status: answered (check on the color-set pods when they finish)
+
+### 2026-12-07  Which draw cards fire, and why (Traveler vs Tellah vs Picard)
+Question: In the Traveler pod, which draw cards fire in each deck, and what makes them fire?
+Prediction (before): the friend decks' draw comes from several independent draw engines; the Traveler's draw cards are
+the same kind but fewer.
+Method: scratchpad drawcards.js (per draw card in the list: games cast, ability fires) on pod_TravelerNT (48 games).
+Result (Measured): Picard: the commander fired 448 times ("whenever another historic permanent with mana value 3+ enters,
+draw"), then Deep Space 9 93, Enterprise-D 53. Tellah: the commander 310 ("whenever you cast a noncreature spell, make a
+Hero token; draw two if 4+ mana was spent"), Curiosity Crafter 198 (draws when a creature token deals combat damage, fed by
+Tellah's Hero tokens), Uncover the Moon-Letters 125. Traveler: commander 0 (no draw text), best Agna Qel'a 53, Tatyova 39,
+Bident of Thassa 38; five one-shot draw spells cast 7-13 times fired 0-2.
+Interpretation (Inferred): prediction wrong. In both friend decks the commander IS the main draw engine and the 99 is
+chosen to set it off (Picard: historic permanents of MV 3+; Tellah: noncreature spells, 4+ mana), with a second engine fed
+by the commander's own output (Tellah's tokens -> Curiosity Crafter). The Traveler's draw cards stand alone. This is the
+"deck is a web" principle measured: engines fire because the deck feeds them.
+Lesson: draw that fires is draw the deck feeds; the best engine is one the commander or the plan triggers every turn.
+Next (builder experiment): give draw-role picks credit for being triggered by what the deck already does (its commander's
+output and the plan's events), and test on the color set by goldfish and pods.
+Status: answered
