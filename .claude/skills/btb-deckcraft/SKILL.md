@@ -13,6 +13,10 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## Lessons (newest first)
 
+- 2026-12-08 (Seth): The builder does not know what a commander is FOR, and EDHREC makes it worse: a commander is built
+  several ways, its page averages them, and the builder blends or picks by words, so the deck mixes builds (a camel). Read
+  the commander (what it consumes, what makes the payout big), pick ONE build, fill from that build only. Forest first.
+
 - 2026-12-08: Compare every new measure with the friend decks before reading it. podread "close" (near-win with 10+
   damage to the winner) looked like proof Svella and Nog only survive (10 near, 1 close), but friend decks are close as rarely
   (about 6%): losers seldom hurt the winner. Only Kraum and Sokka (17%) stand out.
