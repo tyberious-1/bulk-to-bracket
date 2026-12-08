@@ -207,3 +207,23 @@ Curiosity Crafter). Two gaps: (1) the reader counts feeders, not how often they 
 Next: calibrate the reader against games: for builder decks in pods, reader fed estimate vs Forge fires per game, per
 draw card. If the relation is weak, the fix belongs in machine.js (how feeds are counted), not in deck.js weights.
 Status: answered (calibration open)
+
+### 2026-12-07  Calibration: does the machine reader's "fed" predict how often a draw engine fires?
+Question: For draw engines in builder decks, does machine.js's fed estimate (what deck.js uses to rank draw) match how
+often the card fires in Forge pods once cast?
+Prediction (before): a weak positive relation (r about 0.3): right direction, too optimistic.
+Would prove me wrong: r near 0 or negative.
+Method: scratchpad calib.js: loads the app scripts in node, computes fed per draw card inside its finished deck (same
+formula as deck.js webFedOf), and counts Forge fires (triggered/activated stack items) per cast. Decks: Traveler (TMNT-free,
+48 games), Depala, DepalaR, Minthara, Gwyndala (with-TMNT pods; firing per cast is still the deck's own).
+Result (Measured): engines (draw quality 3, cast at least once, not the commander): n = 21, r(fed, fires per cast) =
+-0.04. Examples: The Blue Spirit fed 19 -> 0.57 and 0 fires per cast (two decks); Losheel fed 13 -> 0.33 and 0; Haliya
+fed 13 -> 5-7; Tatyova fed 10 -> 3.6; Dawn of Hope fed 4 -> 1.2-4.8.
+Caveat: a fire is any triggered/activated stack item of the card, not only a draw (Wizard Class level-ups count).
+Interpretation (Inferred): prediction wrong, worse than expected: the fed number carries no information about firing.
+Likely cause, from reading the misses: the reader counts feeders for an event but drops the trigger's qualifiers
+(The Blue Spirit: a creature entering *during combat*; Sharp-Eyed Rookie: *greater power or toughness than it*), so
+narrow engines look as fed as broad ones.
+Next: read machine.js machineConsumes for how qualifiers are handled; fix by category (timing and comparison
+qualifiers), then re-run this calibration as the test (target: r clearly positive).
+Status: answered (fix in progress on exp/fed-draw)
