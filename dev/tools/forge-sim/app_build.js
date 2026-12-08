@@ -2,7 +2,7 @@
 // write it as a Forge .dck. Run from the repo root.
 // <owned json>: a Scryfall card array of the collection (dev/tools/jxa-harness/fetch_owned.py output), under
 // dev/tools/forge-sim/work/. The page gets it as a stand-in collection CSV; EDHREC is fetched live, as the app does. The build
-// uses the app's default plan, as a player would get it (APP_PLAN=<text> picks the offered plan whose label contains it). The deck's Name= is the commander's name; add " B" for a pod.
+// uses the app's default plan, as a player would get it (APP_PLAN=<text> picks the offered plan whose label contains it; APP_CUSTOM=<text> builds a plan the player names). The deck's Name= is the commander's name; add " B" for a pod.
 // Only index.html, style.css, js/*.js and the owned json are served (127.0.0.1, a free port); the browser profile is thrown away.
 const fs = require("fs");
 const os = require("os");
@@ -96,6 +96,16 @@ const INJECT = `
       if (document.getElementById("buildBreakdown").textContent.trim() && document.getElementById("moxfieldExport").value.trim()) break;
     }
     await new Promise((r) => setTimeout(r, 1500));
+    const wantCustom = ${JSON.stringify(process.env.APP_CUSTOM || "")};
+    if (wantCustom) {
+      // APP_CUSTOM: the player names their own plan ("Name your own plan" box) and builds it
+      const custom = buildCustomPlan(wantCustom, currentRunContext.allOwnedCardData, currentRunContext.commanders.colors, currentRunContext.commanders.primary.name);
+      if (!custom) { done({ ok: false, error: "custom plan not readable: " + wantCustom, errors }); return; }
+      document.getElementById("moxfieldExport").value = "";
+      await regenerateWithFocus(planFocusMode(custom));
+      for (let i = 0; i < 400 && !document.getElementById("moxfieldExport").value.trim(); i++) await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 1500));
+    }
     const wantPlan = ${JSON.stringify(process.env.APP_PLAN || "")}.toLowerCase();
     if (wantPlan) {
       // APP_PLAN: rebuild on the offered plan whose label contains this text (the player clicking a plan option).
