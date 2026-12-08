@@ -17,6 +17,9 @@
 //   dmg8/10 life the table has lost by turns 8 and 10 (attacks on the lowest opponent, drains on all)
 //   kill1  median turn the first opponent dies; killAll the turn all three are dead (16 = not by turn 15)
 //   fire8  triggers from any of the deck's permanents by turn 8 (how much engine the whole deck runs)
+//   engT   median turn the commander first fires (its trigger or its own activated ability; 16 = never by turn 15)
+//   feed10 distinct cards by turn 10 that set the commander off or that it cast for free (how much of the deck feeds it)
+//   freeMV10 mana value the commander cast for free by turn 10 (Svella: the payout of her free cast off the top)
 //   eng8   commander triggers by turn 8 (what its engine does: a Vampire enters, it attacks, a spell targets...)
 //   inter  interaction in the deck: removal, counters, protection (not cast in a goldfish, counted)
 //   conv   share of the table's life loss by turn 10 made by the web (trigger drains, poison x4, tokens' and counters' combat damage)
@@ -231,7 +234,9 @@ function readCard(name) {
         if (/\$ PutCounter\b/.test(l) && /P1P1/.test(l) && /Defined\$ Self/.test(l)) s.counters = num(prop(l.slice(l.search(/\$ PutCounter\b/)), "CounterNum"), 1);
         if (/AB\$ Pump\b/.test(raw) && /Defined\$ Self/.test(raw)) s.pump = num(String(prop(raw, "NumAtt")).replace("+", ""), 0);
         if (/RemoveCounter/.test(l) && /DamageAll/.test(l) && /ResolvedThisTurn/.test(front)) s.explode3 = true;
-        if (s.draw || s.tokens.length || s.drain || s.counters || s.pump > 0 || s.explode3) card.sinks.push(s);
+        // "look at the top N, cast a spell from among them without paying" (Svella): a free cast off the top
+        if (/\$ (PeekAndReveal|Dig)\b/.test(l) && /WithoutManaCost\$ True/.test(l + " " + Object.values(svars).join(" "))) s.freeTop = num(prop(raw, "PeekAmount") || prop(raw, "DigNum"), 1);
+        if (s.draw || s.tokens.length || s.drain || s.counters || s.pump > 0 || s.explode3 || s.freeTop) card.sinks.push(s);
       }
     }
     // interaction: removal, counters, protection
@@ -340,7 +345,7 @@ function simulate(deck, games, seed, opts = {}) {
   const cmdNames = new Set(cmd.map((c) => c.name));
   const needColors = [...new Set(cmd.flatMap((c) => c.pips.join("").split("")))].join("") || "WUBRG";
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const res = { cmd: [], mana: 0, manaN: 0, seen8: 0, dry: 0, pow6: 0, pow8: 0, dmg8: 0, dmg10: 0, kill1: [], killAll: [], eng8: 0, fire8: 0, chain8: 0, links8: 0, build8: 0, blinks8: 0, mull: 0, handLands: 0, handEarly: 0, handGood: 0, d: { kill: [], cmd: [], dmg5: 0, dmg7: 0, cast5: 0, cast8: 0, trig8: 0, idle: 0, land6: 0 },
+  const res = { engT: [], feed10: 0, freeMV10: 0, cmd: [], mana: 0, manaN: 0, seen8: 0, dry: 0, pow6: 0, pow8: 0, dmg8: 0, dmg10: 0, kill1: [], killAll: [], eng8: 0, fire8: 0, chain8: 0, links8: 0, build8: 0, blinks8: 0, mull: 0, handLands: 0, handEarly: 0, handGood: 0, d: { kill: [], cmd: [], dmg5: 0, dmg7: 0, cast5: 0, cast8: 0, trig8: 0, idle: 0, land6: 0 },
     p: { dead: [], dmgOut: 0, kills: 0, lifeLeft: 0 },
     web10: 0, castN10: 0, dead10: 0, dmg6: 0,
     w: { saved: 0, hand: 0, powPre: 0, pow2: 0, pow4: 0, links4: 0, dmg4: 0, rebuild: [] } };
@@ -369,12 +374,13 @@ function simulate(deck, games, seed, opts = {}) {
     // a build link grows the board or hurts opponents (tokens, +1/+1 counters, drain); a draw link only fills the hand
     const chain = (p, cause, t) => {
       if (!cause || cause === p.card.name) return;
+      if (cmdNames.has(p.card.name) && cause !== "token" && cause !== "attack" && curTurn <= 10) feeders.add(cause);
       const build = Boolean(t && (t.tokens.length || t.counters || t.countersAll || t.drain));
       chains++; if (build) builds++;
       if (process.env.GF_LINKS && curTurn <= 8) { const k = (cause === "token" ? "(token)" : cause) + " > " + p.card.name + (build ? "  [build]" : "  [draw/other]"); linkLog[k] = (linkLog[k] || 0) + 1; }
       if (cause !== "token" && cause !== "attack" && p.card.name !== "token") { linkPairs.add(cause + ">" + p.card.name); if (build) buildPairs.add(cause + ">" + p.card.name); }
     };
-    let engine = 0, fires = 0, killed1 = 0, killedAll = 0, cmdAt = 0;
+    let engine = 0, fires = 0, killed1 = 0, killedAll = 0, cmdAt = 0, engAt = 0, freeMV = 0; const feeders = new Set();
     // CONVERT: opponents' life lost to what the web made (trigger drains/poison, tokens' and counters' combat damage)
     // DEAD: cards cast by turn 10 that did nothing (no trigger fired or set off, no combat damage, no mana, no draw)
     let webDmg = 0; const castNames = [], used = new Set();
@@ -392,7 +398,7 @@ function simulate(deck, games, seed, opts = {}) {
       depth++;
       try {
       if (t.once) { p.fired = p.fired || new Map(); if (p.fired.get(t) === curTurn) return; p.fired.set(t, curTurn); }
-      fires++; chain(p, causeName, t); if (cmdNames.has(p.card.name)) engine++;
+      fires++; chain(p, causeName, t); if (cmdNames.has(p.card.name)) { engine++; if (!engAt) engAt = curTurn; }
       if (curTurn <= 10) { used.add(p.card.name); if (causeName) used.add(causeName); webDmg += (t.drain || 0) * opp.filter((v) => v > 0).length + (t.poison || 0) * 4; }
       if (process.env.GF_DRAWS && t.draw && curTurn <= 8) drawLog[p.card.name] = (drawLog[p.card.name] || 0) + Math.min(t.draw, lib.length);
       draw(t.draw); drainAll(t.drain);
@@ -535,7 +541,7 @@ function simulate(deck, games, seed, opts = {}) {
             if (s.tap && (p.tapped || (p.sick && p.card.isCreature))) continue;
             if (s.limit && (resolvedTurn.get(s) || 0) >= s.limit) continue;
             if (!pay(s, false)) continue;
-            let v = s.draw * 5 + s.tokens.reduce((a, tk) => a + tk.n * (tk.power || 0.5), 0) * 2 + s.drain * 2 * opp.filter((x) => x > 0).length + s.counters * 1.5 + s.pump;
+            let v = (s.freeTop ? 8 : 0) + s.draw * 5 + s.tokens.reduce((a, tk) => a + tk.n * (tk.power || 0.5), 0) * 2 + s.drain * 2 * opp.filter((x) => x > 0).length + s.counters * 1.5 + s.pump;
             if (s.explode3 && (resolvedTurn.get(s) || 0) === 2) {
               const dmg = (p.counters || 0) + s.counters;
               const low = Math.min(...opp.filter((x) => x > 0));
@@ -549,9 +555,15 @@ function simulate(deck, games, seed, opts = {}) {
         const [p, s] = best;
         pay(s, true); if (s.tap) p.tapped = true;
         resolvedTurn.set(s, (resolvedTurn.get(s) || 0) + 1);
-        fires++; if (cmdNames.has(p.card.name)) engine++; if (turn <= 10) used.add(p.card.name);
+        fires++; if (cmdNames.has(p.card.name)) { engine++; if (!engAt) engAt = turn; } if (turn <= 10) used.add(p.card.name);
         draw(s.draw); drainAll(s.drain);
         for (const tk of s.tokens) for (let i = 0; i < tk.n; i++) makeToken(tk, p.card.name);
+        if (s.freeTop) {
+          const top = lib.slice(0, s.freeTop);
+          let bi = -1; for (let i = 0; i < top.length; i++) if (!top[i].isLand && (bi < 0 || top[i].cmc > top[bi].cmc)) bi = i;
+          const rest = top.filter((_, i) => i !== bi); lib.splice(0, s.freeTop); lib.push(...rest);
+          if (bi >= 0) { const c = top[bi]; if (cmdNames.has(p.card.name) && turn <= 10) freeMV += c.cmc; feeders.add(c.name); castSpell(c); }
+        }
         if (s.counters) { p.power += s.counters; p.counters = (p.counters || 0) + s.counters; }
         if (s.pump) p.power += s.pump, p.pumped = (p.pumped || 0) + s.pump;
         if (s.explode3 && resolvedTurn.get(s) === 3) {
@@ -678,6 +690,7 @@ function simulate(deck, games, seed, opts = {}) {
     if (PRESSURE) { res.p.dead.push(pState.deadAt || 99); res.p.dmgOut += pState.dmgOut; res.p.kills += opp.filter((v) => v <= 0).length; res.p.lifeLeft += Math.max(0, pState.life); }
     if (WIPE_AT) res.w.rebuild.push(wipeState && wipeState.rebuilt ? wipeState.rebuilt : 9);
     res.cmd.push(cmdAt || TURNS + 1);
+    res.engT.push(engAt || TURNS + 1); res.feed10 += feeders.size; res.freeMV10 += freeMV;
     res.kill1.push(killed1 || TURNS + 1);
     res.d.kill.push(killed1 || 99); res.d.cmd.push(cmdAt || 99); res.d.idle += idleTurns; res.d.land6 += landDrops6;
     res.killAll.push(killedAll || TURNS + 1);
@@ -698,6 +711,7 @@ function run(deck) {
     mana: +(r.mana / r.manaN).toFixed(3), seen8: +(r.seen8 / GAMES).toFixed(1), dry: +(r.dry / GAMES).toFixed(2),
     pow6: +(r.pow6 / GAMES).toFixed(1), pow8: +(r.pow8 / GAMES).toFixed(1), dmg8: +(r.dmg8 / GAMES).toFixed(1), dmg10: +(r.dmg10 / GAMES).toFixed(1),
     mull: +(r.mull / GAMES).toFixed(2), hLands: +(r.handLands / GAMES).toFixed(1), hEarly: +(r.handEarly / GAMES).toFixed(1), hGood: +(r.handGood / GAMES).toFixed(2),
+    engT: med(r.engT), feed10: +(r.feed10 / GAMES).toFixed(1), freeMV10: +(r.freeMV10 / GAMES).toFixed(1),
     cmd: med(r.cmd), kill1: med(r.kill1), killAll: med(r.killAll), eng8: +(r.eng8 / GAMES).toFixed(1), fire8: +(r.fire8 / GAMES).toFixed(1), chain8: +(r.chain8 / GAMES).toFixed(1), links8: +(r.links8 / GAMES).toFixed(1), build8: +(r.build8 / GAMES).toFixed(1), blinks8: +(r.blinks8 / GAMES).toFixed(1),
     inter: nonland.filter((c) => c.interaction).length,
     conv: r.dmg10 ? +(r.web10 / r.dmg10).toFixed(2) : 0, nocmd: r.dmg10 ? +(rn.dmg10 / r.dmg10).toFixed(2) : 0,
