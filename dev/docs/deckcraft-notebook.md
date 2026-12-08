@@ -38,7 +38,8 @@ Status: open | answered | superseded by <entry>
 
 ## Lessons (newest first)
 
-- 2026-12-08: Goldfish "dry" = turn ends with an empty hand in solitaire play, not an idle turn. Two decks with high dry
+- 2026-12-08: Goldfish "dry" still predicts pod wins (r -0.70 over 8 decks, extremes picked) though it means "hand emptied
+  in solitaire", not "idle turn". Two decks with high dry
   (Traveler 2.2, Svella 3.1) cast every turn in Forge. Use pace (casts per turn) and damage for "runs out of gas".
 - 2026-12-07: In winning friend decks the commander is the main draw engine and the 99 feeds it (Picard 448 fires,
   Tellah 310; Tellah tokens feed Curiosity Crafter). Draw that fires is draw the deck feeds.
@@ -275,3 +276,17 @@ Measure check (Measured, goldfish.js:567): "dry" counts own turns 4-10 that END 
 casts everything it can each turn (no opponents, no reason to hold), so a cheap deck empties its hand and scores dry while
 still casting its draw every turn. Forge's AI holds cards, and pace.js counts casts per turn: that is why the two disagree.
 "Dry" means "hand emptied in a solitaire game", not "nothing to do". Whether it still predicts wins is the open test.
+Result, all 4 pairs (Measured, 24 games each, Picard with Ghostly Prison; wins / near / first out / damage per game):
+  low dry:  Vohar 7/4/29%/14, Kraum 4/7/29%/24, Tatyova 2/3/29%/19, Sokka 3/9/25%/14 -> 16 wins of 96 (17%)
+  high dry: Svella 1/10/38%/8, Weatherlight 1/4/63%/8, Geist 3/4/33%/19, Nog 2/10/25%/13 -> 7 wins of 96 (7%)
+Over the 8 decks: r(wins, goldfish dry) = -0.70; r(wins, damage) 0.40; r(wins, finisher share) 0.44; r(wins, draw
+stack items per turn) 0.45.
+Prediction score: low-dry group at least 20%: wrong (17%). High-dry group 12% or less: right (7%). The gap (2.3x) is
+there; a two-proportion test gives z about 2.0 (p about 0.05), so it is borderline, not proven.
+Interpretation (Inferred): goldfish dry predicts wins better than anything else measured here, even though it does not
+mean "idle turns" in Forge (see the measure check above). Most likely it stands in for how much the deck refills: decks
+that empty their hand early have less to answer threats and rebuild with. Caveat: decks were picked from the extremes of
+dry, which inflates r; n = 8. High-dry decks reach the last two as often or more (near 28 vs 23) but do not close.
+Lesson (revised): keep goldfish dry as a fast check (it tracked wins, r -0.70 on 8 decks), but read it as "refill", not
+"idle"; damage and finisher share explain the near-wins that do not close.
+Status: answered
