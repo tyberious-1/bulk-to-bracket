@@ -216,12 +216,14 @@ function readCard(name) {
     // maybe {T}) that draw, make tokens, drain, put +1/+1 counters on this card, pump it, or explode like Ashling the Pilgrim
     // (third resolution in a turn removes the counters and deals that much to each creature and each player). Leftover
     // mana is spent on them each turn. Costs with anything but mana and {T} (sacrifice, discard, life, X) are left out.
-    if (isAbility && !/AB\$ Mana/.test(raw)) {
+    // once a game (exhaust, power-up, ActivationLimit 1 per game) and conditional ones (CheckSVar, IsPresent: a graveyard or board
+    // condition the goldfish does not track) are left out; ActivationLimit per turn is kept as a per-turn cap
+    if (isAbility && !/AB\$ Mana/.test(raw) && !/Exhaust\$ True|PowerUp\$ True|CheckSVar\$|IsPresent\$|ActivationZone\$|GameActivationLimit/.test(raw)) {
       const cost = prop(raw, "Cost").trim();
       const parts = cost.split(/\s+/).filter(Boolean);
       const manaParts = parts.filter((s) => s !== "T");
       if (parts.length && manaParts.length && manaParts.every((s) => /^(\d+|[WUBRGC]|[WUBRG]\/[WUBRG])$/.test(s))) {
-        const s = { generic: 0, pips: [], tap: parts.includes("T"), draw: 0, tokens: [], drain: 0, counters: 0, pump: 0, explode3: false };
+        const s = { limit: num(prop(raw, "ActivationLimit"), 0), generic: 0, pips: [], tap: parts.includes("T"), draw: 0, tokens: [], drain: 0, counters: 0, pump: 0, explode3: false };
         for (const sym of manaParts) { if (/^\d+$/.test(sym)) s.generic += Number(sym); else s.pips.push(sym === "C" ? "C" : sym.replace(/[^WUBRG]/g, "")); }
         if (/\$ Draw\b/.test(l) && !/Defined\$ (Targeted|Player\.Opponent)/.test(l)) s.draw = num(prop(l.slice(l.search(/\$ Draw\b/)), "NumCards"), 1);
         if (/AB\$ Token\b|DB\$ Token\b/.test(l)) s.tokens.push(...tokensOf(l.slice(l.search(/\$ Token\b/))));
@@ -531,6 +533,7 @@ function simulate(deck, games, seed, opts = {}) {
           if (p.land || !p.card.sinks || !p.card.sinks.length) continue;
           for (const s of p.card.sinks) {
             if (s.tap && (p.tapped || (p.sick && p.card.isCreature))) continue;
+            if (s.limit && (resolvedTurn.get(s) || 0) >= s.limit) continue;
             if (!pay(s, false)) continue;
             let v = s.draw * 5 + s.tokens.reduce((a, tk) => a + tk.n * (tk.power || 0.5), 0) * 2 + s.drain * 2 * opp.filter((x) => x > 0).length + s.counters * 1.5 + s.pump;
             if (s.explode3 && (resolvedTurn.get(s) || 0) === 2) {
