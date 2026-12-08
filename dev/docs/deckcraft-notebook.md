@@ -256,3 +256,8 @@ one card (The Blue Spirit) was a default draw pick across blue decks. Goldfish c
 these triggers either way); pods must.
 Next: pod the two biggest movers (Tatsunari better, Doran worse) on both branches when the overnight queue is done.
 Status: answered (pod check open)
+Partial result, pair 1 of 4 (Measured, 24 games each, Picard with Ghostly Prison): Vohar (dry 0.45) 7 wins 29%, near
+4, first out 29%. Svella (dry 3.12) 1 win 4%, near 10 (42%), first out 38%, winner left at 30 life when Svella was runner-up.
+Friend Picard without Peace in Our Time: 6/24 in both pods (25%).
+So far for the prediction. Svella's 10 near-wins with 1 win is the pattern Seth described: it survives to the end but
+does not close (winner still at 30): a finisher question, to trace.
