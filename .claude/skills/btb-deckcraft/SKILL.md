@@ -43,6 +43,14 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## How to run an experiment (the questions)
 
+Two rules come before the questions (Seth 2026-12-08):
+- **Ask why, at least three times, before measuring anything new.** "Why" is how people learn: every result gets a chain of
+  whys until it reaches a cause (Svella lost -> little damage -> few threats, 20 mana cards -> plan Snow+Tokens+Artifacts ->
+  picked by words in her text -> the builder never asks what her ability is for: a big spell for free). A correlation is not
+  an answer; it is the next "why". Ask the builder "why is this card in this deck?" and Seth "why that plan?".
+- **Eat the elephant one bite at a time.** One commander, one cause, one fix, checked on that commander first; then the next
+  commander; then the set; pods last. A rule tried on 27 decks at once cannot show why it failed.
+
 Before:
 1. **Question:** what exactly do we want to know? One question per entry.
 2. **Prediction:** what do I expect, written down *before* running it? (If I cannot predict, I do not understand it yet.)
