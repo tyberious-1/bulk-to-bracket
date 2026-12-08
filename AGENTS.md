@@ -30,7 +30,7 @@ user-facing project description.
 | running suites, harness tools, baselines, audits | `.claude/skills/btb-testing-harness/SKILL.md` |
 | playing built decks against each other (Forge in Docker), `dev/tools/forge-sim/`, game-based checks | `.claude/skills/btb-forge-sim/SKILL.md` |
 | something looks wrong, role tags, land rule, export, name quirks | `.claude/skills/btb-gotchas/SKILL.md` |
-| judging a build, designing a reader, link or weight | `.claude/skills/btb-deck-thinking/SKILL.md` |
+| judging a build, designing a reader, link or weight | `.claude/skills/btb-deck-thinking/SKILL.md` (and the lab notebook `dev/docs/deckcraft-notebook.md`) |
 | a rules question (stack, triggers, timing) | `.claude/skills/btb-mtg-rules/SKILL.md` |
 
 ## Autonomy in this repo

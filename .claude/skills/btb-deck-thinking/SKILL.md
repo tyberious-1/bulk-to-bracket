@@ -6,6 +6,7 @@ description: Use before judging a pick, designing a reader, link or scoring weig
 # How to think about a deck (word problem + math problem)
 
 > **Summary:** A deck is a word problem (cards' outputs meeting inputs) plus a math problem (counts, curve, odds). Read the card's own text first; judge a card by its links into the web, not alone; voltron means commander damage.
+> **Lab notebook:** read the Lessons in `dev/docs/deckcraft-notebook.md` first; record every experiment there (question, prediction before, result, lesson).
 > **STOP here unless** you are about to judge a build, design a reader or change a weight.
 > Rules questions (stack, triggers, timing): see `btb-mtg-rules`.
 > Everything below is detail moved verbatim from the old AGENTS.md; skip it if the summary answers your question.
