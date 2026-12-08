@@ -116,6 +116,11 @@ function readCard(name) {
     anthems: [], drainEtb: 0, triggers: [], interaction: false, isInstant: /\binstant\b/.test(lc),
   };
   if (isLand) card.landMana = 1;
+  // Vehicles (Crew N) and Spacecraft (Station N): a creature only once crewed this turn or charged to N
+  const kwNum = (re) => { const k = kw.find((x) => re.test(x)); return k ? num(k.split(":")[1], 0) : 0; };
+  card.crew = kwNum(/^crew:\d/);
+  card.station = kwNum(/^station:\d/);
+  if (card.station && !card.evasion && lines.some((r) => /counters_GE\d+_CHARGE/.test(r) && /AddKeyword\$ [^|]*Flying/.test(r))) card.evasion = "flying";
   // colors: what the card costs (pips) and what it makes (produces)
   card.generic = 0; card.pips = [];
   for (const sym of (field(front, "ManaCost") === "no cost" ? "" : field(front, "ManaCost")).trim().split(/\s+/).filter(Boolean)) {
@@ -434,7 +439,7 @@ function simulate(deck, games, seed, opts = {}) {
       curTurn = turn;
       castsTurn = 0;
       if (turn > 1 || onDraw) draw(1);
-      for (const p of board) { p.sick = false; p.tapped = false; }
+      for (const p of board) { p.sick = false; p.tapped = false; p.crewed = false; }
       // upkeep / each-turn triggers and tap abilities
       for (const p of board.slice()) for (const t of p.card.triggers) {
         if ((t.mode === "Phase" && !t.afterCombat && !t.raid && !t.oppTurns) || t.mode === "Tap") fire(p, t, [], "");
@@ -499,7 +504,27 @@ function simulate(deck, games, seed, opts = {}) {
       if (held >= 0) { const c = hand.splice(held, 1)[0]; pay(c, true); draw(c.draw); casts++; castsTurn++; if (turn <= 10) { castNames.push(c); used.add(c.name); } }
       if (turn <= 8) { res.mana += total ? (total - left()) / total : 1; res.manaN++; }
       // combat: every creature that can attacks the lowest opponent; attack triggers fire
-      const creatures = board.filter((p) => p.card.isCreature && !p.land);
+      // crew and station: tapping another creature is not a {T} cost, so creatures cast this turn do it for free; a creature
+      // that could attack taps only when it finishes a station or crews a Vehicle bigger than what it gives up
+      const pilots = board.filter((p) => p.card.isCreature && !p.land);
+      const tappedFor = new Set();
+      const free = () => pilots.filter((c) => c.sick && !tappedFor.has(c) && c.power > 0).sort((a, b) => b.power - a.power);
+      const ready = () => pilots.filter((c) => !c.sick && !tappedFor.has(c) && c.power > 0).sort((a, b) => a.power - b.power);
+      for (const s of board.filter((p) => p.card.station && !p.land && (p.charge || 0) < p.card.station)) {
+        for (const c of free()) { if ((s.charge || 0) >= s.card.station) break; s.charge = (s.charge || 0) + c.power; tappedFor.add(c); }
+        const need = s.card.station - (s.charge || 0), pick = [];
+        for (const c of ready()) { if (pick.reduce((t, x) => t + x.power, 0) >= need) break; pick.push(c); }
+        if (need > 0 && pick.reduce((t, x) => t + x.power, 0) >= need) for (const c of pick) { s.charge = (s.charge || 0) + c.power; tappedFor.add(c); }
+      }
+      for (const v of board.filter((p) => p.card.crew && !p.land && !p.sick).sort((a, b) => b.power - a.power)) {
+        const pick = [];
+        let got = 0, given = 0;
+        for (const c of free()) { if (got >= v.card.crew) break; pick.push(c); got += c.power; }
+        for (const c of ready()) { if (got >= v.card.crew) break; pick.push(c); got += c.power; given += c.power; }
+        if (got >= v.card.crew && given < v.power) { for (const c of pick) tappedFor.add(c); v.crewed = true; }
+      }
+      const onBoard = board.filter((p) => !p.land && (p.card.isCreature || p.crewed || (p.card.station && (p.charge || 0) >= p.card.station)));
+      const creatures = onBoard.filter((p) => !tappedFor.has(p));
       const anthems = board.flatMap((p) => (p.card.anthems || []).map((a) => ({ a, src: p.card.name })));
       const powerOf = (p) => p.power + anthems.reduce((s, { a, src }) => s + (anthemApplies(a, p.card, src) ? a.power : 0), 0);
       const attackers = creatures.filter((p) => !p.sick && (!POD || rng() < POD_ATTACK[p.card.evasion || ""]));
@@ -526,7 +551,7 @@ function simulate(deck, games, seed, opts = {}) {
       const hits = connected.map((p) => [p, dealt(p)]);
       if (turn <= 10) for (const [p, d] of hits) { if (d > 0) { used.add(p.card.name); for (const { a, src } of anthems) if (anthemApplies(a, p.card, src)) used.add(src); } if (p.token) webDmg += d; else if (p.counters > 0) webDmg += Math.min(d, p.counters); }
       hitLowest(hits.reduce((s, h) => s + h[1], 0));
-      const pow = creatures.reduce((s, p) => s + Math.max(0, powerOf(p)), 0);
+      const pow = onBoard.reduce((s, p) => s + Math.max(0, powerOf(p)), 0);
       if (turn === 6) res.pow6 += pow;
       if (turn === 8) { res.pow8 += pow; res.seen8 += seen; res.eng8 += engine; res.fire8 += fires; res.chain8 += chains; res.links8 += linkPairs.size; res.build8 += builds; res.blinks8 += buildPairs.size; }
       const lost = 40 * opp.length - opp.reduce((s, v) => s + Math.max(0, v), 0);
