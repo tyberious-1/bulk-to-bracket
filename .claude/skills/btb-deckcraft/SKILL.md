@@ -13,6 +13,9 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## Lessons (newest first)
 
+- 2026-12-08: Plan choice is the biggest lever measured: Svella 0 wins (default and goldfish-best plans) vs 7 of 23
+  (Seth's Stompy); Geist 1 vs 6. Seth's read of the commander picks the plan; goldfish dry and EDHREC words do not.
+
 - 2026-12-08 (Seth): The builder does not know what a commander is FOR, and EDHREC makes it worse: a commander is built
   several ways, its page averages them, and the builder blends or picks by words, so the deck mixes builds (a camel). Read
   the commander (what it consumes, what makes the payout big), pick ONE build, fill from that build only. Forest first.
