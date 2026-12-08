@@ -1,0 +1,32 @@
+# Color reference set: one commander per color identity, chosen with Seth 2026-12-07 by how each plays its colors
+# (dev/docs/mtg-rules/09-colors-and-combos.md). Format: IDENTITY|Commander. No 4-color commanders are owned.
+# Notes: G Oviya is judged on creatures, not Vehicles. WG alternates: Hamza, Guardian of Arashin; Suki, Kyoshi Warrior.
+# WBG and WBR are the only owned commanders in those colors; UBG is 1 of 2.
+# Build + goldfish: dev/tools/forge-sim/color_set.sh
+W|Captain Jean-Luc Picard
+U|Talrand, Sky Summoner
+B|Zodiark, Umbral God
+R|Samut, Hazoret's Champion
+G|Oviya, Automech Artisan
+WU|Geist of Saint Traft
+UB|Vohar, Vodalian Desecrator
+BR|Garna, Bloodfist of Keld
+RG|Svella, Ice Shaper
+WG|Maja, Bretagard Protector
+WB|Syr Vondam, Sunstar Exemplar
+UR|Kraum, Violent Cacophony
+BG|Nog, Ambitious Cadet
+WR|Tori D'Avenant, Fury Rider
+UG|Tatyova, Benthic Druid
+WUB|Queza, Augur of Agonies
+UBR|Fire Lord Azula
+BRG|Ziatora, the Incinerator
+WRG|Samut, the Driving Force
+WUG|Perrie, the Pulverizer
+WBG|Doran, Besieged by Time
+WUR|Sokka, Tenacious Tactician
+UBG|Tatsunari, Toad Rider
+WBR|Fire Lord Zuko
+URG|Me, the Immortal
+WUBRG|Sisay, Weatherlight Captain
+C|Weatherlight
