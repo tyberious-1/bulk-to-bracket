@@ -38,6 +38,8 @@ Status: open | answered | superseded by <entry>
 
 ## Lessons (newest first)
 
+- 2026-12-08: Goldfish "dry" = turn ends with an empty hand in solitaire play, not an idle turn. Two decks with high dry
+  (Traveler 2.2, Svella 3.1) cast every turn in Forge. Use pace (casts per turn) and damage for "runs out of gas".
 - 2026-12-07: In winning friend decks the commander is the main draw engine and the 99 feeds it (Picard 448 fires,
   Tellah 310; Tellah tokens feed Curiosity Crafter). Draw that fires is draw the deck feeds.
 - 2026-12-07: A card that can draw is not an engine unless the deck sets it off; repeatable-source counts did not predict
@@ -269,3 +271,7 @@ Interpretation (Inferred): Svella's deck is busy but has no damage plan: it spen
 near-wins are survival, not pressure. Goldfish dry, as measured, does not show running out of things to do in Forge;
 it may track something else (hand size with cheap permanents dumped early).
 Lesson candidate (needs the other 3 pairs): a deck's damage output, not its card flow, separates near-wins from wins.
+Measure check (Measured, goldfish.js:567): "dry" counts own turns 4-10 that END with no nonland card in hand. The goldfish
+casts everything it can each turn (no opponents, no reason to hold), so a cheap deck empties its hand and scores dry while
+still casting its draw every turn. Forge's AI holds cards, and pace.js counts casts per turn: that is why the two disagree.
+"Dry" means "hand emptied in a solitaire game", not "nothing to do". Whether it still predicts wins is the open test.
