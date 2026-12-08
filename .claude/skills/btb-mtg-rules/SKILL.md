@@ -12,6 +12,7 @@ description: Use when a card interaction depends on Magic rules in the bulk-to-b
 
 - Primer: `dev/docs/mtg-rules-primer.md` (timing, the stack, triggers vs replacements, zone-change new objects, tokens, linked abilities, reader implications).
 - Condensed chapters: `dev/docs/mtg-rules/01-concepts-and-card-parts.md` through `08-commander-multiplayer.md`.
+- Colors and the 32 color identities (strengths, weaknesses, where draw/ramp/removal live per color): `dev/docs/mtg-rules/09-colors-and-combos.md`.
 - Real text (not stored, git-ignored): `bash dev/tools/jxa-harness/fetch_comp_rules.sh` writes `dev/tools/jxa-harness/rules/cr.txt` from Wizards' site. Then `grep -n "^603.3 " dev/tools/jxa-harness/rules/cr.txt`.
 
 ## Habits
