@@ -1,7 +1,7 @@
 # Deck-craft lab notebook
 
 What we have learned about building decks that play like a precon, recorded so it is not lost between sessions.
-Read the **Lessons** section first. Add an entry for every experiment; never delete one, mark it superseded instead.
+Read the **Lessons** section first. Published guides, checked against our data: `deckcraft-reading.md`. Add an entry for every experiment; never delete one, mark it superseded instead.
 
 ## How to run an experiment (the questions)
 
@@ -108,6 +108,8 @@ Prediction (before): the 4 lowest-dry decks (Vohar, Kraum, Tatyova, Sokka) avera
 Would prove me wrong: no gap, or the high-dry group winning as often (then "dry" does not measure what loses games, as the
 Traveler pace entry suggests).
 Method: Picard + FFX + Tellah + deck, Hardest AI, 24 games each (2 lanes x 12), logs work/pod_CS_<deck>_<lane>.txt.
+Friend_Picard has Ghostly Prison in place of Peace in Our Time (Seth 2026-12-07: swap cards Forge is known to misplay;
+original kept as decks/Friend_Picard.with_peace.dck.bak). Not comparable to earlier pods with Peace.
 Also measure (Seth 2026-12-07: wins are one metric): near-wins, meaning games where the deck was one of the last two
 alive, and how low it had the eventual winner. Many near-wins with few wins points at a matchup or a small flaw.
 
