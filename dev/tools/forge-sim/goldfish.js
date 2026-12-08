@@ -113,7 +113,7 @@ function readCard(name) {
     power: num(pt[0], 0), toughness: num(pt[1], 0), haste: kw.includes("haste"), flash: kw.includes("flash"),
     tappedLand: isLand && /enters (the battlefield )?tapped/.test(oracle) && !/unless|you may pay|if you control/.test(oracle),
     landMana: 0, mana: 0, manaSick: false, fetchLands: 0, draw: 0, tokens: [], etbCounters: 0,
-    anthems: [], drainEtb: 0, triggers: [], interaction: false, isInstant: /\binstant\b/.test(lc),
+    anthems: [], drainEtb: 0, triggers: [], interaction: false, isInstant: /\binstant\b/.test(lc), sinks: [],
   };
   if (isLand) card.landMana = 1;
   // Vehicles (Crew N) and Spacecraft (Station N): a creature only once crewed this turn or charged to N
@@ -211,6 +211,26 @@ function readCard(name) {
       if (/AB\$ Token\b/.test(raw)) t.tokens.push(...tokensOf(raw));
       if (/\$ (LoseLife|DealDamage)/.test(l) && /Opponent/.test(l)) t.drain = num(prop(l, "LifeAmount") || prop(l, "NumDmg"), 1);
       if (t.draw || t.tokens.length || t.drain) card.triggers.push(t);
+    }
+    // mana sinks (2026-12-08, Seth: "the goldfish needs to use abilities if it can"): activated abilities paid with mana (and
+    // maybe {T}) that draw, make tokens, drain, put +1/+1 counters on this card, pump it, or explode like Ashling the Pilgrim
+    // (third resolution in a turn removes the counters and deals that much to each creature and each player). Leftover
+    // mana is spent on them each turn. Costs with anything but mana and {T} (sacrifice, discard, life, X) are left out.
+    if (isAbility && !/AB\$ Mana/.test(raw)) {
+      const cost = prop(raw, "Cost").trim();
+      const parts = cost.split(/\s+/).filter(Boolean);
+      const manaParts = parts.filter((s) => s !== "T");
+      if (parts.length && manaParts.length && manaParts.every((s) => /^(\d+|[WUBRGC]|[WUBRG]\/[WUBRG])$/.test(s))) {
+        const s = { generic: 0, pips: [], tap: parts.includes("T"), draw: 0, tokens: [], drain: 0, counters: 0, pump: 0, explode3: false };
+        for (const sym of manaParts) { if (/^\d+$/.test(sym)) s.generic += Number(sym); else s.pips.push(sym === "C" ? "C" : sym.replace(/[^WUBRG]/g, "")); }
+        if (/\$ Draw\b/.test(l) && !/Defined\$ (Targeted|Player\.Opponent)/.test(l)) s.draw = num(prop(l.slice(l.search(/\$ Draw\b/)), "NumCards"), 1);
+        if (/AB\$ Token\b|DB\$ Token\b/.test(l)) s.tokens.push(...tokensOf(l.slice(l.search(/\$ Token\b/))));
+        if (/\$ (LoseLife|DealDamage)\b/.test(l) && /Opponent/.test(l)) s.drain = num(prop(l, "LifeAmount") || prop(l, "NumDmg"), 1);
+        if (/\$ PutCounter\b/.test(l) && /P1P1/.test(l) && /Defined\$ Self/.test(l)) s.counters = num(prop(l.slice(l.search(/\$ PutCounter\b/)), "CounterNum"), 1);
+        if (/AB\$ Pump\b/.test(raw) && /Defined\$ Self/.test(raw)) s.pump = num(String(prop(raw, "NumAtt")).replace("+", ""), 0);
+        if (/RemoveCounter/.test(l) && /DamageAll/.test(l) && /ResolvedThisTurn/.test(front)) s.explode3 = true;
+        if (s.draw || s.tokens.length || s.drain || s.counters || s.pump > 0 || s.explode3) card.sinks.push(s);
+      }
     }
     // interaction: removal, counters, protection
     if ((isSpell || isTrig || isAbility) && /\$ (Destroy|DestroyAll|Counter|ChangeZoneAll|DamageAll|Fight|Sacrifice)\b/.test(l)) card.interaction = true;
@@ -439,7 +459,7 @@ function simulate(deck, games, seed, opts = {}) {
       curTurn = turn;
       castsTurn = 0;
       if (turn > 1 || onDraw) draw(1);
-      for (const p of board) { p.sick = false; p.tapped = false; p.crewed = false; }
+      for (const p of board) { p.sick = false; p.tapped = false; p.crewed = false; if (p.pumped) { p.power -= p.pumped; p.pumped = 0; } }
       // upkeep / each-turn triggers and tap abilities
       for (const p of board.slice()) for (const t of p.card.triggers) {
         if ((t.mode === "Phase" && !t.afterCombat && !t.raid && !t.oppTurns) || t.mode === "Tap") fire(p, t, [], "");
@@ -502,6 +522,49 @@ function simulate(deck, games, seed, opts = {}) {
       // leftover mana: one held interaction spell is used on an opponent's turn
       const held = hand.findIndex((c) => !c.isLand && c.interaction && !c.boardProtect && pay(c, false));
       if (held >= 0) { const c = hand.splice(held, 1)[0]; pay(c, true); draw(c.draw); casts++; castsTurn++; if (turn <= 10) { castNames.push(c); used.add(c.name); } }
+      // mana sinks: spend what is left, best value per activation first; Ashling-style explosions fire on the third
+      // resolution only when they hit for at least 6 or kill an opponent, otherwise she banks counters (two a turn)
+      const resolvedTurn = new Map();
+      for (let guard = 0; guard < 40; guard++) {
+        let best = null, bestV = 0;
+        for (const p of board) {
+          if (p.land || !p.card.sinks || !p.card.sinks.length) continue;
+          for (const s of p.card.sinks) {
+            if (s.tap && (p.tapped || (p.sick && p.card.isCreature))) continue;
+            if (!pay(s, false)) continue;
+            let v = s.draw * 5 + s.tokens.reduce((a, tk) => a + tk.n * (tk.power || 0.5), 0) * 2 + s.drain * 2 * opp.filter((x) => x > 0).length + s.counters * 1.5 + s.pump;
+            if (s.explode3 && (resolvedTurn.get(s) || 0) === 2) {
+              const dmg = (p.counters || 0) + s.counters;
+              const low = Math.min(...opp.filter((x) => x > 0));
+              if (dmg < 6 && dmg < low) continue;
+              v = dmg * 2;
+            }
+            if (v > bestV) { bestV = v; best = [p, s]; }
+          }
+        }
+        if (!best) break;
+        const [p, s] = best;
+        pay(s, true); if (s.tap) p.tapped = true;
+        resolvedTurn.set(s, (resolvedTurn.get(s) || 0) + 1);
+        fires++; if (cmdNames.has(p.card.name)) engine++; if (turn <= 10) used.add(p.card.name);
+        draw(s.draw); drainAll(s.drain);
+        for (const tk of s.tokens) for (let i = 0; i < tk.n; i++) makeToken(tk, p.card.name);
+        if (s.counters) { p.power += s.counters; p.counters = (p.counters || 0) + s.counters; }
+        if (s.pump) p.power += s.pump, p.pumped = (p.pumped || 0) + s.pump;
+        if (s.explode3 && resolvedTurn.get(s) === 3) {
+          const dmg = p.counters || 0;
+          p.power -= dmg; p.counters = 0;
+          drainAll(dmg);
+          if (turn <= 10) webDmg += dmg * opp.filter((x) => x > 0).length;
+          if (PRESSURE) pState.life -= dmg;
+          for (let k = board.length - 1; k >= 0; k--) {
+            const c = board[k];
+            if (!c.card.isCreature || c.land) continue;
+            const tough = (c.token ? Math.max(1, c.power) : (c.card.toughness || 0) + (c.counters || 0));
+            if (dmg >= tough) { board.splice(k, 1); if (cmdNames.has(c.card.name)) cmdZone.push({ ...c.card, generic: c.card.generic + 2, cmc: c.card.cmc + 2 }); }
+          }
+        }
+      }
       if (turn <= 8) { res.mana += total ? (total - left()) / total : 1; res.manaN++; }
       // combat: every creature that can attacks the lowest opponent; attack triggers fire
       // crew and station: tapping another creature is not a {T} cost, so creatures cast this turn do it for free; a creature
@@ -564,7 +627,8 @@ function simulate(deck, games, seed, opts = {}) {
       if (turn === 10) { res.dmg10 += lost; res.web10 += Math.min(webDmg, lost); res.castN10 += castNames.length; res.dead10 += castNames.filter((c) => !used.has(c.name)).length; }
       if (!killed1 && opp.some((v) => v <= 0)) killed1 = turn;
       if (!killedAll && opp.every((v) => v <= 0)) killedAll = turn;
-      if (turn >= 4 && turn <= 10 && !hand.some((c) => !c.isLand)) res.dry++;
+      // dry: the hand has no spell AND no mana sink was used this turn (an all-land Ashling deck spends every turn on her)
+      if (turn >= 4 && turn <= 10 && !hand.some((c) => !c.isLand) && !resolvedTurn.size) res.dry++;
       if (PRESSURE && !pState.deadAt) {
         pState.dmgOut = lost;
         const killCreature = (filter) => {
