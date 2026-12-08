@@ -247,3 +247,12 @@ Question: Does the qualifier fix change what the builder picks, and does goldfis
 Prediction (before): few decks change (those with a combat-timing or artifact-creature draw engine in reach, 3-6 of 27);
 the set's mean dry moves by less than 0.1 (goldfish cannot see most of these triggers well).
 Method: color_set.sh on ../btb-fed into work/decks/color_set_fed, goldfish 2000 games, compared with work/decks/colors3.
+Result (Measured): 21 of 27 decks changed (1-7 swaps each). The Blue Spirit left 9 decks, Sharp-Eyed Rookie 3, Losheel 1;
+in came Coastal Piracy, Bident of Thassa, Political Triumph, Mister Fantastic, Experimental Synthesizer and similar. Goldfish
+mean change over 27 decks: dry 0.000, seen8 +0.16, dmg10 -0.3. Largest moves: Tatsunari dry 2.26 -> 1.76 (seen8 17.5 ->
+19.9), Perrie 1.52 -> 1.30; Doran 1.30 -> 1.71, Fire Lord Zuko 1.34 -> 1.70, Tori 1.52 -> 1.87 worse.
+Interpretation (Inferred): prediction half right: the mean did not move, but far more decks changed than predicted, because
+one card (The Blue Spirit) was a default draw pick across blue decks. Goldfish cannot judge this fix (it barely models
+these triggers either way); pods must.
+Next: pod the two biggest movers (Tatsunari better, Doran worse) on both branches when the overnight queue is done.
+Status: answered (pod check open)
