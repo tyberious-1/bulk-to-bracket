@@ -38,6 +38,10 @@ Status: open | answered | superseded by <entry>
 
 ## Lessons (newest first)
 
+- 2026-12-07: Wins are one metric. Coming close many times (last two alive, winner left low) points at a bad matchup or a
+  small flaw; count near-wins too.
+- 2026-12-07: One-shot draw (cantrips) keeps hand size level; only repeating draw grows it. Talrand: 15 one-shot, 3
+  repeating, dry 2.11. (Inferred from one deck; check across the set.)
 - 2026-12-07: A sim result can be an artifact of the sim. Check who wins too often before reading the rest (TMNT).
 - 2026-12-07: Keyword matching does not tell me whether a commander represents its colors; reading how it plays does.
   Seth overrode 11 of my 27 color picks.
@@ -78,3 +82,48 @@ Interpretation (Inferred): either goldfish "dry" does not measure what loses gam
 low-impact spells. Wins differ (Traveler 8, Picard 16) while spell counts do not, so what is cast matters more than how much.
 Next: compare what the winners' spells do (engine, card flow, finisher), not how many there are.
 Status: open
+
+### 2026-12-07  Color reference set goldfish (main builder, 2000 games each)
+Question: How does the builder do on each color identity, measured by dry turns, cards seen by turn 8 and damage?
+Prediction (before, written before the results were read): decks whose commander itself draws or turns spells into
+cards (Talrand, Kraum, Tatyova, Vohar, Queza, Sisay) run dry under 1.2; commanders with no card flow of their own
+(Zodiark, Samut Hazoret's Champion, Oviya, Svella, Doran, Garna, Fire Lord Zuko) run dry over 2.0; the set averages
+about 1.7, every deck above the friend decks (0.01-0.73). Colorless Weatherlight is the worst (about 2.8).
+Would prove me wrong: decks without commander card flow at or under the friend decks, or no gap between the two groups.
+Method: `color_set.sh`-equivalent run on commit 1c8b3af (builder on main), decks in work/decks/colors3/.
+Result (Measured): friends 0.01-0.73. Builder set mean 1.67 (prediction 1.7). Lowest: Vohar 0.45, Kraum 0.57,
+Tatyova 0.58, Sokka 1.05, Samut Hazoret's Champion 1.11. Highest: Svella 3.12, Weatherlight 2.76, Geist 2.48, Nog 2.45,
+Tatsunari 2.26, Syr Vondam 2.21, Talrand 2.11. Three builder decks (Vohar, Kraum, Tatyova) beat Tidus (0.73).
+Prediction score: card-flow commanders under 1.2: 3 of 6 right (Talrand 2.11, Queza 1.71, Sisay 1.40 wrong). No-flow
+commanders over 2.0: 1 of 7 right (only Svella; Samut 1.11, Doran 1.30, Zuko 1.34, Oviya 1.40, Zodiark 1.59 were not).
+Interpretation (Inferred): commander card flow explains part of it, not most. Talrand (a spells deck, blue) running dry
+2.11 is the clearest surprise: a spells commander should come with cantrips. Trace that build.
+Lesson: "the commander draws" is not enough to predict a deck's card flow; the 99 decides it.
+Status: answered (Talrand trace open)
+
+### 2026-12-07  Does goldfish "dry" predict pod wins? (RUNNING overnight)
+Question: Do decks that run dry less in goldfish win more TMNT-free pods?
+Prediction (before): the 4 lowest-dry decks (Vohar, Kraum, Tatyova, Sokka) average at least 20% wins; the 4 highest
+(Svella, Weatherlight, Geist, Nog) average 12% or less.
+Would prove me wrong: no gap, or the high-dry group winning as often (then "dry" does not measure what loses games, as the
+Traveler pace entry suggests).
+Method: Picard + FFX + Tellah + deck, Hardest AI, 24 games each (2 lanes x 12), logs work/pod_CS_<deck>_<lane>.txt.
+Also measure (Seth 2026-12-07: wins are one metric): near-wins, meaning games where the deck was one of the last two
+alive, and how low it had the eventual winner. Many near-wins with few wins points at a matchup or a small flaw.
+
+### 2026-12-07  How does Picard win, and how close does the Traveler come?
+Question: Why does Friend_Picard win a third of TMNT-free pods? How often does the Traveler come close?
+Prediction (before): Picard wins by drawing more cards than anyone (dry 0.03 in goldfish).
+Method: new `podread.js` (four-player reader: wins by how, near-wins, elimination order) on the 4 lanes of
+pod_TravelerNT (48 games).
+Result (Measured): Picard 16 wins = 7 by all opponents losing + 9 by Peace in Our Time (Forge AI always takes the draw,
+a known Forge limit). Tellah 13, Tidus 11, Traveler 8, all by eliminating everyone. Last two alive without winning:
+Picard 13, Tellah 13, Tidus 9, Traveler 13. Winner's life left when the Traveler was runner-up: 37 on average (Picard 21,
+Tellah 29, Tidus 29). First out: Tidus 38%, Picard 27%, Traveler 25%, Tellah 10%.
+Interpretation (Inferred): my prediction was wrong; over half of Picard's wins are a Forge artifact, so its real rate is
+nearer 15%. The Traveler is in the last two in 21 of 48 games (wins + near) but leaves the winner at 37 life: it survives
+but does not pressure. That points at the finisher, not survival or card flow.
+Caveat: in the 9 Peace in Our Time games all three losers lose together, so who counts as "near" there is log order.
+Seth's view: (to ask) should pods use a Picard copy without Peace in Our Time, as with TMNT?
+Lesson: check a winner's win reasons before studying why it wins.
+Status: answered (Traveler finisher trace open)
