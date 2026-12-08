@@ -13,6 +13,9 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## Lessons (newest first)
 
+- 2026-12-08: A near-win counts only if the deck pressured the winner (podread "close": 10+ damage to it). Svella and Nog
+  had 10 near-wins each but 1 close each: they survived, they did not threaten. Kraum and Sokka came close for real (4 each).
+
 - 2026-12-08: Goldfish "dry" predicts pod wins (r -0.70 over 8 decks picked from the extremes; low-dry 16/96 wins vs
   high-dry 7/96) though it means "hand emptied in solitaire", not "idle turn": high-dry Traveler and Svella cast every
   turn in Forge. Read it as "refills", keep it as the fast check.
