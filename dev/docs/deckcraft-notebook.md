@@ -38,6 +38,8 @@ Status: open | answered | superseded by <entry>
 
 ## Lessons (newest first)
 
+- 2026-12-07: A card that can draw is not an engine unless the deck sets it off; repeatable-source counts did not predict
+  dry (r = 0.01 over 27 decks). Measure firing, not cards.
 - 2026-12-07: Wins are one metric. Coming close many times (last two alive, winner left low) points at a bad matchup or a
   small flaw; count near-wins too.
 - 2026-12-07: One-shot draw (cantrips) keeps hand size level; only repeating draw grows it. Talrand: 15 one-shot, 3
@@ -129,3 +131,26 @@ Caveat: in the 9 Peace in Our Time games all three losers lose together, so who 
 Seth's view: (to ask) should pods use a Picard copy without Peace in Our Time, as with TMNT?
 Lesson: check a winner's win reasons before studying why it wins.
 Status: answered (Traveler finisher trace open)
+
+### 2026-12-07  Repeatable vs one-shot draw: friend decks vs the color set
+Question: How many repeatable draw sources (triggers or activated abilities that draw again and again) do the friend
+decks run compared with the builder's color-set decks, and does that count track goldfish dry?
+Prediction (before): friend decks run 10+ repeatable draw sources; builder decks 5 or fewer; across the 30 decks, more
+repeatable draw means fewer dry turns (clear negative relation).
+Would prove me wrong: builder decks with as many repeatable sources as the friends, or no relation to dry.
+Method: new scratch reader over the Forge card scripts: repeatable = a triggered ability (not the card's own
+enters/cast trigger) or an activated ability whose effect draws, digs into hand, or impulse-exiles to play; one-shot =
+a spell or an enters/cast trigger that does so.
+Result (Measured, after fixing the reader: self-sacrificing and exhaust draw count as one-shot): repeatable sources per
+deck: Picard 10, Tidus 7, Tellah 8; builder set 0-12 (Talrand 0, Kraum 4, Azula 4, Tatsunari 5, Zodiark 5 ... Tori 12,
+Ziatora 12). Across the 27 builder decks the correlation with goldfish dry is 0.01 for repeatable, -0.25 for one-shot,
+-0.16 for all draw.
+Interpretation (Inferred): prediction wrong on both counts. The friends do not run more repeatable sources than the
+builder, and the number of sources does not predict dry. Two readings: (1) what matters is how often a source fires (a
+"whenever a creature with power 4+ enters" card in a deck with few such creatures is a source on paper only); (2) goldfish
+only fires the triggers it can model, so "dry" partly measures the goldfish. Both say: count firing, not cards.
+Seth's view: (to ask)
+Lesson: a card that can draw is not a draw engine unless the deck sets it off often; measure firing, not card counts.
+Next: hold "step 2 = prefer repeating draw" until the overnight pods show whether goldfish dry predicts wins at all;
+then measure draw that actually fired in Forge logs (cards drawn per turn is not logged; count draw-ability resolutions).
+Status: answered (prediction wrong)
