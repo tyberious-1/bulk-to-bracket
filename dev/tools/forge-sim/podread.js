@@ -18,11 +18,13 @@ const short = (n) => n.replace(/ H$/, "").replace(/,.*$/, "");
 const D = {};
 const CLOSE_DMG = +(process.env.CLOSE_DMG || 10);
 const deck = (n) => (D[n] = D[n] || { games: 0, winAll: 0, winAlt: 0, near: 0, close: 0, dWin: [], first: 0, outSum: 0, outN: 0, wLife: [], altBy: {} });
-let games = 0;
+let games = 0, timeouts = 0;
 for (const f of logs) {
   const text = fs.readFileSync(f, "utf8");
   for (const g of text.split(/(?=^Turn: Turn 1 \()/m).slice(1)) {
     if (!/^Game Outcome: .* has won/m.test(g)) continue;
+    // A game that hits the Forge clock (-c) ends with every player "has won": a draw, not a win for anyone.
+    if ((g.match(/^Game Outcome: .* has won/gm) || []).length > 1) { timeouts++; continue; }
     games++;
     const names = {}, life = {}, out = [];
     let lastLife = {};
@@ -65,7 +67,7 @@ for (const f of logs) {
   }
 }
 const pct = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "-");
-console.log(`${games} games`);
+console.log(`${games} games` + (timeouts ? ` (+${timeouts} timed out, no winner, left out)` : ""));
 console.log("deck".padEnd(16), "games", "win(all)", "win(alt)", " near", "  close", "dWin", "1st out", "avgOut", "wLife", " alt wins by");
 for (const [n, d] of Object.entries(D).sort((a, b) => b[1].winAll + b[1].winAlt - (a[1].winAll + a[1].winAlt))) {
   const wl = d.wLife.length ? Math.round(d.wLife.reduce((a, b) => a + b, 0) / d.wLife.length) : "-";
