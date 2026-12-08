@@ -227,3 +227,23 @@ narrow engines look as fed as broad ones.
 Next: read machine.js machineConsumes for how qualifiers are handled; fix by category (timing and comparison
 qualifiers), then re-run this calibration as the test (target: r clearly positive).
 Status: answered (fix in progress on exp/fed-draw)
+
+### 2026-12-07  Fix: narrow enter triggers and "artifact creature" filters in machine.js (exp/fed-draw)
+Question: Does reading the two qualifier kinds the reader dropped make its fed estimate track engine firing?
+Prediction (before): r(fed, fires per cast) rises from about 0 to about 0.3; no test suite breaks.
+Method: exp/fed-draw (../btb-fed): an enter trigger narrowed by timing ("enters during combat") counts 0.25, by a
+comparison with the card ("greater power than ~") 0.5; an "artifact creature" filter needs a creature producer (Vehicles
+no longer feed Losheel). Calibration as above, counting triggered abilities only (crew and equip activations were noise).
+Result (Measured): r 0.17 (main) -> 0.33 (branch), n = 21 engines. The Blue Spirit fed 19 -> 4.8; Losheel 13.5 -> 6.5.
+Suites: 29 SUITE OK, no failures. (The untriggered count, -0.04 -> 0.12, also rose.)
+Interpretation (Inferred): right direction, small sample. Remaining misses: lifegain-fed end-step draw (Haliya fires 5-7
+per cast at fed 6.5) and cards fed by their own equip or crew. The reader still counts feeders, not how often a feeder
+reaches play.
+Next: rebuild the color set on the branch and goldfish it against main (prediction below).
+Status: answered
+
+### 2026-12-07  Color set rebuilt on exp/fed-draw vs main (goldfish)
+Question: Does the qualifier fix change what the builder picks, and does goldfish dry move?
+Prediction (before): few decks change (those with a combat-timing or artifact-creature draw engine in reach, 3-6 of 27);
+the set's mean dry moves by less than 0.1 (goldfish cannot see most of these triggers well).
+Method: color_set.sh on ../btb-fed into work/decks/color_set_fed, goldfish 2000 games, compared with work/decks/colors3.
