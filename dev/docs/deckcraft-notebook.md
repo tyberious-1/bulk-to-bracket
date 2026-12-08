@@ -154,3 +154,17 @@ Lesson: a card that can draw is not a draw engine unless the deck sets it off of
 Next: hold "step 2 = prefer repeating draw" until the overnight pods show whether goldfish dry predicts wins at all;
 then measure draw that actually fired in Forge logs (cards drawn per turn is not logged; count draw-ability resolutions).
 Status: answered (prediction wrong)
+
+### 2026-12-07  Draw that fires in Forge games
+Question: Does draw that actually fires during Forge games separate the decks better than draw counts do?
+Prediction (before): the two decks that win by card flow (Picard, Tellah) fire draw abilities at least twice as often per
+turn as the Traveler.
+Method: scratchpad drawfire.js over the 4 lanes of pod_TravelerNT: stack items (triggered or activated) from cards
+whose script draws or digs into hand, per own turn; one-shot draw spells cast, per own turn.
+Result (Measured): repeat fires per turn Picard 1.49, Tellah 1.27, Traveler 0.33, Tidus 0.27; one-shot casts per turn
+0.03-0.18 for all four.
+Interpretation (Inferred): prediction right (4x). Firing separates the decks where counts did not (Traveler has about
+as many draw cards as Tellah on paper). Tidus wins 23% with almost no draw firing, so card flow is one way to win;
+board pressure is another. Caveat: a stack item is not a card drawn (a trigger may draw 0 or 3), and 1 pod only.
+Lesson: measure engines by how often they fire in games.
+Status: answered (check on the color-set pods when they finish)
