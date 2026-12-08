@@ -1,7 +1,7 @@
 # Deck-craft reading notes
 
 What published Commander deck-building guides say, distilled and checked against our own measurements. Opinion and data
-are marked. Read with `deckcraft-notebook.md` (our experiments) and `mtg-rules/09-colors-and-combos.md` (color pie).
+are marked. Read with `.claude/skills/btb-deckcraft/SKILL.md` (lessons) and `deckcraft/` (our experiments) and `mtg-rules/09-colors-and-combos.md` (color pie).
 
 ## Sources read (2026-12-07)
 

@@ -1,0 +1,76 @@
+---
+name: btb-deckcraft
+description: Use before judging a deck, a measure (goldfish, pods) or a builder change in the bulk-to-bracket repo, and whenever you run or record an experiment: the lab method (12 questions), the lessons learned so far, and where the experiment entries live.
+---
+
+# Deck-craft lab notebook
+
+> **Summary:** What we have learned about building decks that play like a precon, as short lessons, plus the method for
+> every experiment (write a prediction first, record the result, add a lesson). Entries: `dev/docs/deckcraft/YYYY-MM.md`
+> (newest month last). Published guides checked against our data: `dev/docs/deckcraft-reading.md`.
+> **Read the Lessons below before judging a build or a measure.** Record every experiment as an entry with the template.
+> **STOP after the Lessons unless** you are running or recording an experiment.
+
+## Lessons (newest first)
+
+- 2026-12-08: Goldfish "dry" predicts pod wins (r -0.70 over 8 decks picked from the extremes; low-dry 16/96 wins vs
+  high-dry 7/96) though it means "hand emptied in solitaire", not "idle turn": high-dry Traveler and Svella cast every
+  turn in Forge. Read it as "refills", keep it as the fast check.
+- 2026-12-08: Busy is not winning. Decks that reach the last two but do not close (Svella 10 near-wins, 1 win, 8 damage a
+  game vs 30-52 for the friends) lack a damage plan, not card flow. Look at damage and finisher share for near-wins.
+- 2026-12-07: The machine reader's "fed" estimate did not predict how often a draw engine fires in games (r -0.04 to
+  0.17 over 21 engines); reading timing and comparison qualifiers raised it to 0.33 (exp/fed-draw). Calibrate a reader
+  against game logs before trusting its numbers.
+- 2026-12-07: Check a winner's win reasons before studying why it wins: 9 of Picard's 16 wins were Peace in Our Time,
+  which Forge misplays. Swap cards Forge is known to misplay out of pod decks.
+- 2026-12-07: In winning friend decks the commander is the main draw engine and the 99 feeds it (Picard 448 fires,
+  Tellah 310; Tellah tokens feed Curiosity Crafter). Draw that fires is draw the deck feeds.
+- 2026-12-07: A card that can draw is not an engine unless the deck sets it off; repeatable-source counts did not predict
+  dry (r = 0.01 over 27 decks). Measure firing, not cards.
+- 2026-12-07: Wins are one metric. Coming close many times (last two alive, winner left low) points at a bad matchup or a
+  small flaw; count near-wins too.
+- 2026-12-07: One-shot draw (cantrips) keeps hand size level; only repeating draw grows it. Talrand: 15 one-shot, 3
+  repeating, dry 2.11. (Inferred from one deck; check across the set.)
+- 2026-12-07: A sim result can be an artifact of the sim. Check who wins too often before reading the rest (TMNT).
+- 2026-12-07: Keyword matching does not tell me whether a commander represents its colors; reading how it plays does.
+  Seth overrode 11 of my 27 color picks.
+- 2026-12-07: Tools written for duels (`win_cards.js`, `howwon.js` winner labels) misread four-player logs. Check a
+  tool's output against the raw log before using it.
+
+## How to run an experiment (the questions)
+
+Before:
+1. **Question:** what exactly do we want to know? One question per entry.
+2. **Prediction:** what do I expect, written down *before* running it? (If I cannot predict, I do not understand it yet.)
+3. **What would prove me wrong?** Name the result that would change my mind.
+4. **Fair test:** what is held the same (seed decks, friend lineup, games, builder commit)? What is the control?
+5. **Is the measure measuring the right thing?** Does goldfish "dry" mean the same as running out of cards in a real game?
+
+After:
+6. **Measured vs inferred:** which parts did I count, which did I reason?
+7. **Enough data?** How many games? Could the difference be noise (e.g. 3 vs 5 wins of 48 is noise)?
+8. **Too good (or too bad) to be true?** If so, trace one case by hand before trusting it (TMNT).
+9. **Do two measures agree?** Goldfish vs Forge pods vs Seth's judgment. Disagreement is a finding, not a nuisance.
+10. **Does it hold elsewhere?** One commander is an anecdote; check the color reference set (`dev/tools/forge-sim/color_set.txt`).
+11. **Does Seth agree?** His play judgment is the answer key for card and commander quality. Record where I differed.
+12. **Lesson:** one sentence I would tell a future session. Add it to Lessons below.
+
+## Entry template
+
+```
+### YYYY-MM-DD  <short title>
+Question:
+Prediction (before):
+Would prove me wrong:
+Method (decks, games, commit, tools):
+Result (Measured):
+Interpretation (Inferred):
+Seth's view:
+Lesson:
+Status: open | answered | superseded by <entry>
+```
+
+## Where entries go
+
+Append to `dev/docs/deckcraft/<year>-<month>.md` (start a new file when the month changes). When a lesson is replaced,
+edit it here and name the entry that replaced it. If this file passes about 200 lines, merge older lessons.
