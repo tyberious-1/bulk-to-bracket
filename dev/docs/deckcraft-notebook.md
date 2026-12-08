@@ -261,3 +261,11 @@ Partial result, pair 1 of 4 (Measured, 24 games each, Picard with Ghostly Prison
 Friend Picard without Peace in Our Time: 6/24 in both pods (25%).
 So far for the prediction. Svella's 10 near-wins with 1 win is the pattern Seth described: it survives to the end but
 does not close (winner still at 30): a finisher question, to trace.
+Svella trace (Measured, playprof + pace on its 24 games): casts 1.4-1.6 spells per own turn on turns 4-8 with 0-8% empty
+turns (as busy as the friends), commander out turn 3, but deals 8 damage per game against 30-52 for the friend seats;
+finisher share 13% (friends 58-83%). Second deck (after the Traveler) where goldfish "dry" is high (3.12) yet Forge shows
+no empty turns.
+Interpretation (Inferred): Svella's deck is busy but has no damage plan: it spends its turns on mana and value. Its
+near-wins are survival, not pressure. Goldfish dry, as measured, does not show running out of things to do in Forge;
+it may track something else (hand size with cheap permanents dumped early).
+Lesson candidate (needs the other 3 pairs): a deck's damage output, not its card flow, separates near-wins from wins.
