@@ -189,3 +189,21 @@ Lesson: draw that fires is draw the deck feeds; the best engine is one the comma
 Next (builder experiment): give draw-role picks credit for being triggered by what the deck already does (its commander's
 output and the plan's events), and test on the color set by goldfish and pods.
 Status: answered
+
+### 2026-12-07  Why the builder's "fed draw" credit did not give the Traveler a draw engine
+Question: The builder already credits draw cards the deck feeds (deck.js support step, webFedOf / webGainOf). Why did the
+Traveler still end up with draw that rarely fires?
+Prediction (before): the fed-draw credit is too small next to cost and role fit, so cheap standalone draw wins.
+Method: throwaway worktree exp/fed-draw (../btb-fed) with a debug trace of the top draw candidates per pick; built the
+Traveler on main's builder.
+Result (Measured): the credit works as written: the six draw picks are the six highest "fed" candidates (The Blue Spirit
+fed 13.0, Sharp-Eyed Rookie 13.8, Jake Sisko 10.0, Moon Girl 6.6, Spell Satchel 8.3, Agent's Toolkit 9.0). In the
+Traveler pod (land-names build, same kind of picks) Sharp-Eyed Rookie fired 13 times in 48 games and The Blue Spirit 8.
+Most picks are investigate or loot-sized (quality 1), not multi-card engines. Prediction wrong: the weight is not the issue.
+Interpretation (Inferred): the machine reader's "fed" number is a promise the games do not keep: about 13 feeders on paper
+became well under one fire per game. Friend engines fire 4-9 times a game and draw 1-2 cards each (Picard, Tellah,
+Curiosity Crafter). Two gaps: (1) the reader counts feeders, not how often they reach play and meet the condition;
+(2) investigate/loot-sized draw ranks with real engines.
+Next: calibrate the reader against games: for builder decks in pods, reader fed estimate vs Forge fires per game, per
+draw card. If the relation is weak, the fix belongs in machine.js (how feeds are counted), not in deck.js weights.
+Status: answered (calibration open)
