@@ -236,7 +236,10 @@ function readCard(name) {
         if (/RemoveCounter/.test(l) && /DamageAll/.test(l) && /ResolvedThisTurn/.test(front)) s.explode3 = true;
         // "look at the top N, cast a spell from among them without paying" (Svella): a free cast off the top
         if (/\$ (PeekAndReveal|Dig)\b/.test(l) && /WithoutManaCost\$ True/.test(l + " " + Object.values(svars).join(" "))) s.freeTop = num(prop(raw, "PeekAmount") || prop(raw, "DigNum"), 1);
-        if (s.draw || s.tokens.length || s.drain || s.counters || s.pump > 0 || s.explode3 || s.freeTop) card.sinks.push(s);
+        // put a card onto the battlefield from hand (Oviya) or library (Sisay's tutor): a cheat; lands are ramp, read elsewhere
+        if (/AB\$ ChangeZone\b/.test(raw) && /Origin\$ (Hand|Library)/.test(raw) && /Destination\$ Battlefield/.test(raw) && !/ChangeType\$ [^|]*Land/.test(raw))
+          s.cheat = { from: /Origin\$ Hand/.test(raw) ? "hand" : "library", types: prop(raw, "ChangeType"), belowPower: /cmcLT/.test(prop(raw, "ChangeType")) };
+        if (s.draw || s.tokens.length || s.drain || s.counters || s.pump > 0 || s.explode3 || s.freeTop || s.cheat) card.sinks.push(s);
       }
     }
     // interaction: removal, counters, protection
@@ -533,6 +536,20 @@ function simulate(deck, games, seed, opts = {}) {
       // mana sinks: spend what is left, best value per activation first; Ashling-style explosions fire on the third
       // resolution only when they hit for at least 6 or kill an opponent, otherwise she banks counters (two a turn)
       const resolvedTurn = new Map();
+      const cheatPick = (p, s) => {
+        const zone = s.cheat.from === "hand" ? hand : lib;
+        const ok = (c) => !c.isLand && s.cheat.types.split(",").some((ty) => {
+          const [base, ...req] = ty.split(/[.+]/);
+          const tl = c.types.toLowerCase();
+          if (base !== "Permanent" && base !== "Card" && !tl.includes(base.toLowerCase())) return false;
+          if (base === "Permanent" && /instant|sorcery/.test(tl)) return false;
+          if (req.includes("Legendary") && !tl.includes("legendary")) return false;
+          if (s.cheat.belowPower && c.cmc >= p.power) return false;
+          return true;
+        });
+        let bi = -1; for (let i = 0; i < zone.length; i++) if (ok(zone[i]) && (bi < 0 || zone[i].cmc > zone[bi].cmc)) bi = i;
+        return bi < 0 ? null : { zone, i: bi };
+      };
       for (let guard = 0; guard < 40; guard++) {
         let best = null, bestV = 0;
         for (const p of board) {
@@ -541,7 +558,9 @@ function simulate(deck, games, seed, opts = {}) {
             if (s.tap && (p.tapped || (p.sick && p.card.isCreature))) continue;
             if (s.limit && (resolvedTurn.get(s) || 0) >= s.limit) continue;
             if (!pay(s, false)) continue;
-            let v = (s.freeTop ? 8 : 0) + s.draw * 5 + s.tokens.reduce((a, tk) => a + tk.n * (tk.power || 0.5), 0) * 2 + s.drain * 2 * opp.filter((x) => x > 0).length + s.counters * 1.5 + s.pump;
+            let pick = null;
+            if (s.cheat) { pick = cheatPick(p, s); if (!pick) continue; }
+            let v = (pick ? pick.zone[pick.i].cmc * (s.cheat.from === "hand" ? 1.5 : 1) : 0) + (s.freeTop ? 8 : 0) + s.draw * 5 + s.tokens.reduce((a, tk) => a + tk.n * (tk.power || 0.5), 0) * 2 + s.drain * 2 * opp.filter((x) => x > 0).length + s.counters * 1.5 + s.pump;
             if (s.explode3 && (resolvedTurn.get(s) || 0) === 2) {
               const dmg = (p.counters || 0) + s.counters;
               const low = Math.min(...opp.filter((x) => x > 0));
@@ -558,6 +577,10 @@ function simulate(deck, games, seed, opts = {}) {
         fires++; if (cmdNames.has(p.card.name)) { engine++; if (!engAt) engAt = turn; } if (turn <= 10) used.add(p.card.name);
         draw(s.draw); drainAll(s.drain);
         for (const tk of s.tokens) for (let i = 0; i < tk.n; i++) makeToken(tk, p.card.name);
+        if (s.cheat) {
+          const pk = cheatPick(p, s);
+          if (pk) { const c = pk.zone.splice(pk.i, 1)[0]; if (s.cheat.from === "library") seen++; if (cmdNames.has(p.card.name) && turn <= 10) freeMV += c.cmc; feeders.add(c.name); castSpell(c); }
+        }
         if (s.freeTop) {
           const top = lib.slice(0, s.freeTop);
           let bi = -1; for (let i = 0; i < top.length; i++) if (!top[i].isLand && (bi < 0 || top[i].cmc > top[bi].cmc)) bi = i;
