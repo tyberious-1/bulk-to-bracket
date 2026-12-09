@@ -63,6 +63,16 @@ description: Use when you want to play built decks against each other to see whe
 Contains: turn and phase lines (`Turn: Turn N (player)`), `Land: X played Y`, `Add To Stack: X cast Y` (also triggers and activations), `Mana:` taps, `Resolve Stack`, `Damage:` (source card, combat or non-combat, target), `Life:` changes, `Zone Change` (graveyard moves), `Mulligan:` (`has mulliganed down to N cards`, `has kept a hand of N cards`), and `Game Outcome:` (winner; losers all read "life total reached 0").
 Does NOT contain: the cards in a hand, draws, or a commander-damage loss reason. Opening hands would need a Forge source change; to study hands, deal them yourself in Node from the deck list.
 
+## Land baseline (Seth, 2026-12-09): a fast real-engine goldfish
+
+Test deck in seat 1 against three land-only decks; nobody interacts, so it shows how fast Forge itself pilots the deck to a
+kill (about 1 minute a game vs about 10 in a friend pod). Make the opponents in work/decks (git-ignored), e.g. LANDS_1.dck:
+`[metadata] Name=Lands 1 / [commander] 1 Akroma, Angel of Wrath / [main] 99 Wastes` (Wastes make only colorless mana, so the
+commander is never cast). Run: `bash dev/tools/forge-sim/run_sim.sh 8 <log> <deck>.dck LANDS_1.dck LANDS_2.dck LANDS_3.dck`
+with the usual Hardest-AI FORGE_OPTS; read with `node dev/tools/forge-sim/landsread.js <log>...` (turn of first and last kill,
+how each loss happened). It cannot see interaction (Svella math-tags looked fast on goldfish and lost pods): a first filter,
+confirm with friend-deck pods. Whether kill turn predicts pod wins: see the 2026-12-09 entry in dev/docs/deckcraft/2026-12.md.
+
 ## Rules for reading results
 
 - A missed land drop is an own turn with no land played. Missed drops happen in real games; only a pattern across many games means anything.
