@@ -204,3 +204,26 @@ runSuite("plans: distinct options", {
     assertEqual(formatThemeLabel("go-wide"), "Go Wide");
   }
 });
+
+// The plan read off the commander (readCommanderPlan, applyCommanderPlanRead): Seth's picks are the answer key (2026-12-09).
+runSuite("plans: commander plan read", {
+  "reads fuel, payout and rider": () => {
+    assertEqual(readCommanderPlan(["Whenever you cast an enchantment spell, if you don't control a creature named Keimi, create Keimi, a legendary 3/3 black and green Frog creature token with \"Whenever you cast an enchantment spell, each opponent loses 1 life and you gain 1 life.\""], ["G", "U"]).join("~"), "enchantress~lifegain");
+    assertEqual(readCommanderPlan(["{6}{R}{G}, {T}: Look at the top four cards of your library. You may cast a spell from among them without paying its mana cost."], ["R", "G"]).join("~"), "stompy");
+    assertEqual(readCommanderPlan(["Hexproof (This creature can't be the target of spells or abilities your opponents control.)\nWhenever Geist of Saint Traft attacks, create a 4/4 white Angel creature token with flying that's tapped and attacking."], ["W", "U"]).join("~"), "voltron");
+    assertEqual(readCommanderPlan(["Ukkima can't be blocked.", "Whenever a creature you control deals combat damage to a player, put a +1/+1 counter on that creature."], ["U", "B", "R"]).join("~"), "unblockable~counters");
+  },
+  "a free instant or sorcery is not stompy": () => {
+    assertEqual(readCommanderPlan(["{4}, {T}: Add {W}{U}{B}{R}{G}. When you next cast a spell this turn, exile cards until you exile an instant or sorcery card with lesser mana value. You may cast that card without paying its mana cost."], ["W", "U", "B", "R", "G"]).length, 0);
+  },
+  "no read, no change": () => {
+    assertEqual(readCommanderPlan(["Flying"], ["W"]).length, 0);
+    const plans = [{ themes: ["frogs"], owned: 19, light: false }];
+    assertEqual(applyCommanderPlanRead(plans, [], new Map(), ["G"]).length, 1);
+  },
+  "an offered plan that fits the read moves first; ties go to the closer fit": () => {
+    const a = { themes: ["tokens", "aggro", "equipment"], owned: 23, light: false };
+    const b = { themes: ["equipment", "voltron", "auras"], owned: 38, light: false };
+    assertEqual(applyCommanderPlanRead([a, b], ["voltron"], new Map(), ["W", "U"])[0], b);
+  }
+});

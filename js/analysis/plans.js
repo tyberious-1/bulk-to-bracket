@@ -347,6 +347,30 @@ function planFocusMode(plan) {
   return (plan?.themes || []).join(PLAN_THEME_SEPARATOR);
 }
 
+// The plan read off the commander (readCommanderPlan) leads when there is one (2026-12-09). An offered plan that names
+// every read theme (or two of them) becomes the first option, so it keeps its EDHREC signature cards; otherwise the read
+// itself becomes a plan (buildComboPlan) when the collection supports it. Unchanged when the read is empty or too thin.
+function applyCommanderPlanRead(plans, read, allOwnedCardData, commanderColors, commanderName = "") {
+  const list = Array.isArray(plans) ? plans.slice() : [];
+  const themes = (read || []).filter(Boolean);
+  if (!themes.length) return list;
+  const need = Math.min(2, themes.length);
+  // Ties go to the plan more of whose own themes fit the read: Geist's "Tokens + Aggro + Equipment" names voltron only through
+  // the Equipment alias, "Equipment + Voltron + Auras" in all three.
+  let best = null, bestHits = 0, bestFit = 0;
+  for (const plan of list) {
+    if (plan.light) continue;
+    const hits = themes.filter((t) => planTextMatches(plan.themes, [t])).length;
+    const fit = planTextMatches(plan.themes, themes);
+    if (hits > bestHits || (hits === bestHits && hits && fit > bestFit)) { best = plan; bestHits = hits; bestFit = fit; }
+  }
+  if (best && bestHits >= need) return [best, ...list.filter((p) => p !== best)];
+  const own = buildComboPlan(themes, allOwnedCardData, commanderColors, commanderName);
+  if (!own || own.light) return list;
+  own.fromRead = true;
+  return [own, ...list];
+}
+
 // The plan a build starts on when the player has not chosen one (2026-11-17): the first offered plan the collection supports
 // (not "light"), in the order the plans were ranked. With no tags for the commander the first plan is the best-read one. A blend
 // of every theme builds a deck that serves no plan. When every plan is light the best supported wins, unless even that is thin
