@@ -20,6 +20,7 @@ for (const c of cards) {
   const repeats = lines.filter((l) =>
     (/\b(whenever|at the beginning of)\b/.test(l) && !/^when [^,]* enters,/.test(l) && !/an opponent casts a spell with the chosen name/.test(l)) ||
     /^[^"]*:/.test(l) && /\{[^}]+\}|sacrifice|discard|tap|exile/.test(l.split(":")[0]) ||
+    /\btwice that many\b|\bwould [^.]*, [^.]*instead\b/.test(l) ||
     /\byou may (cast|play)\b|\bother [a-z ]+ you control\b|\bspells you cast\b|\bcreatures you control (get|have)\b|\byou control (get|have)\b/.test(l));
   if (repeats.length) continue;
   weak.push([c.name, lines.join(" / ").slice(0, 110) || "(no text)"]);
