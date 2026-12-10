@@ -383,6 +383,14 @@ function readCommanderPlan(commanderTexts, commanderColors = []) {
     else if (/instant|sorcery|noncreature/.test(m)) fuel.push("spellslinger");
   }
   if (/whenever an? (?:nontoken )?enchantment (?:you control )?enters/.test(own)) fuel.push("enchantress");
+  // A creature type the commander builds around is fuel too (Hakoda: "cast Ally spells"; "other Zombies you control get").
+  for (const re of [/\bcast ([a-z]+) spells/g, /\b([a-z]+) spells you cast/g, /\bother ([a-z]+) you control/g,
+    /\bwhenever (?:a|an|another) (?:nontoken )?([a-z]+) (?:you control )?(?:enters|dies|attacks)/g]) {
+    for (const m of own.matchAll(re)) {
+      const type = [m[1], m[1].replace(/ies$/, "y").replace(/ves$/, "f").replace(/s$/, "")].find((w) => CATALOG_CREATURE_TYPES.has(w));
+      if (type) fuel.push(type + " tribal");
+    }
+  }
   // The free-cast ability (its whole line) must allow permanents: a free instant or sorcery (Codie, Velomachus, Kaho) is a spells plan.
   const freeCast = own.split("\n").find((s) => /without paying (?:its|their) mana costs?/.test(s));
   if (freeCast && !/instant|sorcery|mana value [0-3] or less/.test(freeCast)) {
@@ -390,6 +398,8 @@ function readCommanderPlan(commanderTexts, commanderColors = []) {
   }
   const attacks = /whenever [^.]*?\b(?:attacks|deals combat damage)/.test(own);
   if (attacks && /^(?:hexproof|shroud|indestructible|ward)\b/m.test(own)) payout.push("voltron");
+  // One attacker made big (Squall: "attacks alone" gains double strike) is a voltron plan.
+  if (/\battacks alone\b/.test(own)) payout.push("voltron");
   const hits = /deals combat damage to (?:a player|an opponent)/.test(own);
   if (hits && /\bcan't be blocked\b/.test(own)) payout.push("unblockable");
   if (hits && /put (?:a|an|\w+) \+1\/\+1 counters? on/.test(own)) payout.push("counters");
