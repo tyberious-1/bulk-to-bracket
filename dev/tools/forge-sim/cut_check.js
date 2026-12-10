@@ -78,17 +78,27 @@ for (const c of nonland) {
   }
   const flags = [];
   // a named creature type in a condition, not in a token it makes
-  const cond = t.replace(/create [^.]*?tokens?/g, "");
-  // "a Mount or Vehicle": either type meets the condition (Spire Mechcycle)
+  // Wide test 2026-12-10 (80 decks): skipped as not real needs: an optional upgrade (Dragon's Fire: "you may reveal a
+  // Dragon"), a lord line (Fell Flagship: "Pirates you control get +1/+0" on a card with its own job), a type the card makes
+  // itself (Quina's Frogs, Gift of Compleation's incubated Phyrexian, Thrumming Hivepool's Slivers). A list ("an artifact or
+  // Artificer", "Frog, Rabbit, Raccoon, or Squirrel") is met by any of its types together.
+  const makes = (tt) => new RegExp("\\b" + tt + "s? (?:[a-z]+ )?(?:artifact )?creature tokens?").test(full) || (tt === "phyrexian" && /incubate/.test(full));
   const named = new Map();
-  for (const m of cond.matchAll(/(?:\bby an?|\bcontrol an?|\banother|\bother|\bfor each|\bsacrifice an?|\bif you control an?) (?:untapped )?([a-z]+)(?: (?:or|and\/or|and) ([a-z]+))?\b|\b([a-z]+?)s? you control\b/g)) {
-    const ws = m[3] ? [m[3]] : [m[1], m[2]].filter(Boolean);
-    const ts = ws.map((w) => single(w).find((x) => TYPES.has(x) || KINDS.includes(x))).filter(Boolean);
-    const tt = ts.find((x) => TYPES.has(x));
-    if (tt && !hasType(c, tt)) named.set(tt, ts);
+  for (const sentence of t.split(/[.\n]/)) {
+    if (/you may reveal|additional cost|if you revealed|you control get|you control have/.test(sentence)) continue;
+    const s = sentence.replace(/create [^.]*?tokens?/g, "");
+    for (const m of s.matchAll(/(?:\bby an?|\bcontrol an?|\banother|\bother|\bfor each|\bsacrifice an?|\bif you control an?|\bwhenever an?) (?:untapped )?((?:[a-z]+, )*[a-z]+(?:,? (?:or|and\/or|and) [a-z]+)?)(?=s? you control|s?\b)/g)) {
+      const ts = [...new Set(m[1].split(/,\s*|\s+/).flatMap((w) => single(w).filter((x) => TYPES.has(x) || KINDS.includes(x)).slice(0, 1)))];
+      const tt = ts.find((x) => TYPES.has(x));
+      if (!tt || ts.some((x) => hasType(c, x) || makes(x))) continue;
+      if (!/you control|by an?|control an?|sacrifice/.test(s)) continue;
+      named.set(ts.join("/"), ts);
+    }
   }
   for (const [, ts] of named) { const n = ts.reduce((a, x) => a + typeCount(x), 0); if (n < 3) flags.push(`NEED ${ts.join(" or ")} (deck has ${n})`); }
-  if ((/magecraft|whenever you cast (?:or copy )?an instant or sorcery|whenever you cast a noncreature/.test(t)) && spells < 10) flags.push(`NEED instants/sorceries (deck has ${spells})`);
+  const noncreature = nonland.filter((x) => !hasType(x, "creature")).length;
+  if (/magecraft|whenever you cast (?:or copy )?an instant or sorcery/.test(t) && spells < 10) flags.push(`NEED instants/sorceries (deck has ${spells})`);
+  else if (/whenever you cast a noncreature/.test(t) && noncreature < 15) flags.push(`NEED noncreature spells (deck has ${noncreature})`);
   if (/attacks alone|attack alone/.test(t) && !allows.alone) flags.push("NEED attacking alone (commander never does)");
   if (/background/.test(ty) && !allows.background) flags.push("NEED a Background commander");
   if (vehicleEngine && /crews? vehicles|vehicles you control have crew|saddles mounts and crews/.test(t)) flags.push("REPEAT crewing (the commander crews)");
