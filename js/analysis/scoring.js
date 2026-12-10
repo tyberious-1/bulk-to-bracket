@@ -624,10 +624,25 @@ function treasureIsRamp(text, pattern, card) {
   }
 }
 
+// Removal that only answers a creature tied to one creature type (Time to Reflect: "exile target creature that blocked or
+// was blocked by a Zombie this turn") is not removal in a deck without that type. Measured 2026-12-10 (cut_check.js over
+// 80 builder decks): Time to Reflect sat in 8 decks as 1-mana removal, with 0-2 Zombies. The type is read in the same
+// sentence as the removal; an optional upgrade in its own sentence (Dragon's Fire: "you may reveal a Dragon") stays.
+function removalNeedsCreatureType(text) {
+  for (const sentence of text.split(/[.\n]/)) {
+    if (!/(?:exile|destroy) target|damage to target/.test(sentence)) continue;
+    for (const m of sentence.matchAll(/\b(?:blocked by|by|if you control|you control) an? ([a-z]+)\b/g)) {
+      if (typeof CATALOG_CREATURE_TYPES !== "undefined" && CATALOG_CREATURE_TYPES.has(m[1])) return true;
+    }
+  }
+  return false;
+}
+
 function cardMatchesRole(card, role, isTribalDeck = false) {
   if (!isTribalDeck && isFlexibleTribalPayoff(card)) return false;
 
   const text = role === "draw" ? getCardText(card).replace(FALSE_DRAW_REMINDER, " ") : getCardText(card);
+  if (role === "removal" && removalNeedsCreatureType(text)) return false;
 
   if (matchesRoleWording(role, text)) return true;
 
