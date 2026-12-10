@@ -214,7 +214,7 @@ runSuite("plans: commander plan read", {
     assertEqual(readCommanderPlan(["Ukkima can't be blocked.", "Whenever a creature you control deals combat damage to a player, put a +1/+1 counter on that creature."], ["U", "B", "R"]).join("~"), "unblockable~counters");
   },
   "a creature type the commander builds around, and a lone attacker": () => {
-    assertEqual(readCommanderPlan(["Vigilance\nYou may look at the top card of your library any time.\nYou may cast Ally spells from the top of your library."], ["W"]).join("~"), "ally tribal");
+    assertEqual(readCommanderPlan(["Vigilance\nYou may look at the top card of your library any time.\nYou may cast Ally spells from the top of your library."], ["W"]).length, 0); // casting a type is not rewarding it
     assertEqual(readCommanderPlan(["Other Dwarves you control get +1/+1."], ["R", "W"]).join("~"), "dwarf tribal");
     assertEqual(readCommanderPlan(["Rough Divide — Whenever a creature you control attacks alone, it gains double strike until end of turn.\nWhenever Squall deals combat damage to a player, return target permanent card with mana value 3 or less from your graveyard to the battlefield."], ["W", "B"]).join("~"), "voltron");
     assertEqual(readCommanderPlan(["Whenever another creature you control dies, put a +1/+1 counter on Uglúk."], ["B", "R"]).length, 0);

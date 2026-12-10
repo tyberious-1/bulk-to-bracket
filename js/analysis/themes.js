@@ -383,8 +383,10 @@ function readCommanderPlan(commanderTexts, commanderColors = []) {
     else if (/instant|sorcery|noncreature/.test(m)) fuel.push("spellslinger");
   }
   if (/whenever an? (?:nontoken )?enchantment (?:you control )?enters/.test(own)) fuel.push("enchantress");
-  // A creature type the commander builds around is fuel too (Hakoda: "cast Ally spells"; "other Zombies you control get").
-  for (const re of [/\bcast ([a-z]+) spells/g, /\b([a-z]+) spells you cast/g, /\bother ([a-z]+) you control/g,
+  // A creature type the commander rewards is fuel too: an anthem ("other Dwarves you control get"), a trigger on it, a cost
+  // cut. Only letting the type be cast (Hakoda: "cast Ally spells from the top") is not a reward: Seth 2026-12-10, Hakoda's
+  // Ally plan only adds small bodies (pods: Ally 1/20, Blink 4/19) and Hakoda is best in the 99.
+  for (const re of [/\b([a-z]+) spells you cast/g, /\bother ([a-z]+) you control/g,
     /\bwhenever (?:a|an|another) (?:nontoken )?([a-z]+) (?:you control )?(?:enters|dies|attacks)/g]) {
     for (const m of own.matchAll(re)) {
       const type = [m[1], m[1].replace(/ies$/, "y").replace(/ves$/, "f").replace(/s$/, "")].find((w) => CATALOG_CREATURE_TYPES.has(w));
