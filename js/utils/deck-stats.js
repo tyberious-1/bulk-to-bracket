@@ -53,25 +53,6 @@ function normalizeRoleTargets(edhrecRoleTargets) {
   };
 }
 
-// A commander that makes mana over and over (a tap ability that adds mana, or one that keeps making mana rocks or
-// Treasure) already is the deck's ramp: more ramp cards repeat what it does. Svella, Ice Shaper (makes Icy Manaliths) won
-// 10 of 47 with looting and cheap removal and 3 of 47 when 10 slots drifted to Cultivate, Everflowing Chalice and other
-// ramp (2026-12-09). The guides agree: if the commander ramps, run fewer ramp cards. Three ramp slots move to draw (2) and
-// removal (1). One-time mana (an enters trigger) does not count.
-const COMMANDER_RAMP_CUT = 3;
-function commanderMakesMana(commanderTexts) {
-  const own = (commanderTexts || []).filter(Boolean).join("\n").toLowerCase().replace(/\([^)]*\)/g, "");
-  return own.split("\n").some((line) =>
-    !/^when [^,]* enters/.test(line) &&
-    (/\{t\}: add\b/.test(line) || /create[^.]*(?:treasure token|"\{t\}: add)/.test(line)));
-}
-function applyCommanderRoleTargets(targets, commanderTexts) {
-  if (!commanderMakesMana(commanderTexts)) return targets;
-  const cut = Math.min(COMMANDER_RAMP_CUT, Math.max(0, targets.ramp - 4));
-  if (!cut) return targets;
-  return { ...targets, ramp: targets.ramp - cut, draw: targets.draw + Math.ceil(cut * 2 / 3), removal: targets.removal + cut - Math.ceil(cut * 2 / 3) };
-}
-
 // Curve First mode (a personal toggle, not a public format -- see
 // dev/docs/superpowers/specs/2026-10-12-curve-first-build-mode-theorycraft.md):
 // caps ramp and wipes, and redirects that reclaimed deck space into draw

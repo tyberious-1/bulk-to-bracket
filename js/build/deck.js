@@ -390,7 +390,7 @@ function buildDeckFromScoredPool(
     (Array.isArray(edhrecCards) ? edhrecCards : []).map((entry) => [normalizeCardName(entry.name), entry])
   );
 
-  const roleTargets = applyCurveFirstRoleTargets(applyCommanderRoleTargets(normalizeRoleTargets(edhrecRoleTargets), options.commanderTexts), modePrefs);
+  const roleTargets = applyCurveFirstRoleTargets(normalizeRoleTargets(edhrecRoleTargets), modePrefs);
 
   // Curve First only: a commander that discounts a card type (Kaza, Roil
   // Chaser's instants and sorceries) makes those cards cheaper than printed
