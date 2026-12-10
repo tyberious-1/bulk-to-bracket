@@ -1,0 +1,28 @@
+// weak_commanders.js <owned json>: mark owned commanders that can lead a deck but likely should not (Seth 2026-12-10, "could
+// is not should"). For picking test commanders, not for the app. A commander is marked weak when nothing in its text repeats
+// and grows with the deck: no "whenever" / "at the beginning" trigger, no activated ability, no static that changes what the
+// 99 does (cast from somewhere, other X you control, spells you cast, creatures you control). Kai Winn is the exception
+// shape: a trigger that only fires on an opponent's choice ("an opponent casts a spell with the chosen name").
+// Prints weak commanders with the reason; --names prints names only (one per line, to skip in random picks).
+const fs = require("fs");
+const [file, flag] = process.argv.slice(2);
+if (!file) { console.error("usage: node weak_commanders.js <owned json> [--names]"); process.exit(1); }
+const cards = JSON.parse(fs.readFileSync(file, "utf8"));
+const textOf = (c) => (c.oracle_text || (c.card_faces || []).map((f) => f.oracle_text).join("\n")).toLowerCase().replace(/\([^)]*\)/g, "");
+const seen = new Set();
+let n = 0;
+const weak = [];
+for (const c of cards) {
+  if (!/Legendary/.test(c.type_line || "") || !/Creature/.test(c.type_line || "") || seen.has(c.name)) continue;
+  seen.add(c.name); n++;
+  // Lines that are the card's own (keywords, partner text and the like are not abilities that steer the 99).
+  const lines = textOf(c).split("\n").map((l) => l.trim()).filter((l) => l && !/^(partner|choose a background|friends forever)/.test(l));
+  const repeats = lines.filter((l) =>
+    (/\b(whenever|at the beginning of)\b/.test(l) && !/^when [^,]* enters,/.test(l) && !/an opponent casts a spell with the chosen name/.test(l)) ||
+    /^[^"]*:/.test(l) && /\{[^}]+\}|sacrifice|discard|tap|exile/.test(l.split(":")[0]) ||
+    /\byou may (cast|play)\b|\bother [a-z ]+ you control\b|\bspells you cast\b|\bcreatures you control (get|have)\b|\byou control (get|have)\b/.test(l));
+  if (repeats.length) continue;
+  weak.push([c.name, lines.join(" / ").slice(0, 110) || "(no text)"]);
+}
+if (flag === "--names") console.log(weak.map((w) => w[0]).join("\n"));
+else { for (const [name, t] of weak) console.log(name.padEnd(36), t); console.log(`\n${weak.length} of ${n} owned commanders marked weak`); }
