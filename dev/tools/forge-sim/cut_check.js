@@ -119,5 +119,13 @@ if (filter.size) console.log(`  filter hits ${hits} of ${nonland.length} nonland
 const flagged = rows.filter((r) => r.flags.length), missed = rows.filter((r) => r.miss);
 console.log(`\nflags (${flagged.length}):`); for (const r of flagged) console.log("  " + r.name.padEnd(34) + r.flags.join("; "));
 if (filter.size) { console.log(`\nmisses (${missed.length}): the filter misses it, no other use, not removal or ramp`); console.log("  " + missed.map((r) => r.name).join("; ")); }
+// A commander that discovers N (or cascades) skips every nonland above its cap: a budget, not a wall (Seth 2026-12-10,
+// U.S.S. Discovery: 3-5 cards over 5 are "worth the gamble"). A Room's mana value in the library is both halves (Moldering Gym // Weight Room: 9).
+const cap = (cmd.match(/\bdiscover (\d+)/) || [])[1];
+if (cap) {
+  const over = nonland.filter((c) => c.cmc > +cap), at = nonland.filter((c) => c.cmc === +cap).length;
+  console.log(`\ndiscover ${cap}: ${over.length} nonland over the cap (a trigger skips one ~${Math.round(100 * over.length / nonland.length)}% of the time), ${at} at exactly ${cap}`);
+  if (over.length) console.log("  over: " + over.map((c) => `${c.name} (${c.cmc})`).join("; "));
+}
 const multi = rows.filter((r) => r.uses.length >= 2);
 if (multi.length) console.log(`\nused 2+ ways (${multi.length}): ` + multi.map((r) => r.name).join("; "));
