@@ -13,9 +13,13 @@ const textOf = (c) => (c.oracle_text || (c.card_faces || []).map((f) => f.oracle
 const seen = new Set();
 let n = 0;
 const weak = [], blink = [];
+const SETH_WEAK = new Set(["Hakoda, Selfless Commander"]);
 for (const c of cards) {
   if (!/Legendary/.test(c.type_line || "") || !/Creature/.test(c.type_line || "") || seen.has(c.name)) continue;
   seen.add(c.name); n++;
+  // Seth's grades win over the rule (2026-12-10): Hakoda passes it (casts Allies off the top) but is an engine with no
+  // payoff that needs more Allies than the collection has: "best in the 99".
+  if (SETH_WEAK.has(c.name)) { weak.push([c.name, "(Seth: best in the 99)"]); continue; }
   // Lines that are the card's own (keywords, partner text and the like are not abilities that steer the 99).
   const lines = textOf(c).split("\n").map((l) => l.trim()).filter((l) => l && !/^(partner|choose a background|friends forever)/.test(l));
   const repeats = lines.filter((l) =>
