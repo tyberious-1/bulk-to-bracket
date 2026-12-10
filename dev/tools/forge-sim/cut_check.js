@@ -5,7 +5,7 @@
 //            Dwarves and Vehicles, Hakoda casts Allies) and its anthems ("other Dwarves you control get +1/+1")
 //   NEED     a condition the deck cannot meet: a creature type it names (Time to Reflect: "blocked by a Zombie") with
 //            fewer than 3 in the deck; instant/sorcery triggers with fewer than 10 such spells; attacking alone when the
-//            commander never says alone; a Background for a commander that cannot choose one
+//            commander never says alone
 //   REPEAT   repeats the commander's own job: a crew helper when the commander is the Vehicle engine; a dig for the
 //            same cards the commander's own filter finds (Astor for Depala)
 //   FIGHT    fights the plan: a second creature wipe when the commander rewards creatures
@@ -100,7 +100,8 @@ for (const c of nonland) {
   if (/magecraft|whenever you cast (?:or copy )?an instant or sorcery/.test(t) && spells < 10) flags.push(`NEED instants/sorceries (deck has ${spells})`);
   else if (/whenever you cast a noncreature/.test(t) && noncreature < 15) flags.push(`NEED noncreature spells (deck has ${noncreature})`);
   if (/attacks alone|attack alone/.test(t) && !allows.alone) flags.push("NEED attacking alone (commander never does)");
-  if (/background/.test(ty) && !allows.background) flags.push("NEED a Background commander");
+  // Not flagged: a Background in the 99 still works ("Commander creatures you own have ..." from the battlefield); it does
+  // not need to be chosen as a commander (rules check 2026-12-10; the first version flagged 12 of them wrongly).
   if (vehicleEngine && /crews? vehicles|vehicles you control have crew|saddles mounts and crews/.test(t)) flags.push("REPEAT crewing (the commander crews)");
   if (filter.size && /look at the top|reveal the top/.test(t)) {
     const dug = new Set(); for (const m of t.matchAll(/reveal (?:an?|up to [a-z]+) ((?:[a-z]+(?:, | and | or )?){1,3}) cards?/g)) for (const x of wordsToTypes(m[1])) dug.add(x);
