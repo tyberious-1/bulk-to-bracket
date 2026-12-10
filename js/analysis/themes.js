@@ -398,6 +398,8 @@ function readCommanderPlan(commanderTexts, commanderColors = []) {
   }
   const attacks = /whenever [^.]*?\b(?:attacks|deals combat damage)/.test(own);
   if (attacks && /^(?:hexproof|shroud|indestructible|ward)\b/m.test(own)) payout.push("voltron");
+  // A token kind the commander eats is its fuel (Greta: "Sacrifice a Food: put a +1/+1 counter", "Sacrifice a Food: draw").
+  for (const m of own.matchAll(/\bsacrifice (?:an?|one or more|x|two|three) (food|clue|blood)\b/g)) fuel.push(m[1]);
   // One attacker made big (Squall: "attacks alone" gains double strike) is a voltron plan.
   if (/\battacks alone\b/.test(own)) payout.push("voltron");
   const hits = /deals combat damage to (?:a player|an opponent)/.test(own);

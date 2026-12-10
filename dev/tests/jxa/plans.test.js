@@ -218,6 +218,7 @@ runSuite("plans: commander plan read", {
     assertEqual(readCommanderPlan(["Other Dwarves you control get +1/+1."], ["R", "W"]).join("~"), "dwarf tribal");
     assertEqual(readCommanderPlan(["Rough Divide — Whenever a creature you control attacks alone, it gains double strike until end of turn.\nWhenever Squall deals combat damage to a player, return target permanent card with mana value 3 or less from your graveyard to the battlefield."], ["W", "B"]).join("~"), "voltron");
     assertEqual(readCommanderPlan(["Whenever another creature you control dies, put a +1/+1 counter on Uglúk."], ["B", "R"]).length, 0);
+    assertEqual(readCommanderPlan(["{G}, Sacrifice a Food: Put a +1/+1 counter on target creature. Activate only as a sorcery.\n{1}{B}, Sacrifice a Food: You draw a card and you lose 1 life."], ["B", "G"]).join("~"), "food");
   },
   "a free instant or sorcery is not stompy": () => {
     assertEqual(readCommanderPlan(["{4}, {T}: Add {W}{U}{B}{R}{G}. When you next cast a spell this turn, exile cards until you exile an instant or sorcery card with lesser mana value. You may cast that card without paying its mana cost."], ["W", "U", "B", "R", "G"]).length, 0);
