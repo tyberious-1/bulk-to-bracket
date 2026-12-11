@@ -216,6 +216,8 @@ runSuite("plans: commander plan read", {
   "a creature type the commander builds around, and a lone attacker": () => {
     assertEqual(readCommanderPlan(["Vigilance\nYou may look at the top card of your library any time.\nYou may cast Ally spells from the top of your library."], ["W"]).length, 0); // casting a type is not rewarding it
     assertEqual(readCommanderPlan(["Other Dwarves you control get +1/+1."], ["R", "W"]).join("~"), "dwarf tribal");
+    assertEqual(readCommanderPlan(["Whenever another nontoken creature you control dies, if it was enchanted or equipped, return it to its owner's hand.\nCreature tokens you control that are enchanted or equipped get +1/+1."], ["R", "W"]).join("~"), "voltron");
+    assertEqual(readCommanderPlan(["Equipped creatures you control get +1/+1."], ["R"]).join("~"), "voltron");
     assertEqual(readCommanderPlan(["Rough Divide — Whenever a creature you control attacks alone, it gains double strike until end of turn.\nWhenever Squall deals combat damage to a player, return target permanent card with mana value 3 or less from your graveyard to the battlefield."], ["W", "B"]).join("~"), "voltron");
     assertEqual(readCommanderPlan(["Whenever another creature you control dies, put a +1/+1 counter on Uglúk."], ["B", "R"]).length, 0);
     assertEqual(readCommanderPlan(["{G}, Sacrifice a Food: Put a +1/+1 counter on target creature. Activate only as a sorcery.\n{1}{B}, Sacrifice a Food: You draw a card and you lose 1 life."], ["B", "G"]).join("~"), "food");

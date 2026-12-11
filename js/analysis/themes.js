@@ -404,6 +404,10 @@ function readCommanderPlan(commanderTexts, commanderColors = []) {
   for (const m of own.matchAll(/\bsacrifice (?:an?|one or more|x|two|three) (food|clue|blood)\b/g)) fuel.push(m[1]);
   // One attacker made big (Squall: "attacks alone" gains double strike) is a voltron plan.
   if (/\battacks alone\b/.test(own)) payout.push("voltron");
+  // A commander that pays out for Equipment and Auras on its creatures (Koll: "creature tokens you control that are enchanted
+  // or equipped get +1/+1"; Bruenor, Reyav, Syr Armont) is fed by attachments: voltron. Pauper Commander pods 2026-12-11:
+  // Koll Voltron suited up 2+ bodies by round 6 in 13 of 24 games, its Tokens default in 4 of 24.
+  if (/\b(?:equipped or enchanted|enchanted or equipped|(?:equipped|enchanted) creatures? you control|whenever an? (?:equipped|enchanted) creature|for each (?:aura|equipment) attached)\b/.test(own)) fuel.push("voltron");
   const hits = /deals combat damage to (?:a player|an opponent)/.test(own);
   if (hits && /\bcan't be blocked\b/.test(own)) payout.push("unblockable");
   if (hits && /put (?:a|an|\w+) \+1\/\+1 counters? on/.test(own)) payout.push("counters");
