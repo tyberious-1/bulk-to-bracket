@@ -361,6 +361,57 @@ function getCommanderThemeGroups(texts) {
   return { types, keywords, terms, thinTerms, plays, read };
 }
 
+// The plan a player reads off the commander (Seth, 2026-12-08): what its ability CONSUMES (the fuel the 99 must supply) and
+// what makes its PAYOUT big. Themes in plan order, fuel first, at most 3. Seth's picks won pods where the EDHREC default
+// lost (Svella Stompy 7 vs 0 of 23, Geist 7 vs 1, Tatsunari 5 vs 2 of 24). The rules are by category:
+//   fuel   "whenever you cast an enchantment / artifact / instant or sorcery spell" -> enchantress / artifacts / spellslinger
+//   payout "cast ... without paying its mana cost" (no small mana-value cap): the bigger the card, the bigger the payout ->
+//          stompy in green, big mana otherwise
+//          its own protection (hexproof, shroud, indestructible, ward) + an attack or combat-damage trigger -> voltron
+//          "can't be blocked" + a combat-damage-to-a-player trigger -> unblockable; +1/+1 counters from that trigger -> counters
+//          "X is the number of creatures you control" -> tokens (go wide)
+//   rider  a payoff that drains or gains life -> lifegain
+// A token made for one combat (Geist's Angel) or a single named legendary token (Keimi) is the payout, not a plan, so tokens
+// and tribes are not read from it. Reminder text is dropped first.
+function readCommanderPlan(commanderTexts, commanderColors = []) {
+  const own = (commanderTexts || []).filter(Boolean).join("\n").toLowerCase().replace(/\([^)]*\)/g, "");
+  if (!own) return [];
+  const fuel = [], payout = [], rider = [];
+  for (const m of own.match(/whenever you cast an? ([a-z ]+?) spell/g) || []) {
+    if (/enchantment/.test(m)) fuel.push("enchantress");
+    else if (/artifact/.test(m)) fuel.push("artifacts");
+    else if (/instant|sorcery|noncreature/.test(m)) fuel.push("spellslinger");
+  }
+  if (/whenever an? (?:nontoken )?enchantment (?:you control )?enters/.test(own)) fuel.push("enchantress");
+  // A creature type the commander rewards is fuel too: an anthem ("other Dwarves you control get"), a trigger on it, a cost
+  // cut. Only letting the type be cast (Hakoda: "cast Ally spells from the top") is not a reward: Seth 2026-12-10, Hakoda's
+  // Ally plan only adds small bodies (pods: Ally 1/20, Blink 4/19) and Hakoda is best in the 99.
+  for (const re of [/\b([a-z]+) spells you cast/g, /\bother ([a-z]+) you control/g,
+    /\bwhenever (?:a|an|another) (?:nontoken )?([a-z]+) (?:you control )?(?:enters|dies|attacks)/g]) {
+    for (const m of own.matchAll(re)) {
+      const type = [m[1], m[1].replace(/ies$/, "y").replace(/ves$/, "f").replace(/s$/, "")].find((w) => CATALOG_CREATURE_TYPES.has(w));
+      if (type) fuel.push(type + " tribal");
+    }
+  }
+  // The free-cast ability (its whole line) must allow permanents: a free instant or sorcery (Codie, Velomachus, Kaho) is a spells plan.
+  const freeCast = own.split("\n").find((s) => /without paying (?:its|their) mana costs?/.test(s));
+  if (freeCast && !/instant|sorcery|mana value [0-3] or less/.test(freeCast)) {
+    payout.push((commanderColors || []).map((c) => String(c).toUpperCase()).includes("G") ? "stompy" : "big mana");
+  }
+  const attacks = /whenever [^.]*?\b(?:attacks|deals combat damage)/.test(own);
+  if (attacks && /^(?:hexproof|shroud|indestructible|ward)\b/m.test(own)) payout.push("voltron");
+  // A token kind the commander eats is its fuel (Greta: "Sacrifice a Food: put a +1/+1 counter", "Sacrifice a Food: draw").
+  for (const m of own.matchAll(/\bsacrifice (?:an?|one or more|x|two|three) (food|clue|blood)\b/g)) fuel.push(m[1]);
+  // One attacker made big (Squall: "attacks alone" gains double strike) is a voltron plan.
+  if (/\battacks alone\b/.test(own)) payout.push("voltron");
+  const hits = /deals combat damage to (?:a player|an opponent)/.test(own);
+  if (hits && /\bcan't be blocked\b/.test(own)) payout.push("unblockable");
+  if (hits && /put (?:a|an|\w+) \+1\/\+1 counters? on/.test(own)) payout.push("counters");
+  if (/x is the number of creatures you control/.test(own)) payout.push("tokens");
+  if (/(?:loses? \d+ life and you gain|you gain \d+ life)/.test(own) && (fuel.length || payout.length)) rider.push("lifegain");
+  return Array.from(new Set([...fuel, ...payout, ...rider])).slice(0, 3);
+}
+
 // Every theme the commander's own words name, normalized (getCommanderThemeGroups, flattened).
 function getCommanderTextThemes(commanderTexts) {
   const texts = (commanderTexts || []).filter(Boolean);

@@ -177,7 +177,7 @@ async function generateDeck() {
     );
     displayThemes(commanderThemes);
     renderPriorityButtons(commanderThemes, allOwnedCardData, edhrecAllTags);
-    const planOptions = addCollectionPlans(
+    const planOptions = applyCommanderPlanRead(addCollectionPlans(
       buildPlanOptions(
         edhrecData?.themeCardStats,
         edhrecData?.coreCards,
@@ -196,7 +196,8 @@ async function generateDeck() {
       commanders.primary.name,
       !(edhrecTags && edhrecTags.length),
       getCommanderTextThemes([commanders.primary?.text, commanders.partner?.text])
-    );
+    ), readCommanderPlan([commanders.primary?.text, commanders.partner?.text], commanders.colors),
+      allOwnedCardData, commanders.colors, commanders.primary.name);
     // Start on the first plan the collection supports unless the player already picked one (the Theme tab can hand one over):
     // a blend of every theme serves no plan.
     if (!getCurrentThemeFocus()) setCurrentThemeFocus(pickDefaultPlanFocus(planOptions));
