@@ -11,6 +11,8 @@ const http = require("http");
 const { spawn, execSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "../../..");
+// APP_PAGE=pauper builds through pauper.html (Pauper Commander: uncommon commander, commons in the 99); default index.html.
+const PAGE = process.env.APP_PAGE === "pauper" ? "pauper.html" : "index.html";
 // "RANDOM" as the commander clicks the app's Rank my commanders and Random buttons (Commanders tab) and builds what they
 // pick, partner included; RANDOM_SKIP (comma list, default rosheen,ivy) re-rolls those. With RANDOM, pass a folder ending
 // in "/" as the out path: the deck is written as <folder>/<Commander>.dck.
@@ -124,7 +126,7 @@ const INJECT = `
 </script>`;
 
 function allowed(rel) {
-  return rel === "index.html" || rel === "style.css" || rel === ownedRel || (rel.startsWith("js/") && rel.endsWith(".js"));
+  return rel === PAGE || rel === "style.css" || rel === ownedRel || (rel.startsWith("js/") && rel.endsWith(".js"));
 }
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".json": "application/json; charset=utf-8" };
 
@@ -140,7 +142,7 @@ const server = http.createServer((req, res) => {
   }
   if (urlPath === "/__page.html") {
     const port = server.address().port;
-    const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
+    const html = fs.readFileSync(path.join(ROOT, PAGE), "utf8")
       .replace("<head>", `<head><base href="http://127.0.0.1:${port}/">`)
       .replace("</body>", INJECT + "</body>");
     res.writeHead(200, { "Content-Type": TYPES[".html"] });

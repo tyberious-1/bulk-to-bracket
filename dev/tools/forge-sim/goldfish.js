@@ -107,6 +107,8 @@ function readCard(name) {
     let out = l;
     const sub = prop(l, "SubAbility") || prop(l, "Execute");
     if (sub && svars[sub] && depth < 4) out += " || " + chain(svars[sub], depth + 1);
+    // a modal spell's modes (Charm: Pinecone Strike, Keep Out) live in SVars too; without this, modal removal read as none
+    if (/\$ Charm\b/.test(l) && depth < 4) for (const ch of prop(l, "Choices").split(",").map((s) => s.trim())) if (svars[ch]) out += " || " + chain(svars[ch], depth + 1);
     return out;
   };
   const evasion = kw.some((k) => /^(flying|shadow|horsemanship)$/.test(k)) ? "flying"
