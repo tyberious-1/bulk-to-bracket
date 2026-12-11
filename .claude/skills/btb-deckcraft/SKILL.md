@@ -13,6 +13,12 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## Lessons (newest first)
 
+- 2026-12-10: A change to shared code (js/analysis/, scoring.js) reaches Pauper Commander (pauper.html loads every js
+  file) and often the Bottom-Up builder (detectRole -> cardMatchesRole). Say which it reaches and check it, or write "not
+  checked". Build Pauper Commander decks with `APP_PAGE=pauper node app_build.js ...`. Call it Pauper Commander, not Pauper.
+- 2026-12-10: Before 144 games, rebuild the set both ways the same hour and diff: only decks that change need pods
+  (plan-read changed 3 of 27). Build main twice to see build noise (0 cards in 21 of 27, up to 8).
+
 - 2026-12-08: Plan choice is the biggest lever measured: Svella 0 wins (default and goldfish-best plans) vs 7 of 23
   (Seth's Stompy); Geist 1 vs 6. Seth's read of the commander picks the plan; goldfish dry and EDHREC words do not.
 
