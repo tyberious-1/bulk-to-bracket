@@ -141,7 +141,12 @@ function machineConsumes(card) {
       // a card's own enter or upkeep trigger reads nothing else in the deck
       if (/^when ~ enters\b/.test(clause) && !/\bor (?:another|a|an)\b/.test(clause)) continue;
       // raid: a phase trigger that pays off only if you attacked reads the attack (Michelangelo)
-      if (/^at the beginning of/.test(clause)) { if (/if you attacked/.test(line)) out.push({ event: "attack", filter: [], weight: 1 }); continue; }
+      // a phase trigger that counts this turn's deaths reads the deck's deaths (Mahadi: a Treasure for each creature that died)
+      if (/^at the beginning of/.test(clause)) {
+        if (/if you attacked/.test(line)) out.push({ event: "attack", filter: [], weight: 1 });
+        else if (/\b(?:for each|number of) (?:creatures?|nontoken creatures?) (?:that )?died this turn|if a creature died this turn/.test(line)) out.push({ event: "dies", filter: [], weight: 1 });
+        continue;
+      }
       if (/opponent/.test(clause.split(/ you control| you cast/)[0]) && !/you control/.test(clause)) continue;
       // the subject is only this card ("whenever ~ attacks", "whenever ~ enters or attacks"): it reads its own action
       const subject = (/^whenever (.*?) (?:you control )?(?:enters?|attacks?|deals?|dies|becomes)\b/.exec(clause) || [])[1] || "";
@@ -183,6 +188,9 @@ function machineConsumes(card) {
       // payoffs that read board state other cards make
       if (/with (?:a |one or more )?(?:\+1\/\+1 )?counters? on (?:it|them)/.test(line) && /you control/.test(line)) out.push({ event: "counter", filter: [], weight: 1 });
       if (/\b(?:creature )?tokens you control (?:get|have)/.test(line)) out.push({ event: "token", filter: [], weight: 1 });
+      // a static anthem for your creatures pays per body, and tokens are the bodies a deck makes in numbers (King Darien:
+      // the machine read him as consuming nothing, so cheap token makers lost to cards that read his counters)
+      else if (ab.kind !== "spell" && /\b(?:other )?creatures you control get \+\d+\/\+\d+/.test(line) && !/until end of turn/.test(line)) out.push({ event: "token", filter: [], weight: 1 });
       // an ability paid by tapping other permanents of a type needs that type in the deck (Crackling Perimeter: Gates)
       let tm;
       if (ab.kind === "activated" && (tm = /^tap (?:an|two|three|x) untapped (\w+?)s? you control\b/.exec(line)) && !["creature", "artifact"].includes(tm[1])) out.push({ event: "enter", filter: [tm[1]], weight: 1 });
