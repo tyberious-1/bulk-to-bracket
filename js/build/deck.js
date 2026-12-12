@@ -631,7 +631,17 @@ function buildDeckFromScoredPool(
     // 4.1-5.2 cards in hand at the wipe against 3.1-3.9 for builder decks). Machine builds keep a larger draw share.
     const machineMode = typeof getMachineProfile === "function" && options.webLinks !== false;
     const PC_MACHINE_EXTRA_DRAW = 3;
-    const roleTarget = (role) => Number(plan.roleBuckets[role]?.target || 0) + (machineMode && role === "draw" ? PC_MACHINE_EXTRA_DRAW : 0);
+    // A commander that pays per body (an anthem, "whenever you create a token", "attack with three or more") wants bodies
+    // down early, and a go-wide curve is low enough to need little ramp (Seth: draw and removal over ramp; curve before
+    // ramp). Three ramp slots go back to the plan. King Darien 2026-12-12: Machine Build ran ramp 6 against 3 and lost
+    // 1-2 mana token makers 22 -> 16; goldfish engine triggers by turn 8 20.2 -> 15.1, anthem damage by turn 8 19.9 -> 14.8.
+    const PC_PER_BODY_RAMP_CUT = 3;
+    const perBody = machineMode && commanderNames.some((n) => {
+      const c = allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)));
+      return c && getMachineProfile(c).consumes.some((need) => need.event === "token" || (need.event === "attack" && need.filter.includes("least")) || (need.event === "enter" && need.filter.includes("creature")))
+        || /\battack with (?:two|three|four|five) or more creatures\b|\bcreatures you control have total power\b/.test(getCardText(c));
+    });
+    const roleTarget = (role) => Math.max(0, Number(plan.roleBuckets[role]?.target || 0) + (machineMode && role === "draw" ? PC_MACHINE_EXTRA_DRAW : 0) - (perBody && role === "ramp" ? PC_PER_BODY_RAMP_CUT : 0));
     const allPools = [scoredNonlands, themeFallbackPool, genericFallbackPool];
     const sourceOf = (card) => (scoredNonlands.includes(card) ? "edhrec" : offPlanSupportPool.includes(card) ? "support-offplan" : getFallbackSource(card));
     const rolesOf = (card) => {

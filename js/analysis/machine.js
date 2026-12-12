@@ -113,6 +113,9 @@ function machineProduces(card) {
     }
     if (/\+1\/\+1 counters?\b/.test(line) && /\b(?:put|puts|enters? with|distribute|proliferate)\b/.test(line)) add("counter", repeat);
     if (/\bproliferate\b/.test(line)) add("counter", repeat);
+    // choosing modes is a dilemma (Seven of Nine, Elim Garak): a modal spell once, a modal trigger every time it fires
+    // (Retreat to Hagra on each land drop); "choose two colors" names no modes (Tablet of the Guilds)
+    if (/\bchoose (?:one|two|three|one or more|any number|up to \w+)(?: or (?:more|both))? ?—/.test(line) || (ab.kind === "keyword" && /^(?:spree|escalate|entwine)\b/.test(line))) add("modal", repeat);
     if (/\bproliferate\b|\blore counters?\b|another counter of (?:that|each) kind/.test(line)) add("lore", repeat);
     const rebuy = MACHINE_REBUY_RE.exec(line);
     if (rebuy) add("cast", repeat, ["noncreature", "enchantment", "historic", ...(rebuy[1] === "historic permanent" ? ["artifact", "legendary", "saga"] : ["saga"])]);
@@ -153,7 +156,8 @@ function machineConsumes(card) {
       if (/^~$|^~ or (?:~|it)$/.test(subject.trim()) || /^(?:~|equipped creature|enchanted creature)$/.test(subject.trim())) continue;
       const needsCounter = /with (?:a|one or more) (?:\+1\/\+1 )?counters? on (?:it|them)/.test(clause);
       let m;
-      if ((m = /^whenever (.*?) (?:you control )?enters?\b/.exec(clause)) && !/\bland\b/.test(m[1])) out.push({ event: /\btokens?\b/.test(m[1]) ? "token" : "enter", filter: machineWords(m[1].replace(/~ or /, "")), weight: 1, needsCounter });
+      if (/^whenever you face a dilemma/.test(clause)) out.push({ event: "modal", filter: [], weight: 1 });
+      else if ((m = /^whenever (.*?) (?:you control )?enters?\b/.exec(clause)) && !/\bland\b/.test(m[1])) out.push({ event: /\btokens?\b/.test(m[1]) ? "token" : "enter", filter: machineWords(m[1].replace(/~ or /, "")), weight: 1, needsCounter });
       else if (/landfall|whenever (?:a|one or more) lands? (?:you control )?enters?/.test(line)) out.push({ event: "landfall", filter: [], weight: 1 });
       else if (/whenever you create (?:one or more |a )?tokens?/.test(clause)) out.push({ event: "token", filter: [], weight: 1 });
       else if ((m = /^whenever (.*?) (?:you control )?(?:attacks?|deals? combat damage)/.exec(clause))) out.push({ event: "attack", filter: machineWords(m[1].replace(/~ or /, "").replace(/with .* on (?:it|them)/, "")), weight: /^whenever ~ (?:attacks|deals)/.test(clause) ? 0.5 : 1, needsCounter });
