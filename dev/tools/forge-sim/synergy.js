@@ -4,6 +4,8 @@
 // a token, an upkeep). Lands are left out (Hedge Maze, Path of Ancestry are not the deck's web). Per deck, pooled over logs:
 //   trig/g     nonland triggers per game, commander's own triggers apart (cmd/g)
 //   per spell  triggers per spell cast: how much each spell sets off (higher = the cards feed each other)
+//   +cmd       per spell with the commander's own triggers counted: a commander engine (Seven of Nine draws per modal
+//              spell) shows here, not in per spell (2026-12-12: per spell scored Seven's right plan as a loss)
 //   srcs/g     distinct cards that triggered in a game: how wide the web is (one engine card vs many)
 //   on@6       share of games with 3+ nonland triggers by round 6: the engine came online early
 //   spread     game-to-game spread of trig/g (coefficient of variation: 0 = every game alike, 1+ = feast or famine)
@@ -41,11 +43,12 @@ for (const f of logs) {
 }
 const avg = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
 const cv = (a) => { const m = avg(a); return m ? Math.sqrt(avg(a.map((x) => (x - m) ** 2))) / m : 0; };
-console.log("deck                  games  trig/g  cmd/g  per spell  srcs/g  on@6   spread  dead");
+console.log("deck                  games  trig/g  cmd/g  per spell   +cmd  srcs/g  on@6   spread  dead");
 for (const [d, gs] of Object.entries(decks).sort((a, b) => avg(b[1].map((p) => p.trig)) - avg(a[1].map((p) => p.trig)))) {
   if (gs.length < 6) continue;
   const t = gs.map((p) => p.trig);
   const ps = avg(gs.map((p) => p.trig)) / (avg(gs.map((p) => p.casts)) || 1);
+  const psc = (avg(gs.map((p) => p.trig)) + avg(gs.map((p) => p.cmd))) / (avg(gs.map((p) => p.casts)) || 1);
   const pct = (x) => (Math.round(100 * x) + "%").padStart(5);
-  console.log(`${d.slice(0, 20).padEnd(20)} ${String(gs.length).padStart(6)} ${avg(t).toFixed(1).padStart(7)} ${avg(gs.map((p) => p.cmd)).toFixed(1).padStart(6)} ${ps.toFixed(2).padStart(10)} ${avg(gs.map((p) => p.srcs.size)).toFixed(1).padStart(7)} ${pct(gs.filter((p) => p.by6 >= 3).length / gs.length)} ${cv(t).toFixed(2).padStart(7)} ${pct(gs.filter((p) => p.trig <= 1).length / gs.length)}`);
+  console.log(`${d.slice(0, 20).padEnd(20)} ${String(gs.length).padStart(6)} ${avg(t).toFixed(1).padStart(7)} ${avg(gs.map((p) => p.cmd)).toFixed(1).padStart(6)} ${ps.toFixed(2).padStart(10)} ${psc.toFixed(2).padStart(6)} ${avg(gs.map((p) => p.srcs.size)).toFixed(1).padStart(7)} ${pct(gs.filter((p) => p.by6 >= 3).length / gs.length)} ${cv(t).toFixed(2).padStart(7)} ${pct(gs.filter((p) => p.trig <= 1).length / gs.length)}`);
 }
