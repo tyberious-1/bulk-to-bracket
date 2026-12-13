@@ -8,7 +8,7 @@
 //   5 the report names the weakest parts in words
 // Why: the score-and-fill builder matched the original app in goldfish and duels (2026-12-12); scores from many layers
 // moved decks by margins. Fumulus showed the gap: 14 outlets and 1 returning fodder, 9 ramp rocks, Doom Blade over edicts.
-// Pure helpers; deck.js (Machine Build path, window.BTB_LOOP or the "loop" mode token) runs the fill.
+// Pure helpers; deck.js runs the fill on the Machine Build path (default on; window.BTB_LOOP = false turns it off).
 
 const LOOP_CMD_TARGET = 10;      // feeder strength a commander need wants (one strong engine fed every turn)
 const LOOP_CMD_IMP = 3;          // how much a commander need counts against a card's own need

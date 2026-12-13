@@ -740,7 +740,10 @@ function buildDeckFromScoredPool(
     };
     // Loop Build (loop-deck.js): one fill by shortage across the commander's loop and the support parts, in place of the
     // plan-then-support steps below; those steps and step 3 still top up whatever the loop fill leaves.
-    const LOOP = webOn && typeof createLoopModel === "function" && Boolean(options.loopBuild || modePrefs.loopBuild || (typeof window !== "undefined" && window.BTB_LOOP));
+    // On by default since 2026-12-12 (goldfish on 10 held-out commanders: damage by turn 8 50.7 against 43.3 for the
+    // previous builder and 42.8 for the original upstream app; quick duels 6/8 against 4/8). Off: options.loopBuild === false
+    // or window.BTB_LOOP === false; the Machine Build toggle off still gives the role-and-type builder.
+    const LOOP = webOn && typeof createLoopModel === "function" && options.loopBuild !== false && !(typeof window !== "undefined" && window.BTB_LOOP === false);
     if (LOOP) {
       const srcOf = (card) => getRedundancySource(card) || null;
       const cmdSrcs = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);

@@ -1,4 +1,4 @@
-// app_build.js "<commander>" (APP_LOOP=1: Loop Build, prints the loop report) <owned json> <out.dck> ["<partner or Background>"]: build a deck through the real app (index.html) in headless Firefox and
+// app_build.js "<commander>" (Loop Build is the default and prints the loop report; APP_LOOP=0 builds without it) <owned json> <out.dck> ["<partner or Background>"]: build a deck through the real app (index.html) in headless Firefox and
 // write it as a Forge .dck. Run from the repo root.
 // <owned json>: a Scryfall card array of the collection (dev/tools/jxa-harness/fetch_owned.py output), under
 // dev/tools/forge-sim/work/. The page gets it as a stand-in collection CSV; EDHREC is fetched live, as the app does. The build
@@ -31,7 +31,7 @@ const INJECT = `
   window.addEventListener("error", (e) => errors.push(String(e.message)));
   window.addEventListener("unhandledrejection", (e) => errors.push("rejection: " + String(e.reason && e.reason.message || e.reason)));
   const realFetch = window.fetch.bind(window);
-  if (${JSON.stringify(Boolean(process.env.APP_LOOP))}) window.BTB_LOOP = true;
+  if (${JSON.stringify(process.env.APP_LOOP === "0")}) window.BTB_LOOP = false;
   const done = (obj) => { realFetch("/__result", { method: "POST", body: JSON.stringify(obj) }); };
   try {
     const owned = await (await realFetch(${JSON.stringify("/" + ownedRel)})).json();
