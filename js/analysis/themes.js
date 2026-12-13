@@ -718,6 +718,7 @@ function getModePreferences(mode, strategyProfile) {
     curveFirst: modeParts.includes("curveFirst"),
     eventEngines: !modeParts.includes("noEvents"),
     machineBuild: modeParts.includes("machine"),
+    loopBuild: modeParts.includes("loop"),
     synergyBias:
       themeFocus ? 1.45 : 1,
     creatureBias:

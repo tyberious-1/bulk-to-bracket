@@ -738,6 +738,53 @@ function buildDeckFromScoredPool(
       }
       return best;
     };
+    // Loop Build (loop-deck.js): one fill by shortage across the commander's loop and the support parts, in place of the
+    // plan-then-support steps below; those steps and step 3 still top up whatever the loop fill leaves.
+    const LOOP = webOn && typeof createLoopModel === "function" && Boolean(options.loopBuild || modePrefs.loopBuild || (typeof window !== "undefined" && window.BTB_LOOP));
+    if (LOOP) {
+      const srcOf = (card) => getRedundancySource(card) || null;
+      const cmdSrcs = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);
+      const cmdCmc = Math.max(0, ...cmdSrcs.map((c) => Number(c.cmc) || 0));
+      const model = createLoopModel(cmdSrcs, loopSupportParts(roleTarget, cmdCmc, creatureTarget));
+      const infoCache = new Map();
+      const infoOf = (card) => {
+        if (infoCache.has(card)) return infoCache.get(card);
+        const src = srcOf(card);
+        const roles = rolesOf(card);
+        let quality = null;
+        if (src && typeof removalKind === "function") {
+          // a role card's quality scales its share of the part (a loot is a weak draw, Doom Blade a full removal)
+          const q = [];
+          if (roles.includes("removal")) q.push(Math.max(REMOVAL_QUALITY[removalKind(src)] || 0, /\bsacrifices? (?:a|an|two)\b/.test(getCardText(src)) ? 2 : 0) / 3);
+          if (roles.includes("draw")) q.push(pcDrawQuality(src) / DRAW_QUALITY.engine);
+          if (roles.includes("ramp")) q.push(pcRampQuality(src) / 4);
+          if (q.length) quality = Math.max(0.25, Math.max(...q));
+        }
+        const info = { roles, quality, creature: isCreatureCard(card) };
+        infoCache.set(card, info);
+        return info;
+      };
+      for (const d of deck) loopAddMember(model, srcOf(d), false, infoOf(d));
+      const loopPool = [...allPools.flat(), ...offPlanSupportPool];
+      while (deck.length < targetNonlandCount) {
+        let best = null, bestScore = -Infinity;
+        for (const card of loopPool) {
+          const key = normalizeCardName(card.name);
+          if (usedNames.has(key) || commanderKeys.has(key)) continue;
+          const s = loopGain(model, srcOf(card), infoOf(card))
+            + Number(card.score || 0) / LOOP_SCORE_DIV
+            - getRedundancyPenalty(card.redundancyKeys, redundancyCounts) / 10
+            - (curveHasRoom(curvePlan, curveCmcOf(card), card) ? 0 : LOOP_OVER_CAP);
+          if (s > bestScore) { best = card; bestScore = s; }
+        }
+        if (!best || !addCard(best, sourceOf(best))) break;
+        loopAddMember(model, srcOf(best), false, infoOf(best));
+        webAdd(best);
+        if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "loop", score: +bestScore.toFixed(2) });
+      }
+      if (typeof window !== "undefined") window.__btbLoopReport = loopReport(model);
+      planned = planSlots;
+    }
     while (planned < planSlots) {
       const creatureShort = Math.max(0, creatureTarget - deck.filter(isCreatureCard).length) >= planSlots - planned;
       const best = pickPlanCard(creatureShort, false);
