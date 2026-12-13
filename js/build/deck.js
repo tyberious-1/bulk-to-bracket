@@ -641,7 +641,15 @@ function buildDeckFromScoredPool(
       return c && getMachineProfile(c).consumes.some((need) => need.event === "token" || (need.event === "attack" && need.filter.includes("least")) || (need.event === "enter" && need.filter.includes("creature")))
         || /\battack with (?:two|three|four|five) or more creatures\b|\bcreatures you control have total power\b/.test(getCardText(c));
     });
-    const roleTarget = (role) => Math.max(0, Number(plan.roleBuckets[role]?.target || 0) + (machineMode && role === "draw" ? PC_MACHINE_EXTRA_DRAW : 0) - (perBody && role === "ramp" ? PC_PER_BODY_RAMP_CUT : 0));
+    // Ramp scales with what the deck has to reach (Seth: compensate with the curve; draw and removal over ramp): a 5-mana
+    // commander in a 2.7-curve deck ran 9 rocks and land-fetch artifacts (Fumulus 2026-12-12). Cap: 2 + (commander mana value - 3),
+    // at least 2; a deck with bigger needs still reaches its target through plan cards that make mana.
+    const cmdCmc = Math.max(0, ...commanderNames.map((n) => Number((allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n))) || {}).cmc) || 0));
+    const PC_RAMP_CAP = Math.max(2, 2 + cmdCmc - 3);
+    const roleTarget = (role) => {
+      const base = Number(plan.roleBuckets[role]?.target || 0) + (machineMode && role === "draw" ? PC_MACHINE_EXTRA_DRAW : 0) - (perBody && role === "ramp" ? PC_PER_BODY_RAMP_CUT : 0);
+      return Math.max(0, role === "ramp" && machineMode ? Math.min(base, PC_RAMP_CAP) : base);
+    };
     const allPools = [scoredNonlands, themeFallbackPool, genericFallbackPool];
     const sourceOf = (card) => (scoredNonlands.includes(card) ? "edhrec" : offPlanSupportPool.includes(card) ? "support-offplan" : getFallbackSource(card));
     const rolesOf = (card) => {
@@ -794,6 +802,8 @@ function buildDeckFromScoredPool(
         // Draw that the deck's own machine sets off (an attack or token trigger that draws) refills the hand while the
         // engine runs, the TMNT and Picard pattern; standalone draw does not grow with the deck.
         if (role === "draw" && webOn && source) adjusted += Math.min(12, webGainOf(source)) * 1.5;
+        // removal that also feeds the machine (an edict for a commander that reads any player's sacrifice) is two jobs in one slot
+        if (role === "removal" && webOn && source) adjusted += Math.min(12, webGainOf(source)) * 1.5;
         if (role === "ramp" && source && isLandRamp(source)) adjusted += 3;
         if (adjusted > bestScore) { best = card; bestScore = adjusted; }
       }

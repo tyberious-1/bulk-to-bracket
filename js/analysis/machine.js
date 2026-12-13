@@ -99,6 +99,9 @@ function machineProduces(card) {
   if (/\bcycling\b/.test(text) || ((card.raw && card.raw.keywords) || card.keywords || []).some((k) => /cycling/i.test(k))) add("cycle", 1);
   // a lifelink creature gains life only when it deals damage (0.11 per turn in pods); a card that gives others lifelink stays 1
   if (/\blifelink\b/.test(text)) add("lifegain", ownTypes.includes("lifelink") && !/(?:creatures|other \w+s?) you control (?:have|gain) [^.]*lifelink/.test(text) ? MACHINE_FIRE_RATE.lifelink : 1);
+  // a creature that comes back by itself (persist, undying, unearth, "return ~ from your graveyard") is fodder an outlet can
+  // use again and again: each return is another death (Reassembling Skeleton; Fumulus picked 1 of 41 owned)
+  if (front.includes("creature") && /\b(?:persist|undying|unearth|encore|escape)\b|return ~ from your graveyard to (?:the battlefield|your hand)|return this card from your graveyard to (?:the battlefield|your hand)/.test(text)) add("dies", 2, ownTypes);
   for (const ab of getCardAbilities(card)) {
     const repeat = ab.kind === "activated" || ab.kind === "triggered" ? machineRepeat(ab) : 1;
     const labels = (ab.effects || []).map((e) => e.label);
@@ -122,6 +125,8 @@ function machineProduces(card) {
     if (labels.includes("gain-life")) add("lifegain", repeat);
     if (labels.includes("draw") || labels.includes("loot") || /exile the top (?:card|\w+ cards) of your library/.test(line) && /you may (?:play|cast)/.test(getCardText(card))) add("draw", repeat);
     if (labels.includes("sacrifice") || (ab.cost || []).includes("sacrifice-other")) { add("sacrifice", repeat); add("dies", repeat); }
+    // an edict makes another player sacrifice (Plaguecrafter, Devour Flesh): it sets off "whenever a player sacrifices"
+    if (/\b(?:each opponent|target opponent|target player|each player|each other player|that player) sacrifices? (?:a|an|two|three|x|half)\b/.test(line)) add("edict", repeat);
     if (labels.includes("land-to-battlefield")) add("landfall", repeat);
     if (labels.includes("discard-self")) add("discard", repeat);
     if (labels.includes("mill-self") || labels.includes("surveil")) add("graveyard", repeat);
@@ -139,7 +144,8 @@ function machineConsumes(card) {
   if (getCardSubtypes(card).map((s) => s.replace(/s$/, "")).includes("saga")) out.push({ event: "lore", filter: [], weight: MACHINE_SAGA_LORE_WEIGHT });
   for (const ab of getCardAbilities(card)) {
     const line = ab.line.replace(/^[a-z' ]+ — /, "");
-    const clause = line.split(/,(?! and| or)/)[0];
+    // a list of types is one subject ("an insect, leech, slug, or worm you control attacks": Fumulus read nothing)
+    const clause = line.split(/,(?! and| or)(?! (?:an? )?[a-z-]+(?:,| or| and))/)[0];
     if (ab.kind === "triggered") {
       // a card's own enter or upkeep trigger reads nothing else in the deck
       if (/^when ~ enters\b/.test(clause) && !/\bor (?:another|a|an)\b/.test(clause)) continue;
@@ -164,7 +170,10 @@ function machineConsumes(card) {
       else if (/^whenever you attack/.test(clause)) out.push({ event: "attack", filter: [], weight: 1 });
       // "a creature dealt damage by ~ this turn dies" (Sengir Vampire) reads what this card kills, not the deck's deaths
       else if ((m = /^whenever (.*?) (?:you control )?dies\b/.exec(clause))) { if (!/dealt damage by ~/.test(m[1])) out.push({ event: "dies", filter: machineWords(m[1]), weight: 1 }); }
-      else if (/^whenever you sacrifice/.test(clause)) out.push({ event: "sacrifice", filter: [], weight: 1 });
+      // what gets sacrificed matters too: fodder that returns by itself is sacrificed again and again
+      else if (/^whenever you sacrifice/.test(clause)) { out.push({ event: "sacrifice", filter: [], weight: 1 }); out.push({ event: "dies", filter: [], weight: 0.5 }); }
+      // any player's sacrifice: your outlets and the edicts you cast on opponents both set it off (Fumulus)
+      else if (/^whenever (?:a player|an opponent|one or more players) sacrifices?/.test(clause)) { out.push({ event: "sacrifice", filter: [], weight: 1 }); out.push({ event: "edict", filter: [], weight: 1 }); out.push({ event: "dies", filter: [], weight: 0.5 }); }
       else if (/^whenever you gain life/.test(clause)) out.push({ event: "lifegain", filter: [], weight: 1 });
       else if (/^whenever you draw/.test(clause)) out.push({ event: "draw", filter: [], weight: 1 });
       else if (/^whenever you discard/.test(clause)) out.push({ event: "discard", filter: [], weight: 1 });
