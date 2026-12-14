@@ -1,4 +1,4 @@
-// app_build.js "<commander>" <owned json> <out.dck> ["<partner or Background>"]: build a deck through the real app (index.html) in headless Firefox and
+// app_build.js "<commander>" (Loop Build is the default and prints the loop report; APP_LOOP=0 builds without it) <owned json> <out.dck> ["<partner or Background>"]: build a deck through the real app (index.html) in headless Firefox and
 // write it as a Forge .dck. Run from the repo root.
 // <owned json>: a Scryfall card array of the collection (dev/tools/jxa-harness/fetch_owned.py output), under
 // dev/tools/forge-sim/work/. The page gets it as a stand-in collection CSV; EDHREC is fetched live, as the app does. The build
@@ -31,6 +31,7 @@ const INJECT = `
   window.addEventListener("error", (e) => errors.push(String(e.message)));
   window.addEventListener("unhandledrejection", (e) => errors.push("rejection: " + String(e.reason && e.reason.message || e.reason)));
   const realFetch = window.fetch.bind(window);
+  if (${JSON.stringify(process.env.APP_LOOP === "0")}) window.BTB_LOOP = false;
   const done = (obj) => { realFetch("/__result", { method: "POST", body: JSON.stringify(obj) }); };
   try {
     const owned = await (await realFetch(${JSON.stringify("/" + ownedRel)})).json();
@@ -118,7 +119,7 @@ const INJECT = `
       for (let i = 0; i < 400 && !document.getElementById("moxfieldExport").value.trim(); i++) await new Promise((r) => setTimeout(r, 1000));
       await new Promise((r) => setTimeout(r, 1500));
     }
-    done({ ok: true, errors, chosen, exportText: document.getElementById("moxfieldExport").value,
+    done({ ok: true, errors, chosen, loop: window.__btbLoopReport || null, exportText: document.getElementById("moxfieldExport").value,
       focus: typeof getCurrentThemeFocus === "function" ? getCurrentThemeFocus() : null,
       plans: (currentRunContext && currentRunContext.planOptions || []).map((p) => p.label + " (" + p.owned + ")") });
   } catch (e) { done({ ok: false, error: String(e && e.stack || e), errors }); }
@@ -182,6 +183,7 @@ function finish(d) {
   const count = main.reduce((s, l) => s + Number(l.split(" ")[0]), 0);
   fs.writeFileSync(out, `[metadata]\nName=${commander}\n[commander]\n1 ${commander}\n${partner ? `1 ${partner}\n` : ""}[main]\n${main.join("\n")}\n`);
   console.log(`wrote ${out}: ${count} cards + commander${partner ? " + " + partner : ""} | default plan: ${d.focus} | plans: ${JSON.stringify(d.plans)} | JS errors: ${JSON.stringify(d.errors)}`);
+  if (d.loop) for (const r of d.loop) console.log(`  loop ${r.short ? "SHORT" : "ok   "} ${r.part}: ${r.fed} / ${r.target}`);
   process.exit(0);
 }
 

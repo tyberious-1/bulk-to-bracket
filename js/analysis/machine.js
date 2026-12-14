@@ -99,6 +99,9 @@ function machineProduces(card) {
   if (/\bcycling\b/.test(text) || ((card.raw && card.raw.keywords) || card.keywords || []).some((k) => /cycling/i.test(k))) add("cycle", 1);
   // a lifelink creature gains life only when it deals damage (0.11 per turn in pods); a card that gives others lifelink stays 1
   if (/\blifelink\b/.test(text)) add("lifegain", ownTypes.includes("lifelink") && !/(?:creatures|other \w+s?) you control (?:have|gain) [^.]*lifelink/.test(text) ? MACHINE_FIRE_RATE.lifelink : 1);
+  // a creature that comes back by itself (persist, undying, unearth, "return ~ from your graveyard") is fodder an outlet can
+  // use again and again: each return is another death (Reassembling Skeleton; Fumulus picked 1 of 41 owned)
+  if (front.includes("creature") && /\b(?:persist|undying|unearth|encore|escape)\b|return ~ from your graveyard to (?:the battlefield|your hand)|return this card from your graveyard to (?:the battlefield|your hand)/.test(text)) add("dies", 2, ownTypes);
   for (const ab of getCardAbilities(card)) {
     const repeat = ab.kind === "activated" || ab.kind === "triggered" ? machineRepeat(ab) : 1;
     const labels = (ab.effects || []).map((e) => e.label);
@@ -113,12 +116,17 @@ function machineProduces(card) {
     }
     if (/\+1\/\+1 counters?\b/.test(line) && /\b(?:put|puts|enters? with|distribute|proliferate)\b/.test(line)) add("counter", repeat);
     if (/\bproliferate\b/.test(line)) add("counter", repeat);
+    // choosing modes is a dilemma (Seven of Nine, Elim Garak): a modal spell once, a modal trigger every time it fires
+    // (Retreat to Hagra on each land drop); "choose two colors" names no modes (Tablet of the Guilds)
+    if (/\bchoose (?:one|two|three|one or more|any number|up to \w+)(?: or (?:more|both))? ?—/.test(line) || (ab.kind === "keyword" && /^(?:spree|escalate|entwine)\b/.test(line))) add("modal", repeat);
     if (/\bproliferate\b|\blore counters?\b|another counter of (?:that|each) kind/.test(line)) add("lore", repeat);
     const rebuy = MACHINE_REBUY_RE.exec(line);
     if (rebuy) add("cast", repeat, ["noncreature", "enchantment", "historic", ...(rebuy[1] === "historic permanent" ? ["artifact", "legendary", "saga"] : ["saga"])]);
     if (labels.includes("gain-life")) add("lifegain", repeat);
     if (labels.includes("draw") || labels.includes("loot") || /exile the top (?:card|\w+ cards) of your library/.test(line) && /you may (?:play|cast)/.test(getCardText(card))) add("draw", repeat);
     if (labels.includes("sacrifice") || (ab.cost || []).includes("sacrifice-other")) { add("sacrifice", repeat); add("dies", repeat); }
+    // an edict makes another player sacrifice (Plaguecrafter, Devour Flesh): it sets off "whenever a player sacrifices"
+    if (/\b(?:each opponent|target opponent|target player|each player|each other player|that player) sacrifices? (?:a|an|two|three|x|half)\b/.test(line)) add("edict", repeat);
     if (labels.includes("land-to-battlefield")) add("landfall", repeat);
     if (labels.includes("discard-self")) add("discard", repeat);
     if (labels.includes("mill-self") || labels.includes("surveil")) add("graveyard", repeat);
@@ -136,26 +144,36 @@ function machineConsumes(card) {
   if (getCardSubtypes(card).map((s) => s.replace(/s$/, "")).includes("saga")) out.push({ event: "lore", filter: [], weight: MACHINE_SAGA_LORE_WEIGHT });
   for (const ab of getCardAbilities(card)) {
     const line = ab.line.replace(/^[a-z' ]+ — /, "");
-    const clause = line.split(/,(?! and| or)/)[0];
+    // a list of types is one subject ("an insect, leech, slug, or worm you control attacks": Fumulus read nothing)
+    const clause = line.split(/,(?! and| or)(?! (?:an? )?[a-z-]+(?:,| or| and))/)[0];
     if (ab.kind === "triggered") {
       // a card's own enter or upkeep trigger reads nothing else in the deck
       if (/^when ~ enters\b/.test(clause) && !/\bor (?:another|a|an)\b/.test(clause)) continue;
       // raid: a phase trigger that pays off only if you attacked reads the attack (Michelangelo)
-      if (/^at the beginning of/.test(clause)) { if (/if you attacked/.test(line)) out.push({ event: "attack", filter: [], weight: 1 }); continue; }
+      // a phase trigger that counts this turn's deaths reads the deck's deaths (Mahadi: a Treasure for each creature that died)
+      if (/^at the beginning of/.test(clause)) {
+        if (/if you attacked/.test(line)) out.push({ event: "attack", filter: [], weight: 1 });
+        else if (/\b(?:for each|number of) (?:creatures?|nontoken creatures?) (?:that )?died this turn|if a creature died this turn/.test(line)) out.push({ event: "dies", filter: [], weight: 1 });
+        continue;
+      }
       if (/opponent/.test(clause.split(/ you control| you cast/)[0]) && !/you control/.test(clause)) continue;
       // the subject is only this card ("whenever ~ attacks", "whenever ~ enters or attacks"): it reads its own action
       const subject = (/^whenever (.*?) (?:you control )?(?:enters?|attacks?|deals?|dies|becomes)\b/.exec(clause) || [])[1] || "";
       if (/^~$|^~ or (?:~|it)$/.test(subject.trim()) || /^(?:~|equipped creature|enchanted creature)$/.test(subject.trim())) continue;
       const needsCounter = /with (?:a|one or more) (?:\+1\/\+1 )?counters? on (?:it|them)/.test(clause);
       let m;
-      if ((m = /^whenever (.*?) (?:you control )?enters?\b/.exec(clause)) && !/\bland\b/.test(m[1])) out.push({ event: /\btokens?\b/.test(m[1]) ? "token" : "enter", filter: machineWords(m[1].replace(/~ or /, "")), weight: 1, needsCounter });
+      if (/^whenever you face a dilemma/.test(clause)) out.push({ event: "modal", filter: [], weight: 1 });
+      else if ((m = /^whenever (.*?) (?:you control )?enters?\b/.exec(clause)) && !/\bland\b/.test(m[1])) out.push({ event: /\btokens?\b/.test(m[1]) ? "token" : "enter", filter: machineWords(m[1].replace(/~ or /, "")), weight: 1, needsCounter });
       else if (/landfall|whenever (?:a|one or more) lands? (?:you control )?enters?/.test(line)) out.push({ event: "landfall", filter: [], weight: 1 });
       else if (/whenever you create (?:one or more |a )?tokens?/.test(clause)) out.push({ event: "token", filter: [], weight: 1 });
       else if ((m = /^whenever (.*?) (?:you control )?(?:attacks?|deals? combat damage)/.exec(clause))) out.push({ event: "attack", filter: machineWords(m[1].replace(/~ or /, "").replace(/with .* on (?:it|them)/, "")), weight: /^whenever ~ (?:attacks|deals)/.test(clause) ? 0.5 : 1, needsCounter });
       else if (/^whenever you attack/.test(clause)) out.push({ event: "attack", filter: [], weight: 1 });
       // "a creature dealt damage by ~ this turn dies" (Sengir Vampire) reads what this card kills, not the deck's deaths
       else if ((m = /^whenever (.*?) (?:you control )?dies\b/.exec(clause))) { if (!/dealt damage by ~/.test(m[1])) out.push({ event: "dies", filter: machineWords(m[1]), weight: 1 }); }
-      else if (/^whenever you sacrifice/.test(clause)) out.push({ event: "sacrifice", filter: [], weight: 1 });
+      // what gets sacrificed matters too: fodder that returns by itself is sacrificed again and again
+      else if (/^whenever you sacrifice/.test(clause)) { out.push({ event: "sacrifice", filter: [], weight: 1 }); out.push({ event: "dies", filter: [], weight: 0.5 }); }
+      // any player's sacrifice: your outlets and the edicts you cast on opponents both set it off (Fumulus)
+      else if (/^whenever (?:a player|an opponent|one or more players) sacrifices?/.test(clause)) { out.push({ event: "sacrifice", filter: [], weight: 1 }); out.push({ event: "edict", filter: [], weight: 1 }); out.push({ event: "dies", filter: [], weight: 0.5 }); }
       else if (/^whenever you gain life/.test(clause)) out.push({ event: "lifegain", filter: [], weight: 1 });
       else if (/^whenever you draw/.test(clause)) out.push({ event: "draw", filter: [], weight: 1 });
       else if (/^whenever you discard/.test(clause)) out.push({ event: "discard", filter: [], weight: 1 });
@@ -183,6 +201,9 @@ function machineConsumes(card) {
       // payoffs that read board state other cards make
       if (/with (?:a |one or more )?(?:\+1\/\+1 )?counters? on (?:it|them)/.test(line) && /you control/.test(line)) out.push({ event: "counter", filter: [], weight: 1 });
       if (/\b(?:creature )?tokens you control (?:get|have)/.test(line)) out.push({ event: "token", filter: [], weight: 1 });
+      // a static anthem for your creatures pays per body, and tokens are the bodies a deck makes in numbers (King Darien:
+      // the machine read him as consuming nothing, so cheap token makers lost to cards that read his counters)
+      else if (ab.kind !== "spell" && /\b(?:other )?creatures you control get \+\d+\/\+\d+/.test(line) && !/until end of turn/.test(line)) out.push({ event: "token", filter: [], weight: 1 });
       // an ability paid by tapping other permanents of a type needs that type in the deck (Crackling Perimeter: Gates)
       let tm;
       if (ab.kind === "activated" && (tm = /^tap (?:an|two|three|x) untapped (\w+?)s? you control\b/.exec(line)) && !["creature", "artifact"].includes(tm[1])) out.push({ event: "enter", filter: [tm[1]], weight: 1 });
