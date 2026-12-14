@@ -631,25 +631,7 @@ function buildDeckFromScoredPool(
     // 4.1-5.2 cards in hand at the wipe against 3.1-3.9 for builder decks). Machine builds keep a larger draw share.
     const machineMode = typeof getMachineProfile === "function" && options.webLinks !== false;
     const PC_MACHINE_EXTRA_DRAW = 3;
-    // A commander that pays per body (an anthem, "whenever you create a token", "attack with three or more") wants bodies
-    // down early, and a go-wide curve is low enough to need little ramp (Seth: draw and removal over ramp; curve before
-    // ramp). Three ramp slots go back to the plan. King Darien 2026-12-12: Machine Build ran ramp 6 against 3 and lost
-    // 1-2 mana token makers 22 -> 16; goldfish engine triggers by turn 8 20.2 -> 15.1, anthem damage by turn 8 19.9 -> 14.8.
-    const PC_PER_BODY_RAMP_CUT = 3;
-    const perBody = machineMode && commanderNames.some((n) => {
-      const c = allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)));
-      return c && getMachineProfile(c).consumes.some((need) => need.event === "token" || (need.event === "attack" && need.filter.includes("least")) || (need.event === "enter" && need.filter.includes("creature")))
-        || /\battack with (?:two|three|four|five) or more creatures\b|\bcreatures you control have total power\b/.test(getCardText(c));
-    });
-    // Ramp scales with what the deck has to reach (Seth: compensate with the curve; draw and removal over ramp): a 5-mana
-    // commander in a 2.7-curve deck ran 9 rocks and land-fetch artifacts (Fumulus 2026-12-12). Cap: 2 + (commander mana value - 3),
-    // at least 2; a deck with bigger needs still reaches its target through plan cards that make mana.
-    const cmdCmc = Math.max(0, ...commanderNames.map((n) => Number((allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n))) || {}).cmc) || 0));
-    const PC_RAMP_CAP = Math.max(2, 2 + cmdCmc - 3);
-    const roleTarget = (role) => {
-      const base = Number(plan.roleBuckets[role]?.target || 0) + (machineMode && role === "draw" ? PC_MACHINE_EXTRA_DRAW : 0) - (perBody && role === "ramp" ? PC_PER_BODY_RAMP_CUT : 0);
-      return Math.max(0, role === "ramp" && machineMode ? Math.min(base, PC_RAMP_CAP) : base);
-    };
+    const roleTarget = (role) => Number(plan.roleBuckets[role]?.target || 0) + (machineMode && role === "draw" ? PC_MACHINE_EXTRA_DRAW : 0);
     const allPools = [scoredNonlands, themeFallbackPool, genericFallbackPool];
     const sourceOf = (card) => (scoredNonlands.includes(card) ? "edhrec" : offPlanSupportPool.includes(card) ? "support-offplan" : getFallbackSource(card));
     const rolesOf = (card) => {
@@ -738,56 +720,6 @@ function buildDeckFromScoredPool(
       }
       return best;
     };
-    // Loop Build (loop-deck.js): one fill by shortage across the commander's loop and the support parts, in place of the
-    // plan-then-support steps below; those steps and step 3 still top up whatever the loop fill leaves.
-    // On by default since 2026-12-12 (goldfish on 10 held-out commanders: damage by turn 8 50.7 against 43.3 for the
-    // previous builder and 42.8 for the original upstream app; quick duels 6/8 against 4/8). Off: options.loopBuild === false
-    // or window.BTB_LOOP === false; the Machine Build toggle off still gives the role-and-type builder.
-    const LOOP = webOn && typeof createLoopModel === "function" && options.loopBuild !== false && !(typeof window !== "undefined" && window.BTB_LOOP === false);
-    if (LOOP) {
-      const srcOf = (card) => getRedundancySource(card) || null;
-      const cmdSrcs = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);
-      const cmdCmc = Math.max(0, ...cmdSrcs.map((c) => Number(c.cmc) || 0));
-      const model = createLoopModel(cmdSrcs, loopSupportParts(roleTarget, cmdCmc, creatureTarget));
-      const infoCache = new Map();
-      const infoOf = (card) => {
-        if (infoCache.has(card)) return infoCache.get(card);
-        const src = srcOf(card);
-        const roles = rolesOf(card);
-        let quality = null;
-        if (src && typeof removalKind === "function") {
-          // a role card's quality scales its share of the part (a loot is a weak draw, Doom Blade a full removal)
-          const q = [];
-          if (roles.includes("removal")) q.push(Math.max(REMOVAL_QUALITY[removalKind(src)] || 0, /\bsacrifices? (?:a|an|two)\b/.test(getCardText(src)) ? 2 : 0) / 3);
-          if (roles.includes("draw")) q.push(pcDrawQuality(src) / DRAW_QUALITY.engine);
-          if (roles.includes("ramp")) q.push(pcRampQuality(src) / 4);
-          if (q.length) quality = Math.max(0.25, Math.max(...q));
-        }
-        const info = { roles, quality, creature: isCreatureCard(card) };
-        infoCache.set(card, info);
-        return info;
-      };
-      for (const d of deck) loopAddMember(model, srcOf(d), false, infoOf(d));
-      const loopPool = [...allPools.flat(), ...offPlanSupportPool];
-      while (deck.length < targetNonlandCount) {
-        let best = null, bestScore = -Infinity;
-        for (const card of loopPool) {
-          const key = normalizeCardName(card.name);
-          if (usedNames.has(key) || commanderKeys.has(key)) continue;
-          const s = loopGain(model, srcOf(card), infoOf(card))
-            + Number(card.score || 0) / LOOP_SCORE_DIV
-            - getRedundancyPenalty(card.redundancyKeys, redundancyCounts) / 10
-            - (curveHasRoom(curvePlan, curveCmcOf(card), card) ? 0 : LOOP_OVER_CAP);
-          if (s > bestScore) { best = card; bestScore = s; }
-        }
-        if (!best || !addCard(best, sourceOf(best))) break;
-        loopAddMember(model, srcOf(best), false, infoOf(best));
-        webAdd(best);
-        if (typeof window !== "undefined" && window.__btbTrace) window.__btbTrace.push({ name: best.name, phase: "loop", score: +bestScore.toFixed(2) });
-      }
-      if (typeof window !== "undefined") window.__btbLoopReport = loopReport(model);
-      planned = planSlots;
-    }
     while (planned < planSlots) {
       const creatureShort = Math.max(0, creatureTarget - deck.filter(isCreatureCard).length) >= planSlots - planned;
       const best = pickPlanCard(creatureShort, false);
@@ -852,8 +784,6 @@ function buildDeckFromScoredPool(
         // Draw that the deck's own machine sets off (an attack or token trigger that draws) refills the hand while the
         // engine runs, the TMNT and Picard pattern; standalone draw does not grow with the deck.
         if (role === "draw" && webOn && source) adjusted += Math.min(12, webGainOf(source)) * 1.5;
-        // removal that also feeds the machine (an edict for a commander that reads any player's sacrifice) is two jobs in one slot
-        if (role === "removal" && webOn && source) adjusted += Math.min(12, webGainOf(source)) * 1.5;
         if (role === "ramp" && source && isLandRamp(source)) adjusted += 3;
         if (adjusted > bestScore) { best = card; bestScore = adjusted; }
       }
