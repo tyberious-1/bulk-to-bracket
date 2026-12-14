@@ -166,8 +166,10 @@ function machineConsumes(card) {
       else if ((m = /^whenever (.*?) (?:you control )?enters?\b/.exec(clause)) && !/\bland\b/.test(m[1])) out.push({ event: /\btokens?\b/.test(m[1]) ? "token" : "enter", filter: machineWords(m[1].replace(/~ or /, "")), weight: 1, needsCounter });
       else if (/landfall|whenever (?:a|one or more) lands? (?:you control )?enters?/.test(line)) out.push({ event: "landfall", filter: [], weight: 1 });
       else if (/whenever you create (?:one or more |a )?tokens?/.test(clause)) out.push({ event: "token", filter: [], weight: 1 });
-      else if ((m = /^whenever (.*?) (?:you control )?(?:attacks?|deals? combat damage)/.exec(clause))) out.push({ event: "attack", filter: machineWords(m[1].replace(/~ or /, "").replace(/with .* on (?:it|them)/, "")), weight: /^whenever ~ (?:attacks|deals)/.test(clause) ? 0.5 : 1, needsCounter });
+      // "whenever you attack" before the subject read: that regex took "you" as a creature word no card makes, so 18 of
+      // 657 commanders (Ghalta and Mavren, Kirk, Worf...) read their attack need as fed by nothing (2026-12-14)
       else if (/^whenever you attack/.test(clause)) out.push({ event: "attack", filter: [], weight: 1 });
+      else if ((m = /^whenever (.*?) (?:you control )?(?:attacks?|deals? combat damage)/.exec(clause))) out.push({ event: "attack", filter: machineWords(m[1].replace(/~ or /, "").replace(/with .* on (?:it|them)/, "")), weight: /^whenever ~ (?:attacks|deals)/.test(clause) ? 0.5 : 1, needsCounter });
       // "a creature dealt damage by ~ this turn dies" (Sengir Vampire) reads what this card kills, not the deck's deaths
       else if ((m = /^whenever (.*?) (?:you control )?dies\b/.exec(clause))) { if (!/dealt damage by ~/.test(m[1])) out.push({ event: "dies", filter: machineWords(m[1]), weight: 1 }); }
       // what gets sacrificed matters too: fodder that returns by itself is sacrificed again and again
