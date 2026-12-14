@@ -101,6 +101,15 @@ function loopGain(model, src, info) {
   return g;
 }
 
+// A floor part still under its target (removal): the deck takes it outside the curve, as the role-and-type builder did
+// (2026-12-14: the floor alone moved interaction 9.4 -> 11.1 of a 12 target; a pick below target gains floorImp x quality,
+// about 2-3, and a card past its mana band's cap costs LOOP_OVER_CAP 3, so removal lost wherever loop cards filled its band).
+function loopFloorShort(model, src, info) {
+  if (!info) return false;
+  for (const s of model.support) if (s.floorImp && s.fed < s.target && loopFeeds(src, s, info)) return true;
+  return false;
+}
+
 // The weakest parts, in words: the commander's needs and the needs of the cards feeding them, then support.
 function loopReport(model) {
   const rows = [];
