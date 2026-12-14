@@ -38,10 +38,7 @@ function loopSat(fed, target) {
 function loopSupportParts(roleTarget, commanderCmc, creatureTarget) {
   const ramp = Math.max(1, Math.min(6, Math.round(commanderCmc) - 2));
   return [
-    // floor (2026-12-14): below its target, removal's shortage counts as much as a commander need. Plan cards outbid it at
-    // 1.4 (removal short in 69% of 659 Loop decks, 2.4 fewer interaction cards than the old builder), and in 1,314 duels
-    // decks with 15+ removal hit a commander, biggest creature or artifact/enchantment 0.48 times a game vs 0.16 at 0-8.
-    { kind: "role", role: "removal", fed: 0, target: Math.max(6, roleTarget("removal")), imp: 1.4, floorImp: LOOP_CMD_IMP, label: "removal" },
+    { kind: "role", role: "removal", fed: 0, target: Math.max(6, roleTarget("removal")), imp: 1.4, label: "removal" },
     { kind: "role", role: "draw", fed: 0, target: Math.max(6, roleTarget("draw")), imp: 1.2, label: "card draw" },
     { kind: "role", role: "wipe", fed: 0, target: Math.min(2, roleTarget("wipe")), imp: 0.8, label: "wipes" },
     { kind: "role", role: "ramp", fed: 0, target: ramp, imp: 1, label: "ramp" },
@@ -87,12 +84,7 @@ function loopAddMember(model, src, isCommander, info) {
 function loopGain(model, src, info) {
   let g = 0;
   if (src) for (const n of model.needs) { const f = loopFeed(machineFeeds(src, n.need)); if (f) g += (loopSat(n.fed + f, n.target) - loopSat(n.fed, n.target)) * n.imp; }
-  if (info) for (const s of model.support) {
-    const f = loopFeeds(src, s, info);
-    if (!f) continue;
-    const below = Math.max(0, Math.min(s.fed + f, s.target) - s.fed);
-    g += (loopSat(s.fed + f, s.target) - loopSat(s.fed, s.target) - below) * s.imp + below * (s.floorImp || s.imp);
-  }
+  if (info) for (const s of model.support) { const f = loopFeeds(src, s, info); if (f) g += (loopSat(s.fed + f, s.target) - loopSat(s.fed, s.target)) * s.imp; }
   if (src) for (const need of getMachineProfile(src).consumes) {
     let fed = 0;
     for (const m of model.members) fed += loopFeed(machineFeeds(m, need));
