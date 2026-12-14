@@ -33,6 +33,7 @@ user-facing project description.
 | running or recording an experiment, judging a measure (goldfish, pods) | `.claude/skills/btb-deckcraft/SKILL.md` (lessons + method; entries in `dev/docs/deckcraft/`) |
 | judging a build, designing a reader, link or weight | `.claude/skills/btb-deck-thinking/SKILL.md` (and the lab notebook skill `.claude/skills/btb-deckcraft/SKILL.md`) |
 | a rules question (stack, triggers, timing) | `.claude/skills/btb-mtg-rules/SKILL.md` |
+| writing ANY new tool or reader (log, goldfish, deck) | `dev/tools/TOOLS.md` first (one line per tool; regenerate with `node dev/tools/tools_index.js`) |
 
 ## Autonomy in this repo
 

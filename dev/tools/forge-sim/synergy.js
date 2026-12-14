@@ -12,8 +12,12 @@
 //   dead       share of games with 0-1 nonland triggers all game
 // Rounds count each player's turn as one (Forge's turn number / players). Commander = the deck's name in the log.
 const fs = require("fs");
-const logs = process.argv.slice(2);
-if (!logs.length) { console.error("usage: node synergy.js <log>..."); process.exit(1); }
+// --pool <label> --keep <regex> (2026-12-13): pool every deck whose name does not match <regex> under <label>, for runs of
+// many commanders with one game each (the 665-commander duels); spread is then across commanders, not one deck's games.
+const logs = [];
+let pool = null, keep = null;
+for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a === "--pool") pool = process.argv[++i]; else if (a === "--keep") keep = new RegExp(process.argv[++i]); else logs.push(a); }
+if (!logs.length) { console.error("usage: node synergy.js <log>... [--pool <label> --keep <regex>]"); process.exit(1); }
 const short = (s) => s.replace(/ [A-Z#\d]$/, "").split(",")[0];
 const decks = {};
 for (const f of logs) {
@@ -36,7 +40,8 @@ for (const f of logs) {
       }
     }
     for (const [name, p] of Object.entries(per)) {
-      const d = (decks[short(name)] = decks[short(name)] || []);
+      const key = pool && !(keep && keep.test(name)) ? pool : short(name);
+      const d = (decks[key] = decks[key] || []);
       d.push(p);
     }
   }

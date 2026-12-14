@@ -1,0 +1,31 @@
+# 30 screened commanders (top 150 by EDHREC deck count, owned). rank | name | what the deck should do
+2 | Lathril, Blade of the Elves | Elves go wide, Lathril hits make Elf tokens, tap ten Elves to drain
+6 | Arabella, Abandoned Doll | many power-2-or-less creatures; each attack drains X
+7 | Ragost, Deft Gastronaut | artifacts become Food; sacrifice them to ping for 3
+8 | Hope Estheim | gain life each turn; end step mills opponents by that much
+9 | Eriette of the Charmed Apple | Auras on opponents' creatures; end step drains per enchanted creature
+13 | Fynn, the Fangbearer | deathtouch creatures connect for 2 poison each
+15 | Doran, Besieged by Time | high-toughness creatures, cheaper, pump on attack/block
+20 | Shelob, Child of Ungoliant | Spiders with deathtouch; creatures they kill become Food copies
+21 | Sokka, Tenacious Tactician | noncreature spells make Ally tokens; Allies get menace and prowess
+23 | Ziatora, the Incinerator | sacrifice a big creature each end step for damage and Treasure
+27 | Tannuk, Memorial Ensign | landfall pings each opponent, second landfall draws
+29 | Queza, Augur of Agonies | draw extra cards; each draw drains 1
+30 | Tatyova, Benthic Druid | extra land drops; each land gains 1 and draws
+31 | Dina, Soul Steeper | repeat lifegain drains each opponent; sacrifice outlet
+33 | The Mycotyrant | Fungi/Saproling tokens grow it; mill to make more
+34 | Omnath, Locus of Rage | landfall makes 5/5 Elementals; their deaths deal 3
+39 | Strefan, Maurer Progenitor | opponents lose life -> Blood; Vampires cheated in on attack
+47 | Jhoira, Weatherlight Captain | historic spells (artifacts, legends) draw a card each
+51 | Talrand, Sky Summoner | instants and sorceries make 2/2 flying Drakes
+54 | Greasefang, Okiba Boss | Vehicles in the graveyard come back each combat
+60 | Hapatra, Vizier of Poisons | -1/-1 counters make deathtouch Snakes
+61 | Karlov of the Ghost Council | lifegain grows Karlov; spend counters to exile creatures
+65 | Gonti, Night Minister | creatures connect to steal cards; Treasure to cast them
+72 | Syr Vondam, Sunstar Exemplar | creatures die -> Vondam grows and gains life (aristocrats)
+82 | Lonis, Cryptozoologist | nontoken creatures enter -> Clues; crack Clues to steal
+88 | Bruenor Battlehammer | Equipment, free equips, +2/+0 per Equipment
+97 | Cadira, Caller of the Small | tokens; each Cadira hit doubles tokens as Rabbits
+113 | God-Eternal Oketra | every creature spell makes a 4/4 Zombie
+125 | Fumulus, the Infestation | sacrifices make flying Insects; Insects drain
+130 | Sethron, Hurloon General | Minotaurs enter -> more Minotaurs; pump with menace
