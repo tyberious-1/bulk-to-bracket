@@ -40,9 +40,14 @@ setsid bash $H/pool.sh $H/jobs_CLOOP.txt 4 $H/prog_CLOOP.txt &
 ```
 then `bash $H/summarize.sh CLOOP`.
 
-GO_R2: NO (2026-12-14 07:50: the change missed its goldfish prediction and was dropped; skip R2, go to R3 after R1)
+GO_R2: GO (2026-12-14 08:05, Seth's new goal: judge this change in pods; the 30 CLOOP_ decks are in decks/)
 
-## R3 (if R2 is WAIT or done): old-builder decks in the same pods
+## R2 runs right after R1 (or alongside it if you have free slots).
+
+## R4 (only if `GO_R4` says GO): a second change, flexible removal; same steps as R2 with prefix FLOOP
+GO_R4: WAIT
+
+## R3 (last, only if time is left after R1, R2 and R4): old-builder decks in the same pods
 ```bash
 setsid bash $H/pool.sh $H/jobs_AMAIN.txt 4 $H/prog_AMAIN.txt &
 ```
