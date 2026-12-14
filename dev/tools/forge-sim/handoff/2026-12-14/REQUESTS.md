@@ -45,7 +45,7 @@ GO_R2: GO (2026-12-14 08:05, Seth's new goal: judge this change in pods; the 30 
 ## R2 runs right after R1 (or alongside it if you have free slots).
 
 ## R4 (only if `GO_R4` says GO): a second change, flexible removal; same steps as R2 with prefix FLOOP
-GO_R4: WAIT
+GO_R4: NO (step 3 skipped before building: the Loop already has the flexible removal; run R3 after R2)
 
 ## R3 (last, only if time is left after R1, R2 and R4): old-builder decks in the same pods
 ```bash
