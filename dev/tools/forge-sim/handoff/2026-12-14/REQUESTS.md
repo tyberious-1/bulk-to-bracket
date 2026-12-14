@@ -40,7 +40,7 @@ setsid bash $H/pool.sh $H/jobs_CLOOP.txt 4 $H/prog_CLOOP.txt &
 ```
 then `bash $H/summarize.sh CLOOP`.
 
-GO_R2: WAIT
+GO_R2: NO (2026-12-14 07:50: the change missed its goldfish prediction and was dropped; skip R2, go to R3 after R1)
 
 ## R3 (if R2 is WAIT or done): old-builder decks in the same pods
 ```bash
