@@ -777,7 +777,7 @@ function buildDeckFromScoredPool(
           const s = loopGain(model, srcOf(card), infoOf(card))
             + Number(card.score || 0) / LOOP_SCORE_DIV
             - getRedundancyPenalty(card.redundancyKeys, redundancyCounts) / 10
-            - (curveHasRoom(curvePlan, curveCmcOf(card), card) || loopFloorShort(model, srcOf(card), infoOf(card)) ? 0 : LOOP_OVER_CAP);
+            - (curveHasRoom(curvePlan, curveCmcOf(card), card) ? 0 : LOOP_OVER_CAP);
           if (s > bestScore) { best = card; bestScore = s; }
         }
         if (!best || !addCard(best, sourceOf(best))) break;
