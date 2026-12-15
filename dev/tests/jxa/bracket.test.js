@@ -50,5 +50,26 @@ runSuite("bracket", {
     const result = generateWarnings(deck, [], bracketInfo);
     assertTrue(Array.isArray(result.warnings), "expected warnings to be an array");
     assertTrue(result.warnings.includes("Ramp count is on the low side."), "expected the pre-existing ramp warning to still fire");
+  },
+
+  // Commander update of 2026-12-14: renamed brackets, new Game Changer caps and the fast-mana rule.
+  "bracket labels use the 2026-12-14 names": function () {
+    assertEqual(getBracketLabel(2), "Bracket 2 — Battlecruiser");
+    assertEqual(getBracketLabel(3), "Bracket 3 — Clash");
+    assertEqual(getBracketLabel(4), "Bracket 4 — High-Power");
+    assertEqual(getBracketLabel(5), "Bracket 5 — Unlimited");
+  },
+
+  "game changer caps and fast mana set the bracket (2026-12-14 rules)": function () {
+    const card = (name) => ({ name, type: "Sorcery", source: "edhrec", role: "synergy", cmc: 3 });
+    const filler = Array.from({ length: 20 }, (_, i) => card(`Filler ${i}`));
+    const bracketOf = (names) => estimateDeckBracket([...names.map(card), ...filler], [], ["B"], "Test Commander").bracket;
+    assertEqual(bracketOf(["Consecrated Sphinx"]), 2, "Consecrated Sphinx left the list");
+    assertEqual(bracketOf(["Demonic Tutor", "Rhystic Study"]), 3, "two plain game changers are Clash");
+    assertEqual(bracketOf(["Mox Opal"]), 4, "a fast-mana game changer is not allowed at Clash");
+    assertEqual(bracketOf(["Demonic Tutor", "Rhystic Study", "Necropotence", "Entomb"]), 4, "four game changers");
+    assertEqual(bracketOf(["Demonic Tutor", "Rhystic Study", "Necropotence", "Entomb", "Griselbrand", "Mana Drain", "Tainted Pact"]), 5, "seven game changers");
+    assertEqual(bracketOf(["Mox Opal", "Mox Amber", "Ancient Tomb", "Gemstone Caverns"]), 5, "four fast-mana game changers");
+    assertEqual(bracketOf(["Armageddon"]), 5, "mass land denial is only allowed at Unlimited");
   }
 });

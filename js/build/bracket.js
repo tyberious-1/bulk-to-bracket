@@ -11,10 +11,10 @@
 function getBracketLabel(bracket) {
   const labels = {
     1: "Bracket 1 — Exhibition",
-    2: "Bracket 2 — Core",
-    3: "Bracket 3 — Upgraded",
-    4: "Bracket 4 — Optimized",
-    5: "Bracket 5 — cEDH"
+    2: "Bracket 2 — Battlecruiser",
+    3: "Bracket 3 — Clash",
+    4: "Bracket 4 — High-Power",
+    5: "Bracket 5 — Unlimited"
   };
   return labels[bracket] || "Unknown";
 }
@@ -99,7 +99,7 @@ function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNa
   // weighted score. Brackets 1 and 2 are defined by what a deck does NOT do,
   // so a sum of desirable-deck qualities can only drift from them: the support
   // package this builder deliberately fills used to contribute 7.45 of a 8.95
-  // total, which read every honest Core deck as Optimized.
+  // total, which read every honest Bracket 2 deck as Bracket 4.
   const gates = [];
   let bracket = 2;
 
@@ -108,17 +108,23 @@ function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNa
     gates.push(reason);
   }
 
-  // Nothing below 4 may run mass land denial or chain extra turns, and a
-  // two-card infinite combo is allowed at 3 only when it cannot come online
-  // early. Nothing in the card data says when a combo assembles, so any pair
-  // is treated as the stricter case.
-  if (massLandDenialCount > 0) requireAtLeast(4, `mass land denial: ${massLandDenialCount}`);
-  if (extraTurnCount >= 2) requireAtLeast(4, `extra turns that can chain: ${extraTurnCount}`);
+  // Brackets as of the 2026-12-14 update: 1-3 allow no intent to take more
+  // than one extra turn and no two-card combos (4 does); 1-4 allow no mass land
+  // denial (only 5, Unlimited, does). Game Changers: none at 1-2, up to three
+  // at 3 with no fast-mana ones, up to six at 4 with at most three fast mana;
+  // past that is 5. Any combo pair counts, since the card data cannot say when
+  // it assembles.
+  const fastManaGameChangerCount = gameChangers.filter((name) => GAME_CHANGER_FAST_MANA.has(normalizeCardName(name))).length;
+  if (massLandDenialCount > 0) requireAtLeast(5, `mass land denial: ${massLandDenialCount}`);
+  if (extraTurnCount >= 2) requireAtLeast(4, `more than one extra turn: ${extraTurnCount}`);
   if (compactComboCount >= 2) requireAtLeast(4, `two-card combo pieces: ${compactComboCount}`);
-  if (gameChangerCount > 3) requireAtLeast(4, `more than three game changers: ${gameChangerCount}`);
+  if (gameChangerCount > 6) requireAtLeast(5, `more than six game changers: ${gameChangerCount}`);
+  else if (fastManaGameChangerCount > 3) requireAtLeast(5, `more than three fast-mana game changers: ${fastManaGameChangerCount}`);
+  else if (gameChangerCount > 3) requireAtLeast(4, `more than three game changers: ${gameChangerCount}`);
+  else if (fastManaGameChangerCount > 0) requireAtLeast(4, `fast-mana game changers: ${fastManaGameChangerCount}`);
   else if (gameChangerCount > 0) requireAtLeast(3, `game changers: ${gameChangerCount}`);
 
-  // Core expects few tutors; past a handful the deck is playing a different
+  // Bracket 2 expects few tutors; past a handful the deck is playing a different
   // game even with no Game Changer in it. Most of the named tutors are
   // themselves Game Changers and were counted above, so in practice this fires
   // only for the handful that are not -- Diabolic Intent, Eladamri's Call,
@@ -137,8 +143,8 @@ function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNa
     gates.push("no accelerants, tutors or combos, and a slow curve");
   }
 
-  // Bracket 5 is never assigned here: cEDH is a statement about the table a
-  // deck is built for, and no card list settles it.
+  // Bracket 5 (Unlimited, which includes cEDH) is assigned only by the card
+  // limits above; whether a deck is built for a cEDH table is not in the cards.
 
   // Kept for the build log and for ordering two decks that land in the same
   // bracket. It decides nothing, and it ignores the support package.
