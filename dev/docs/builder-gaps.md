@@ -62,6 +62,7 @@ have parents and children, so a parent must include its children (`removal` itse
 | T8 | Small EDHREC themes are never offered: only the top 12 pages with 20 or more decks are read. Weenies (15 decks) and Attack Triggers (5) for Tetsuko | R |
 | T9 | Text typed as a custom plan is matched against theme names and creature types only. An unknown word shows 0 owned cards but can still be built, and then steers nothing | R |
 | T10 | A failed Scryfall lookup returns an empty list with no retry and no message, so the same deck can build differently | R |
+| T11 | Live page, one commander (Kaza, 7 builds 30 s apart): no lookup failed, but 13 of the 14 tag names tried per build do not exist on Scryfall (404): the app guesses names such as `spellslinger-matters`. Back-to-back builds had 71 of 98 lookups fail, yet gave the same decks | M, one commander |
 
 **A commander is a card, so the same tags should read it (Seth, 2026-12-16).** M: 622 of 629 owned commanders carry a useful tag and 603 carry
 three or more (median 7), as do 434 and 415 of the 441 the Loop reads nothing from. Tetsuko: `synergy-1-1`, `synergy-low-power`, `gives-unblockable`.
