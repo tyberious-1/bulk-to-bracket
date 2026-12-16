@@ -24,7 +24,7 @@ user-facing project description.
 |---|---|
 | a `js/` file's place, load order, legality, format switch, tabs, API, CSV | `.claude/skills/btb-architecture/SKILL.md` |
 | `js/build/deck.js`, `loop-deck.js`, `machine.js`, `type-plan.js`, the Loop Build (default), themes and plans, ties, build modes | `.claude/skills/btb-build-pipeline/SKILL.md` |
-| what the builder cannot do yet, open design conflicts | `dev/docs/builder-gaps.md` (read before explaining or fixing a build) |
+| what the builder cannot do yet, open design conflicts | `dev/docs/builder-gaps.md` (read before explaining or fixing a build); proposed fixes in `dev/docs/builder-fix-plan.md` (not approved yet) |
 | `engines.js`, `abilities.js`, center links or weights, events, vehicles | `.claude/skills/btb-center-reader/SKILL.md` |
 | `archetypes.js`, `terms.js`, `bottom-up-deck.js`, Bottom-Up tab | `.claude/skills/btb-bottom-up/SKILL.md` |
 | Collection Analytics tab, `collection-summary.js`, `role-reading.js` | `.claude/skills/btb-analytics-tab/SKILL.md` |

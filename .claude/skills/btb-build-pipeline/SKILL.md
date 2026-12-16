@@ -39,8 +39,9 @@ Skipped on this path: Phases -1 to 4 and 6. A change to them does not reach a de
 - **It does not read most commanders.** `machineConsumes` reads event chains (enter, dies, token, counter, cast, landfall, discard...).
   It skips the commander's own attack, hit, enter and upkeep triggers, most static text, tap abilities and cost cuts. Then there is
   no commander need and **no warning**. Check with `machineConsumes(card)` before you explain a build.
-- **It does not build toward the picked theme.** The theme changes the pool and `card.score` only. A pick changes about 24 of 60 cards
-  but adds about 3 that Scryfall tags for the theme.
+- **It does not build toward the picked theme.** The theme changes the pool and `card.score` only. On the live page (40 random
+  commanders) a pick changes 16 cards and adds about 4 fitting ones; the Loop has the rest in its pool and passes them over.
+  Proposed fix: `dev/docs/builder-fix-plan.md`.
 - **It does not know what a theme word means.** Plans join EDHREC themes by shared cards (10% overlap), not by sense. Before you repeat
   a plan name to Seth, check that each word fits the commander's text.
 - **It does not check the finished deck against its plan.** `loopReport` goes to `window.__btbLoopReport`; the page never shows it.

@@ -7,6 +7,8 @@ From a read of the code on `main`, 2026-12-16, at Seth's request. Nothing in `js
 Builds were the 12 single-commander sample builds, offline. The offline harness has no EDHREC theme pages and no Scryfall tag
 lookups, so in the live app a picked theme may steer more than shown here. Theme effect in the live app: not checked.
 
+**Live results and the fix plan (2026-12-16): `dev/docs/builder-fix-plan.md`.** Where the two differ, trust the plan: its builds ran on the live page.
+
 ## The main finding
 
 The app has three readers of the commander, and the default builder uses one that understands fewer than a third of them.
@@ -58,7 +60,10 @@ have parents and children, so a parent must include its children (`removal` itse
 | T4 | Some themes match no card at all: aggro, combo, midrange, ramp, weenies, big mana, stompy, tempo, good stuff. Picking Aggro still changes 22 cards for Fynn and 29 for Strefan, though the app recognizes no card as Aggro | M |
 | T5 | Some themes match so much they say little: spellslinger 27% of owned cards (any instant or sorcery), ETB 22%, toughness matters 19%, tokens 13% | M |
 | T6 | 58 of 98 theme names tried find a Scryfall tag by simple name matching; 40 do not. A few of the 40 are only named differently (self mill, +1/+1 counters). Others are strategies with no tag (aggro, combo, midrange). Matches were by name; only their size was checked, not their meaning | M |
-| T7 | Picking a theme changes 24 of about 60 cards on average, but adds only 3.3 cards that Scryfall tags for that theme. In 14 of 35 picks it added none | M |
+| T7 | Live, 40 random commanders: picking a theme changes 16 cards and adds 4.2 fitting ones (10.6 to 14.8; 24.3 possible). Main cause: the Loop has the cards in its pool but the theme is not one of its needs (13 of 40 decks) | M, live |
+| T12 | 128 of 312 themes read wrong cards (65), no cards (15) or have no tag (48); 75 of 81 typals read correctly | M |
+| T13 | 18 of 31 offered themes picked at random do not match the commander's tags; about 42 are offered per commander, unmarked | M, live |
+| T14 | Cards of a theme from the "Other Themes" list go to the lowest pool: `withFocusThemes` gathers cards only for detected themes and Lockdown | R |
 | T8 | Small EDHREC themes are never offered: only the top 12 pages with 20 or more decks are read. Weenies (15 decks) and Attack Triggers (5) for Tetsuko | R |
 | T9 | Text typed as a custom plan is matched against theme names and creature types only. An unknown word shows 0 owned cards but can still be built, and then steers nothing | R |
 | T10 | A failed Scryfall lookup returns an empty list with no retry and no message, so the same deck can build differently | R |
