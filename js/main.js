@@ -605,9 +605,14 @@ async function performBuildFromContextInner() {
 
   updateProgress(97, "Rendering results...");
   displayDeckSummary(sanitizedFinalDeck, commanders.primary.name, commanders.colors);
-  renderDeckStats(sanitizedFinalDeck, commanders.names.join(" + "), bracketInfo);
-  displayDeckBracket(bracketInfo);
-  displayGameChangers(bracketInfo);
+  // Brackets and Game Changers are regular Commander's system; Pauper Commander has its own rules, so its page shows neither
+  // (Seth 2026-12-15). bracketInfo is still computed: the warnings read its role counts.
+  const showBracket = !isPauperFormat();
+  renderDeckStats(sanitizedFinalDeck, commanders.names.join(" + "), showBracket ? bracketInfo : null);
+  if (showBracket) {
+    displayDeckBracket(bracketInfo);
+    displayGameChangers(bracketInfo);
+  }
   const engineItems = describeEngineEnablers(sanitizedFinalDeck, allOwnedCardData, modePrefs.engineNeeds);
   displayBuildBreakdown(
     sanitizedFinalDeck,
@@ -621,7 +626,7 @@ async function performBuildFromContextInner() {
   renderManaCurve(sanitizedFinalDeck);
   renderTypeBreakdown(sanitizedFinalDeck);
 
-  logMessage(`Estimated ${bracketInfo.label} (score ${bracketInfo.score}).`);
+  if (showBracket) logMessage(`Estimated ${bracketInfo.label} (score ${bracketInfo.score}).`);
   updateProgress(100, "Deck complete!", `${finalDeck.length} cards selected`);
   logMessage("Finished.");
 }

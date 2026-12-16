@@ -72,6 +72,7 @@ INJECT = r"""
       errors,
       exportLines: exportText.split("\n").filter(Boolean).length,
       breakdown: document.getElementById("buildBreakdown").innerText,
+      bracket: [(document.getElementById("deckBracket") || {}).innerText || "", (document.querySelector("#deckStats .mini-badge") || {}).innerText || "", (document.getElementById("deckGameChangers") || {}).innerText || ""].join(" / ").replace(/\s+/g, " ").trim(),
       engineNote: (document.querySelector(".build-breakdown-note") || {}).innerText || null,
       notes: [...document.querySelectorAll(".build-breakdown-note")].map((n) => n.innerText)
     };
@@ -142,6 +143,7 @@ def main():
     if d is None:
         sys.exit("no result: the page did not finish (is Firefox installed?)")
     print("build finished:", d.get("ok"), "| JavaScript errors:", d.get("errors"), "| export lines:", d.get("exportLines"))
+    print("bracket shown:", repr(d.get("bracket")))
     print("engine line:", d.get("engineNote") or "none (this commander has no engine need)")
     for note in d.get("notes") or []:
         print("report note:", note[:300])

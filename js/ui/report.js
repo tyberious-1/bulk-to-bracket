@@ -75,7 +75,7 @@ function renderDeckStats(deck, commanderName, bracketInfo) {
         <div class="eyebrow">Deck Snapshot</div>
         <div class="stat-panel-title">${escapeHtml(commanderName || "Commander Deck")}</div>
       </div>
-      <div class="mini-badge">Bracket ${escapeHtml(String(bracketInfo?.bracket ?? "-"))}</div>
+      ${bracketInfo ? `<div class="mini-badge">Bracket ${escapeHtml(String(bracketInfo.bracket ?? "-"))}</div>` : ""}
     </div>
     <div class="stat-grid">
       <div class="stat-card fade-up"><div class="stat-label">Cards</div><div class="stat-value">${total}</div></div>
