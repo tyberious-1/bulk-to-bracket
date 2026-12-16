@@ -27,9 +27,12 @@
 //   recov  damage turns 7-10 after a wipe at the end of turn 6, over the same turns without it
 //   dead   share of nonland cards cast by turn 10 that did nothing (fired or set off no trigger, dealt no combat damage, made
 //          no mana, cards or tokens, pumped no attacker). conv/nocmd/recov/dead did not track pod wins on 36 decks (2026-12-03)
+// Counters (2026-12-15): charge and +1/+1 counters put by triggers, proliferate, charge and proliferate doublers, station-gated
+// triggers (Inspirit), and charge payoffs (mana, draw, "remove N" abilities, Darksteel Reactor). A counter put on another card is
+// a link. Numbers from before 2026-12-15 are not comparable for counter decks.
 // Colors are modeled: lands and rocks make the colors their scripts name, a fetch land is one tapped basic of any color.
 // Known limits: no commander tax, no blockers, no
-// cost reducers, X spells cast at X = 0, +1/+1 counters other than ETB counters are ignored, one interaction spell per
+// cost reducers, X spells cast at X = 0 (a rock entering with X or kicked charge counters: X = 1), one interaction spell per
 // turn is "cast" with leftover mana (spent on the opponents' turns). Read it as a comparison between decks, not a clock.
 const fs = require("fs");
 const path = require("path");
@@ -110,9 +113,15 @@ function readCard(name) {
     const sub = prop(l, "SubAbility") || prop(l, "Execute");
     if (sub && svars[sub] && depth < 4) out += " || " + chain(svars[sub], depth + 1);
     // a modal spell's modes (Charm: Pinecone Strike, Keep Out) live in SVars too; without this, modal removal read as none
-    if (/\$ Charm\b/.test(l) && depth < 4) for (const ch of prop(l, "Choices").split(",").map((s) => s.trim())) if (svars[ch]) out += " || " + chain(svars[ch], depth + 1);
+    if (/\$ (Charm|GenericChoice)\b/.test(l) && depth < 4) for (const ch of prop(l, "Choices").split(",").map((s) => s.trim())) if (svars[ch]) out += " || " + chain(svars[ch], depth + 1);
     return out;
   };
+  // counters (2026-12-15, Seth: "I like vehicles and spacecraft commanders, we should be able to measure those"; Inspirit's
+  // counter web read as 1.9 links): the PutCounter steps of a chained line, by kind, and where they go
+  const counterSteps = (l) => l.split(" || ").filter((s) => /\$ PutCounter\b/.test(s)).map((s) => ({
+    kind: prop(s, "CounterType"), n: num(prop(s, "CounterNum"), 1), to: /Defined\$ Self/.test(s) || !/Defined\$|ValidTgts\$/.test(s) ? "self" : /Triggered/.test(prop(s, "Defined")) ? "cause" : "target" }));
+  const prolifOf = (l) => (l.match(/\$ Proliferate\b/g) || []).length;
+  const perCharge = (v) => /CardCounters\.CHARGE/.test(svars[v] || "");
   const evasion = kw.some((k) => /^(flying|shadow|horsemanship)$/.test(k)) ? "flying"
     : kw.some((k) => /^(menace|trample|intimidate|fear|skulk)$/.test(k)) || /CantBlockBy|Unblockable/.test(front) ? "evasive" : "";
   const card = {
@@ -155,8 +164,28 @@ function readCard(name) {
   // damage doublers (Raphael: creatures with counters deal double): a replacement effect, read from R: lines
   const dbl = lines.find((r) => r.startsWith("R:") && /Event\$ DamageDone/.test(r) && /DmgTwice|Double/.test(r) && /ValidSource\$ Creature/.test(r));
   card.doubler = dbl ? prop(dbl, "ValidSource") : "";
+  // counter doublers and payoffs (replacement effects and statics)
+  card.chargeDouble = lines.some((r) => r.startsWith("R:") && /Event\$ AddCounter/.test(r) && /ValidCounterType\$ CHARGE/.test(r));
+  card.prolifDouble = lines.some((r) => r.startsWith("R:") && /Event\$ Proliferate/.test(r));
+  const win = lines.find((r) => r.startsWith("T:") && /Mode\$ Always/.test(r) && /counters_GE(\w+)_CHARGE/.test(r) && /WinsGame/.test(chain(r)));
+  if (win) { const v = win.match(/counters_GE(\w+)_CHARGE/)[1]; card.winCharge = /^\d+$/.test(v) ? Number(v) : num((svars[v] || "").replace(/^Number\$/, ""), 20); }
+  // charge counters it enters with; an X or multikicker count is cast at X = 1 (one kick), paying for it
+  const etbC = kw.find((k) => /^etbcounter:charge:/.test(k));
+  if (etbC) {
+    const v = etbC.split(":")[2];
+    card.etbCharge = /^\d+$/.test(v) ? Number(v) : 1;
+    if (!/^\d+$/.test(v)) { const xs = (field(front, "ManaCost").match(/\bX\b/g) || []).length; const kick = kw.find((k) => /^multikicker:/.test(k)); const add = xs || (kick ? num(kick.split(":")[1], 2) : 0); card.generic += add; card.cmc += add; }
+  }
+  // triggers a Spacecraft gains at a station threshold (Inspirit: STATION 1+ the combat trigger) live in SVars behind a static
+  const gated = [];
+  for (const r of lines) {
+    if (!r.startsWith("S:")) continue;
+    const g = r.match(/counters_GE(\d+)_CHARGE/), at = prop(r, "AddTrigger");
+    if (g && at && svars[at] && /AffectedDefined\$ Self/.test(r)) gated.push({ raw: "T:" + svars[at], gate: Number(g[1]) });
+  }
 
-  for (const raw of lines) {
+  for (const item of [...lines.map((r) => ({ raw: r, gate: 0 })), ...gated]) {
+    const raw = item.raw;
     const l = raw.startsWith("T:") ? chain(raw) : raw.startsWith("A:") ? chain(raw) : raw;
     const isSpell = raw.startsWith("A:SP$");
     const isAbility = raw.startsWith("A:AB$");
@@ -165,9 +194,16 @@ function readCard(name) {
     // mana
     if (isAbility && /AB\$ Mana/.test(raw) && /Cost\$ T\b/.test(raw) && !isLand) {
       const paid = (prop(raw, "Cost").match(/\b\d+\b/g) || []).reduce((s, v) => s + Number(v), 0);
-      card.mana = Math.max(card.mana, num(prop(raw, "Amount"), 1) - paid);
+      if (perCharge(prop(raw, "Amount"))) card.manaPerCharge = true;   // Everflowing Chalice, Astral Cornucopia
+      else card.mana = Math.max(card.mana, num(prop(raw, "Amount"), 1) - paid);
       card.manaSick = isCreature;
     }
+    // Empowered Autogenerator: {T}: put a charge counter on it, then add that much mana
+    if (isAbility && /AB\$ PutCounter/.test(raw) && /Cost\$ T$|Cost\$ T \|/.test(raw + " |") && /DB\$ Mana/.test(l) && perCharge(prop(l.slice(l.indexOf("DB$ Mana")), "Amount"))) {
+      card.manaPerCharge = true; card.chargeOnTap = num(prop(raw, "CounterNum"), 1); card.manaSick = isCreature;
+    }
+    if ((isSpell || (isTrig && /Mode\$ ChangesZone/.test(raw) && /ValidCard\$ Card\.Self/.test(raw))) && prolifOf(l)) card.prolif = (card.prolif || 0) + prolifOf(l);
+    if (isTrig && /Mode\$ ChangesZone/.test(raw) && /ValidCard\$ Card\.Self/.test(raw) && /\$ MultiplyCounter\b/.test(l)) card.etbMultiply = true;
     if (/ChangeZone/.test(l) && /Origin\$ Library/.test(l) && /Destination\$ Battlefield/.test(l) && /ChangeType\$ [^|]*Land/.test(l) && (isSpell || isTrig))
       card.fetchLands += num(prop(l, "ChangeNum"), 1);
     // impulse draw (exile the top cards, play them for a while): counted as draw, it refills the hand the same way
@@ -209,6 +245,11 @@ function readCard(name) {
         const def = prop(l.slice(l.indexOf("PutCounter")), "Defined");
         t.counterTo = /Triggered/.test(def) ? "cause" : /Self/.test(def) ? "self" : "target";
       }
+      const ch = counterSteps(l).find((s) => s.kind === "CHARGE");
+      if (ch) { t.charge = ch.n; t.chargeTo = ch.to; }
+      t.choice = /\$ GenericChoice\b/.test(l) && Boolean(t.counters && t.charge);   // Inspirit: a +1/+1 counter OR two charge
+      t.prolif = prolifOf(l);
+      t.gate = item.gate;
       if (!t.self) card.triggers.push(t);
     }
     // repeatable tap abilities that make tokens or draw (Bloodline Keeper)
@@ -227,12 +268,18 @@ function readCard(name) {
     // condition the goldfish does not track) are left out; ActivationLimit per turn is kept as a per-turn cap
     if (isAbility && !/AB\$ Mana/.test(raw) && !/Exhaust\$ True|PowerUp\$ True|CheckSVar\$|IsPresent\$|ActivationZone\$|GameActivationLimit/.test(raw)) {
       const cost = prop(raw, "Cost").trim();
-      const parts = cost.split(/\s+/).filter(Boolean);
+      // removing charge counters is a cost the goldfish tracks (Titan Forge: {T}, remove three: a 9/9 Golem)
+      const sub = cost.match(/SubCounter<(\d+)\/CHARGE>/);
+      const parts = cost.replace(/SubCounter<\d+\/CHARGE>/, "").split(/\s+/).filter(Boolean);
       const manaParts = parts.filter((s) => s !== "T");
-      if (parts.length && manaParts.length && manaParts.every((s) => /^(\d+|[WUBRGC]|[WUBRG]\/[WUBRG])$/.test(s))) {
-        const s = { limit: num(prop(raw, "ActivationLimit"), 0), generic: 0, pips: [], tap: parts.includes("T"), draw: 0, tokens: [], drain: 0, counters: 0, pump: 0, explode3: false };
+      if ((parts.length || sub) && (manaParts.length || sub) && manaParts.every((s) => /^(\d+|[WUBRGC]|[WUBRG]\/[WUBRG])$/.test(s))) {
+        const s = { limit: num(prop(raw, "ActivationLimit"), 0), generic: 0, pips: [], tap: parts.includes("T"), draw: 0, tokens: [], drain: 0, counters: 0, pump: 0, explode3: false,
+          subCharge: sub ? Number(sub[1]) : 0, charge: 0, drawPerCharge: false };
+        const cs = counterSteps(l).find((x) => x.kind === "CHARGE" && x.to === "self");
+        if (cs && !card.chargeOnTap) s.charge = cs.n;   // Titan Forge, Insight Engine; the Autogenerator's is its mana ability
         for (const sym of manaParts) { if (/^\d+$/.test(sym)) s.generic += Number(sym); else s.pips.push(sym === "C" ? "C" : sym.replace(/[^WUBRG]/g, "")); }
         if (/\$ Draw\b/.test(l) && !/Defined\$ (Targeted|Player\.Opponent)/.test(l)) s.draw = num(prop(l.slice(l.search(/\$ Draw\b/)), "NumCards"), 1);
+        if (/\$ Draw\b/.test(l) && perCharge(prop(l.slice(l.search(/\$ Draw\b/)), "NumCards"))) { s.drawPerCharge = true; s.draw = 0; }   // Insight Engine
         if (/AB\$ Token\b|DB\$ Token\b/.test(l)) s.tokens.push(...tokensOf(l.slice(l.search(/\$ Token\b/))));
         if (/\$ (LoseLife|DealDamage)\b/.test(l) && /Opponent/.test(l)) s.drain = num(prop(l, "LifeAmount") || prop(l, "NumDmg"), 1);
         if (/\$ PutCounter\b/.test(l) && /P1P1/.test(l) && /Defined\$ Self/.test(l)) s.counters = num(prop(l.slice(l.search(/\$ PutCounter\b/)), "CounterNum"), 1);
@@ -243,7 +290,7 @@ function readCard(name) {
         // put a card onto the battlefield from hand (Oviya) or library (Sisay's tutor): a cheat; lands are ramp, read elsewhere
         if (/AB\$ ChangeZone\b/.test(raw) && /Origin\$ (Hand|Library)/.test(raw) && /Destination\$ Battlefield/.test(raw) && !/ChangeType\$ [^|]*Land/.test(raw))
           s.cheat = { from: /Origin\$ Hand/.test(raw) ? "hand" : "library", types: prop(raw, "ChangeType"), belowPower: /cmcLT/.test(prop(raw, "ChangeType")) };
-        if (s.draw || s.tokens.length || s.drain || s.counters || s.pump > 0 || s.explode3 || s.freeTop || s.cheat) card.sinks.push(s);
+        if (s.draw || s.tokens.length || s.drain || s.counters || s.pump > 0 || s.explode3 || s.freeTop || s.cheat || s.charge || s.drawPerCharge) card.sinks.push(s);
       }
     }
     // interaction: removal, counters, protection
@@ -253,6 +300,7 @@ function readCard(name) {
     if (isSpell && /\$ (Pump|PumpAll|Protection)\b/.test(l) && /KW\$ [^|]*(Hexproof|Indestructible|Protection|Shroud)/.test(l)) card.interaction = true;
     if ((isSpell || isAbility) && ((/\$ PumpAll\b/.test(l) && /ValidCards\$ (Creature|Permanent)[^|]*YouCtrl/.test(l) && /KW\$ [^|]*Indestructible/.test(l)) || (/\$ Phases\b/.test(l) && /YouCtrl|You\b/.test(l)))) card.boardProtect = true;
   }
+  if (card.chargeOnTap && !card.produces) card.produces = "WUBRG";   // the Autogenerator: any one color
   return card;
 }
 
@@ -404,6 +452,7 @@ function simulate(deck, games, seed, opts = {}) {
       if (depth > 6) { if (process.env.GF_DEBUG && !loopSeen.has(p.card.name)) { loopSeen.add(p.card.name); console.error("LOOP", p.card.name); } return; }
       depth++;
       try {
+      if (t.gate && (p.charge || 0) < t.gate) return;   // a Spacecraft's trigger works only past its station threshold
       if (t.once) { p.fired = p.fired || new Map(); if (p.fired.get(t) === curTurn) return; p.fired.set(t, curTurn); }
       fires++; chain(p, causeName, t); if (cmdNames.has(p.card.name)) { engine++; if (!engAt) engAt = curTurn; }
       if (curTurn <= 10) { used.add(p.card.name); if (causeName) used.add(causeName); webDmg += (t.drain || 0) * opp.filter((v) => v > 0).length + (t.poison || 0) * 4; }
@@ -411,10 +460,17 @@ function simulate(deck, games, seed, opts = {}) {
       draw(t.draw); drainAll(t.drain);
       if (t.poison) { let k = -1; for (let i = 0; i < 3; i++) if (opp[i] > 0 && (k < 0 || poison[i] > poison[k])) k = i; if (k >= 0) { poison[k] += t.poison; if (poison[k] >= 10) opp[k] = 0; } }
       if (t.countersAll) for (const c of board) if (c.card.isCreature && !c.land) { c.power += t.countersAll; c.counters = (c.counters || 0) + t.countersAll; }
-      if (t.counters) {
+      // charge counters go where they do the most (Inspirit's choice: two charge counters when a station, rock or payoff wants
+      // them, else the +1/+1 counter)
+      const cTarget = t.charge ? (t.chargeTo === "self" ? p : t.chargeTo === "cause" ? causes[0] : chargeTarget(p)) : null;
+      const takeCharge = Boolean(t.charge && cTarget);
+      if (t.counters && !(t.choice && takeCharge)) {
         const to = t.counterTo === "cause" ? causes : t.counterTo === "self" ? [p] : [board.filter((c) => c.card.isCreature && !c.land).sort((a, b) => b.power - a.power)[0]].filter(Boolean);
-        for (const c of to) { c.power += t.counters; c.counters = (c.counters || 0) + t.counters; }
+        // a counter put on another chosen card is a link into it (the cause's own link is already counted by chain)
+        for (const c of to) addP1P1(c, t.counters, t.counterTo === "target" && c !== p ? p.card.name : null);
       }
+      if (takeCharge) addCharge(cTarget, t.charge, cTarget === p ? null : p.card.name);
+      if (t.prolif) proliferate(p.card.name, t.prolif);
       for (const tk of t.tokens) for (let i = 0; i < tk.n; i++) makeToken(tk, p.card.name);
       } finally { depth--; }
     };
@@ -436,6 +492,34 @@ function simulate(deck, games, seed, opts = {}) {
       arrive(perm);
       return perm;
     };
+    // counters (2026-12-15): charge counters fill stations and feed payoffs; a counter one card puts or spreads on another is a
+    // link into it (Inspirit, proliferate, Geordi), so a counter web counts like a trigger web
+    const isArt = (p) => /Artifact/.test(p.card.types || "");
+    const addP1P1 = (perm, n, src) => {
+      if (!perm || n <= 0) return;
+      perm.power += n; perm.counters = (perm.counters || 0) + n;
+      if (src) { chain(perm, src, { tokens: [], counters: n, drain: 0 }); if (curTurn <= 10) { used.add(perm.card.name); used.add(src); } }
+    };
+    const addCharge = (perm, n, src) => {
+      if (!perm || n <= 0) return;
+      if (isArt(perm)) for (const d of board) if (d.card.chargeDouble) n *= 2;
+      perm.charge = (perm.charge || 0) + n;
+      if (src) { chain(perm, src, { tokens: [], counters: n, drain: 0 }); if (curTurn <= 10) { used.add(perm.card.name); used.add(src); } }
+      if (perm.card.winCharge && perm.charge >= perm.card.winCharge) for (let i = 0; i < opp.length; i++) opp[i] = 0;   // Darksteel Reactor
+    };
+    // what a charge counter does on a card: finish a station, add mana, feed an ability that spends counters, win
+    const chargeUse = (p) => (p.land ? 0 : (p.card.station && (p.charge || 0) < p.card.station ? 3 : 0) + (p.card.winCharge ? 2.5 : 0)
+      + (p.card.manaPerCharge ? 2 : 0) + ((p.card.sinks || []).some((s) => s.subCharge || s.drawPerCharge) ? 2 : 0));
+    const chargeTarget = (src) => { let b = null, bv = 0; for (const p of board) { if (p === src || !isArt(p)) continue; const v = chargeUse(p); if (v > bv) { bv = v; b = p; } } return b; };
+    const proliferate = (src, times) => {
+      for (const d of board) if (d.card.prolifDouble) times *= 2;   // Tekuthal
+      fires += times - 1;
+      for (let k = 0; k < times; k++) for (const p of board.slice()) {
+        if (p.land) continue;
+        if (p.counters > 0) addP1P1(p, 1, src === p.card.name ? null : src);
+        if (p.charge > 0) addCharge(p, 1, src === p.card.name ? null : src);
+      }
+    };
     const castSpell = (card) => {
       casts++; castsTurn++;
       if (curTurn <= 10 && !card.isLand) { castNames.push(card); if (card.draw || card.mana || card.fetchLands || card.tokens.length || card.drainEtb || card.interaction) used.add(card.name); }
@@ -455,8 +539,12 @@ function simulate(deck, games, seed, opts = {}) {
       const isPerm = !card.isLand && !/Instant|Sorcery/.test(card.types);
       if (!isPerm) for (const tk of card.tokens) for (let i = 0; i < tk.n; i++) makeToken(tk, card.name);
       if (isPerm) {
-        const perm = { card, sick: !card.haste, power: card.power + card.etbCounters, counters: card.etbCounters, token: false, enteredTurn: curTurn };
+        const perm = { card, sick: !card.haste, power: card.power + card.etbCounters, counters: card.etbCounters, token: false, enteredTurn: curTurn, charge: 0 };
         board.push(perm);
+        if (card.etbCharge) addCharge(perm, card.etbCharge, null);
+        // Deepglow Skate: double each kind of counter on your permanents
+        if (card.etbMultiply) for (const p of board.slice()) { if (p === perm || p.land) continue; if (p.counters > 0) addP1P1(p, p.counters, card.name); if (p.charge > 0) addCharge(p, p.charge, card.name); }
+        if (card.manaPerCharge && !card.chargeOnTap && !card.manaSick) for (let k = 0; k < perm.charge; k++) pool.push({ colors: card.produces || "C", used: false });
         // its own enter-the-battlefield tokens come after it lands (Foot Chopper then equips the first)
         let first = true;
         for (const tk of card.tokens) for (let i = 0; i < tk.n; i++) { makeToken(tk, card.name, card.attachToToken && first ? perm : null); first = false; }
@@ -465,6 +553,7 @@ function simulate(deck, games, seed, opts = {}) {
         drainAll(card.drainEtb);
         arrive(perm);
       } else drainAll(card.drainEtb);
+      if (card.prolif) proliferate(card.name, card.prolif);   // Tezzeret's Gambit, Experimental Augury
     };
 
     let landCount = 0, curTurn = 0, pool = [], wipeState = null;
@@ -495,6 +584,11 @@ function simulate(deck, games, seed, opts = {}) {
       for (const p of board) {
         if (p.land) { if (!p.tapped) pool.push({ colors: p.card.produces, used: false }); continue; }
         if (p.card.mana && (!p.card.manaSick || p.enteredTurn < turn)) for (let k = 0; k < p.card.mana; k++) pool.push({ colors: p.card.produces || "C", used: false });
+        // a rock that taps for its charge counters (the Autogenerator first adds one; it enters tapped)
+        if (p.card.manaPerCharge && (!p.card.manaSick || p.enteredTurn < turn) && (!p.card.chargeOnTap || p.enteredTurn < turn)) {
+          if (p.card.chargeOnTap) addCharge(p, p.card.chargeOnTap, null);
+          for (let k = 0; k < (p.charge || 0); k++) pool.push({ colors: p.card.produces || "C", used: false });
+        }
       }
       const total = pool.length;
       // pay a cost from the pool: each colored pip from the narrowest source that can make it, then generic
@@ -562,9 +656,11 @@ function simulate(deck, games, seed, opts = {}) {
             if (s.tap && (p.tapped || (p.sick && p.card.isCreature))) continue;
             if (s.limit && (resolvedTurn.get(s) || 0) >= s.limit) continue;
             if (!pay(s, false)) continue;
+            if (s.subCharge && (p.charge || 0) < s.subCharge) continue;
             let pick = null;
             if (s.cheat) { pick = cheatPick(p, s); if (!pick) continue; }
-            let v = (pick ? pick.zone[pick.i].cmc * (s.cheat.from === "hand" ? 1.5 : 1) : 0) + (s.freeTop ? 8 : 0) + s.draw * 5 + s.tokens.reduce((a, tk) => a + tk.n * (tk.power || 0.5), 0) * 2 + s.drain * 2 * opp.filter((x) => x > 0).length + s.counters * 1.5 + s.pump;
+            let v = (pick ? pick.zone[pick.i].cmc * (s.cheat.from === "hand" ? 1.5 : 1) : 0) + (s.freeTop ? 8 : 0) + s.draw * 5 + s.tokens.reduce((a, tk) => a + tk.n * (tk.power || 0.5), 0) * 2 + s.drain * 2 * opp.filter((x) => x > 0).length + s.counters * 1.5 + s.pump
+              + (s.charge ? s.charge * (chargeUse(p) > 0 ? 1.5 : 0.2) : 0) + (s.drawPerCharge ? ((p.charge || 0) + s.charge) * 5 : 0);
             if (s.explode3 && (resolvedTurn.get(s) || 0) === 2) {
               const dmg = (p.counters || 0) + s.counters;
               const low = Math.min(...opp.filter((x) => x > 0));
@@ -580,6 +676,9 @@ function simulate(deck, games, seed, opts = {}) {
         resolvedTurn.set(s, (resolvedTurn.get(s) || 0) + 1);
         fires++; if (cmdNames.has(p.card.name)) { engine++; if (!engAt) engAt = turn; } if (turn <= 10) used.add(p.card.name);
         draw(s.draw); drainAll(s.drain);
+        if (s.subCharge) p.charge -= s.subCharge;
+        if (s.charge) addCharge(p, s.charge, null);
+        if (s.drawPerCharge) draw(p.charge || 0);
         for (const tk of s.tokens) for (let i = 0; i < tk.n; i++) makeToken(tk, p.card.name);
         if (s.cheat) {
           const pk = cheatPick(p, s);
@@ -637,7 +736,7 @@ function simulate(deck, games, seed, opts = {}) {
       const connected = POD ? attackers.filter((p) => rng() < POD_CONNECT[p.card.evasion || ""]) : attackers;
       if (process.env.GF_ATT) { attLog[turn] = (attLog[turn] || 0) + attackers.length; }
       for (const p of board.slice()) for (const t of p.card.triggers) {
-        if (!/^(Attacks|DamageDone|AttackerUnblocked|AttackersDeclared|DamageDoneOnce)$/.test(t.mode) || !attackers.length) continue;
+        if (!/^(Attacks|DamageDone|AttackerUnblocked|AttackersDeclared|DamageDoneOnce|Taps)$/.test(t.mode) || !attackers.length) continue;
         const pool = /^(DamageDone|DamageDoneOnce|AttackerUnblocked)$/.test(t.mode) ? connected : attackers;
         if (!pool.length) continue;
         const who = t.mode === "AttackersDeclared" ? pool.slice(0, 1)
