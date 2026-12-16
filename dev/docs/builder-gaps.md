@@ -76,6 +76,8 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | R3 | "Toughness 1 or less" is read as wanting high toughness. Fixed only on `exp/team-evasion` | R |
 | R4 | The player is never told that a commander was not understood. The Loop's report goes to a hidden variable | R |
 | R5 | The report's wording describes the older builder ("theme tier", "backfill") | R |
+| R6 | When the Loop does read a commander it often gets only part of it. 24 of the 188 read by hand: all had a real need, 6 lost an important half (Dina's sacrifice, Celeborn's Elves, Gadrak's four artifacts, Mockingbird's "targets a creature", Zuko's combat hit, Katara's opponent's-turn spells) | M, my judgment |
+| R7 | The other 99 are read better than commanders: of 919 owned cards with a "whenever you / another / one or more" trigger, 728 (79%) give a need. Missed: triggers on a token the card makes (Mysidian Elder), "leaves the battlefield", explore, ninjutsu | M, rough word match |
 
 ## Filling the deck
 
@@ -86,6 +88,7 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | F3 | Card score (EDHREC plus theme) is divided by 25, yet it still decides 21 of about 60 cards on average | M |
 | F4 | Curve First changes only 4 cards on average; it was designed for the older builder | M |
 | F5 | One commander is special-cased by name: Ib Halfheart, in `getCommanderStrategyProfile` | R |
+| F6 | Nothing asks how the deck wins. The Loop's parts are removal, draw, wipes, ramp and creatures; there is no finisher part, though "engine plus finisher" is Seth's rule (2026-12-01) | R |
 
 ## Checking the deck
 
@@ -95,6 +98,14 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | K2 | The sample set has only commanders in the collection, so R2 could not show up | R |
 | K3 | The test for a theme used the same word patterns that pick the cards, so it could not see T2. Scryfall's tags are an independent check | R |
 | K4 | `parse.js` prints "commander cast in 0/N games" when a deck was renamed | M |
+
+## Not checked yet
+
+- Two-commander decks (partners, Backgrounds): in the code, but not built or judged in this scan.
+- The live app with EDHREC theme pages and Scryfall lookups: every number here is offline.
+- Small or sparse collections, the product's main case: every number here used Seth's large one.
+- Whether the center reader's 598 are read correctly. Check before making it the one reader (C1).
+- Land code, Bottom-Up, Analytics, the Theme / Typal tab and commander discovery: skimmed only.
 
 ## Suggested order (I)
 
