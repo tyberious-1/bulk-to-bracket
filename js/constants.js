@@ -50,39 +50,47 @@ const TRIBAL_TYPES = [
   "warlock", "warrior", "wizard", "wolf", "wurm", "zombie"
 ];
 
+// Official Game Changers list, Commander update of 2026-12-14 (59 cards: Griselbrand and Sylvan Primordial unbanned onto it;
+// Entomb, Demonic Consultation, Tainted Pact, Displacer Kitten, Mana Drain, Mox Opal, Mox Amber, Gemstone Caverns added;
+// Biorhythm, Coalition Victory, Consecrated Sphinx, Panoptic Mirror removed).
 const GAME_CHANGERS = new Set([
   "ad nauseam",
   "ancient tomb",
   "aura shards",
-  "biorhythm",
   "bolas's citadel",
   "braids, cabal minion",
   "chrome mox",
-  "coalition victory",
-  "consecrated sphinx",
   "crop rotation",
   "cyclonic rift",
+  "demonic consultation",
   "demonic tutor",
+  "displacer kitten",
   "drannith magistrate",
   "enlightened tutor",
+  "entomb",
   "farewell",
   "field of the dead",
   "fierce guardianship",
   "force of will",
   "gaea's cradle",
   "gamble",
+  "gemstone caverns",
   "gifts ungiven",
   "glacial chasm",
   "grand arbiter augustin iv",
   "grim monolith",
+  "griselbrand",
   "humility",
   "imperial seal",
   "intuition",
   "jeska's will",
   "lion's eye diamond",
+  "mana drain",
   "mana vault",
   "mishra's workshop",
+  "mox amber",
   "mox diamond",
+  "mox opal",
   "mystical tutor",
   "narset, parter of veils",
   "natural order",
@@ -90,12 +98,13 @@ const GAME_CHANGERS = new Set([
   "notion thief",
   "opposition agent",
   "orcish bowmasters",
-  "panoptic mirror",
   "rhystic study",
   "seedborn muse",
   "serra's sanctum",
   "smothering tithe",
   "survival of the fittest",
+  "sylvan primordial",
+  "tainted pact",
   "teferi's protection",
   "tergrid, god of fright",
   "thassa's oracle",
@@ -104,6 +113,22 @@ const GAME_CHANGERS = new Set([
   "underworld breach",
   "vampiric tutor",
   "worldly tutor"
+]);
+
+// The "Permanent Fast Mana" Game Changers (same update): none at Bracket 3 (Clash), at most three at Bracket 4 (High-Power).
+const GAME_CHANGER_FAST_MANA = new Set([
+  "ancient tomb",
+  "chrome mox",
+  "gaea's cradle",
+  "gemstone caverns",
+  "grim monolith",
+  "lion's eye diamond",
+  "mana vault",
+  "mishra's workshop",
+  "mox amber",
+  "mox diamond",
+  "mox opal",
+  "serra's sanctum"
 ]);
 
 // EDHREC publishes its commander rankings as one page per color identity, and
