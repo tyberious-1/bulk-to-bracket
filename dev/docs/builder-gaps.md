@@ -63,6 +63,11 @@ have parents and children, so a parent must include its children (`removal` itse
 | T9 | Text typed as a custom plan is matched against theme names and creature types only. An unknown word shows 0 owned cards but can still be built, and then steers nothing | R |
 | T10 | A failed Scryfall lookup returns an empty list with no retry and no message, so the same deck can build differently | R |
 
+**A commander is a card, so the same tags should read it (Seth, 2026-12-16).** M: 622 of 629 owned commanders carry a useful tag and 603 carry
+three or more (median 7), as do 434 and 415 of the 441 the Loop reads nothing from. Tetsuko: `synergy-1-1`, `synergy-low-power`, `gives-unblockable`.
+Greasefang: `synergy-vehicle`, `reanimate-vehicle`. Not checked: whether the tags are enough to choose the 99, or complete (Kaza and Old
+Rutstein look thinner). Look at gaps across the whole collection, not at a handful of commanders.
+
 Proposed shape (I): one table, one row per theme, with the Scryfall tags for cards that **do** the thing and for cards that **reward**
 it, and for typals the creature type plus `typal-<type>`. A theme with no tag is not offered as a theme; "aggro" or "midrange" could
 be a build style instead. The file must be cut down to the tags the table uses before the app ships it.
@@ -88,7 +93,7 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | F3 | Card score (EDHREC plus theme) is divided by 25, yet it still decides 21 of about 60 cards on average | M |
 | F4 | Curve First changes only 4 cards on average; it was designed for the older builder | M |
 | F5 | One commander is special-cased by name: Ib Halfheart, in `getCommanderStrategyProfile` | R |
-| F6 | Nothing asks how the deck wins. The Loop's parts are removal, draw, wipes, ramp and creatures; there is no finisher part, though "engine plus finisher" is Seth's rule (2026-12-01) | R |
+| F6 | Parked by Seth 2026-12-16 (the right plan for a picked theme comes first). Nothing asks how the deck wins. The Loop's parts are removal, draw, wipes, ramp and creatures; there is no finisher part, though "engine plus finisher" is Seth's rule (2026-12-01) | R |
 
 ## Checking the deck
 
