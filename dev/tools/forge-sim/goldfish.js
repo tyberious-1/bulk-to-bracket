@@ -1,7 +1,7 @@
 // Goldfish a Forge .dck: the deck plays alone against three 40-life opponents who do nothing, many games, in seconds.
 // It answers "does the deck's plan happen?" before a Forge pod (5 minutes a game) is spent on it.
 //
-// Usage (repo root): node dev/tools/forge-sim/goldfish.js [--games N] [--json] <deck.dck> [<deck.dck> ...]
+// Usage (repo root): node dev/tools/forge-sim/goldfish.js [--games N] [--seed N] [--json] <deck.dck> [<deck.dck> ...]
 //   FORGE_CARDS=<dir>  the Forge cardsfolder, unzipped (default: $FORGE_CARDS, else dev/tools/forge-sim/work/cardsfolder)
 //
 // Cards are read from their Forge scripts (the same rules Forge plays), so every deck reads alike, precons included.
@@ -35,10 +35,12 @@ const fs = require("fs");
 const path = require("path");
 
 const args = process.argv.slice(2);
+let SEED = 7; // --seed N (2026-12-14): a second seed measures run-to-run noise
 let GAMES = 2000, JSON_OUT = false, DUEL = false, WIPE = 0, PRESSURE = false, POD = false;
 const decks = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--games") GAMES = Number(args[++i]);
+  else if (args[i] === "--seed") SEED = Number(args[++i]);
   else if (args[i] === "--json") JSON_OUT = true;
   else if (args[i] === "--duel") DUEL = true;
   else if (args[i] === "--wipe") WIPE = Number(args[++i]);
@@ -724,9 +726,9 @@ function simulate(deck, games, seed, opts = {}) {
 }
 
 function run(deck) {
-  const r = simulate(deck, GAMES, 7);
-  const rn = simulate(deck, GAMES, 7, { noCmd: true, wipe: 0 });
-  const rw = simulate(deck, GAMES, 7, { wipe: 6 });
+  const r = simulate(deck, GAMES, SEED);
+  const rn = simulate(deck, GAMES, SEED, { noCmd: true, wipe: 0 });
+  const rw = simulate(deck, GAMES, SEED, { wipe: 6 });
   const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
   const nonland = deck.main.filter((c) => !c.isLand);
   return {
@@ -746,7 +748,7 @@ function run(deck) {
 
 // --duel: one 40-life goldfish and the columns gf_parse.js reads from a Forge goldfish log, for a side-by-side check.
 function runDuel(deck) {
-  const r = simulate(deck, GAMES, 7);
+  const r = simulate(deck, GAMES, SEED);
   const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
   const a = (k) => +(r.d[k] / GAMES).toFixed(1);
   return { deck: deck.name, missing: deck.missing.length, games: GAMES, kill: med(r.d.kill), cmd: med(r.d.cmd), dmg5: a("dmg5"), dmg7: a("dmg7"), cast5: a("cast5"), cast8: a("cast8"), trig8: a("trig8"), idle: a("idle"), land6: a("land6") };
@@ -774,7 +776,7 @@ if (PRESSURE) {
   const rows = [];
   for (const f of decks) {
     const deck = readDeck(f);
-    const r = simulate(deck, GAMES, 7);
+    const r = simulate(deck, GAMES, SEED);
     const med = (a) => { const x = a.slice().sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
     rows.push({ deck: deck.name, dies: med(r.p.dead), dmgOut: +(r.p.dmgOut / GAMES).toFixed(1), kills: +(r.p.kills / GAMES).toFixed(2) });
   }
@@ -790,7 +792,7 @@ if (WIPE) {
   console.log(("deck (wipe after turn " + WIPE + ")").padEnd(34) + cols.map((c) => c.padStart(8)).join(""));
   for (const f of decks) {
     const deck = readDeck(f);
-    const r = simulate(deck, GAMES, 7);
+    const r = simulate(deck, GAMES, SEED);
     const med = (a) => { const x = a.slice().sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
     const a = (k) => +(r.w[k] / GAMES).toFixed(1);
     const row = { saved: Math.round(100 * r.w.saved / GAMES) + "%", hand: a("hand"), powPre: a("powPre"), pow2: a("pow2"), pow4: a("pow4"), links4: a("links4"), dmg4: a("dmg4"), rebuild: med(r.w.rebuild) };
