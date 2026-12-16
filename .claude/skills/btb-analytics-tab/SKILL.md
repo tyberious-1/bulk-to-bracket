@@ -6,6 +6,7 @@ description: Use when editing js/analysis/collection-summary.js, role-reading.js
 # Collection Analytics tab data layer
 
 > **Summary:** The pure data behind the Analytics tab (subtypes, tribes, role coverage, connections), unique-vs-copies counting, and how the tab-only role reader was measured against Scryfall otags.
+> Nothing on this tab reaches the builder: a role or connection shown here can be read differently in a build.
 > **STOP here unless** you are changing what the Analytics tab counts or how it reads roles and connections.
 > Everything below is detail moved verbatim from the old AGENTS.md; skip it if the summary answers your question.
 

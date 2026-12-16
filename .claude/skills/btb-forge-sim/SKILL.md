@@ -6,6 +6,7 @@ description: Use when you want to play built decks against each other to see whe
 # Forge simulator (test-only, runs in Docker)
 
 > **Summary:** Forge is an open-source MTG engine with AI players. We run it headless in a Docker container to play two or four built decks against each other and read the game logs. It is a dev tool only: never part of the app, nothing in `js/` depends on it. It answers "does this deck function" (is the commander cast, are there early plays, how often is the deck stuck), not "is this deck good".
+> **Known bug:** `parse.js` prints "commander cast in 0/N games" when a deck was renamed; check the log.
 > **STOP here unless** you are running a batch, changing `dev/tools/forge-sim/`, or reading its results.
 
 ## Where things are

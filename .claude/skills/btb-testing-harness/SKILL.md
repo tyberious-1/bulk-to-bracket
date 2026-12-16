@@ -9,6 +9,14 @@ description: Use when running or writing JXA test suites (dev/tests/jxa), choosi
 > **STOP here unless** you are running or writing a suite, measuring a builder change, or need a harness tool's usage.
 > Everything below is detail moved verbatim from the old AGENTS.md; skip it if the summary answers your question.
 
+## Limits of the offline builds (2026-12-16)
+
+- `dump_decks.js` builds the OLD phase builder unless `MODE_OVERRIDE = "machine"`; the app's default is Machine Build with the Loop.
+- The fixtures have no EDHREC theme pages and no Scryfall `otag:` lookups, so theme picks steer less than in the live app.
+- Every sample commander is in the collection, so a commander the player does not own is never tested. Add some to any new set.
+- Do not test a theme with `detectCardTags`: it also picks the cards. Use Scryfall's tags (bulk file `oracle_tags`) as the check.
+- Failed Scryfall lookups make two live builds differ. Log the lookups before blaming a change.
+
 ## Testing
 
 Tests live in `dev/tests/jxa/*.test.js` and run via `dev/tests/jxa/run.sh`, which concatenates `helpers.js` + source files

@@ -1,0 +1,104 @@
+# Builder gaps and conflicting ideas
+
+From a read of the code on `main`, 2026-12-16, at Seth's request. Nothing in `js/` was changed. How the builder works today is in
+`.claude/skills/btb-build-pipeline/SKILL.md`. When a gap is closed, delete its row and fix the skill in the same commit.
+
+**M** = measured (run or counted). **R** = read in the code. **I** = inferred (reasoning, not tested).
+Builds were the 12 single-commander sample builds, offline. The offline harness has no EDHREC theme pages and no Scryfall tag
+lookups, so in the live app a picked theme may steer more than shown here. Theme effect in the live app: not checked.
+
+## The main finding
+
+The app has three readers of the commander, and the default builder uses one that understands fewer than a third of them.
+
+```
+Owned legendary creatures each reader gets something from (M, 629)
+plan reader    readCommanderPlan   80 |####
+Loop reader    machineConsumes    188 |##########
+center reader  getCommanderCenter 598 |################################
+```
+
+For the other 441 commanders the Loop has no commander need, so it fills the deck from general parts (removal, draw, creatures) and
+from what the cards it happens to pick want. 9 of the 14 sample commanders are in this group, among them Greasefang, Kaza, Callaphe
+and Eriette. The center reader still reaches the deck through card scores (divided by 25) and the late center swaps (2.5 cards a
+deck on average).
+"Gets something" is not "reads correctly": no reader's accuracy was checked here.
+
+## Conflicting ideas, to discuss
+
+Each needs a decision from Seth. The last column is a proposal, not a plan.
+
+| # | Idea A | Idea B | What happens now | Proposal |
+|---|---|---|---|---|
+| C1 | The Loop reads the commander (188 of 629) | The center reader reads it too (598), separately | The builder uses the weaker one to choose cards | One reading of the commander, used everywhere |
+| C2 | The player picks a theme | The Loop fills by the commander's needs and never sees the theme (R) | The pick only changes the card pool and scores | A picked theme becomes a need the Loop must fill |
+| C3 | A theme is what the app's own word patterns find | A theme is what Scryfall or EDHREC tag | Four definitions of "in this theme" (see T1) | One theme table, backed by Scryfall tags |
+| C4 | Themes in a plan should make sense together | Plans join EDHREC themes whose card lists overlap by 10% (R) | "Unblockable + Aggro + Wheels" for Tetsuko | Start from the commander's text; join a theme only if it serves that plan |
+| C5 | "The 99 matters more than the commander" (product goal); the deck should work without the commander | The Loop weights a commander need 3x any other card's need (R) | The deck leans on the commander when it can be read | Decide: which one is the rule, and when |
+| C6 | The report marks ramp, draw, removal and wipes short against EDHREC averages (R) | The Loop aims at its own numbers (ramp 1-6 by commander cost, wipes at most 2) | A deck built as intended can be shown as short | Show the Loop's own targets |
+| C7 | The Loop picks cards that feed each other | Dead-text swaps and center swaps then replace some of its picks (R) | 0 to 9 cards changed by center swaps (M) | Put both ideas in the Loop, drop the late swaps |
+| C8 | Widening the pool for a theme stops at EDHREC's creature average (R) | The Loop has a creature minimum and no maximum (R) | Creature counts can run high with no check | Decide if a creature-heavy deck needs a limit |
+| C9 | Voltron means commander damage (Seth) | In code "voltron" means any Aura or Equipment (R) | For Callaphe, Auras and Voltron build the same deck (M) | Separate themes: Auras, Equipment, Commander damage |
+| C10 | Main page: EDHREC leads | Pauper Commander page: no EDHREC, same builder | Two sources of truth | Wait for the theme table; the tags work for both |
+
+## Themes and typals
+
+**Rule (Seth, 2026-12-16): a theme or typal a player can select must match a card tag from a trusted source, Scryfall first,
+EDHREC as the second choice.**
+
+Scryfall now publishes all of its card tags as one file (bulk data type `oracle_tags`; M, 2026-12-16): 4,611 tags, 6.2 MB compressed
+and 19 MB open, updated daily, and browsers may load it from another site. It covers 9,155 of Seth's 9,241 nonland cards (99%). Tags
+have parents and children, so a parent must include its children (`removal` itself lists 0 cards).
+
+| # | Gap | Evidence |
+|---|---|---|
+| T1 | Theme membership has four sources: `detectCardTags` (word patterns), name search on the card, Scryfall lookup, EDHREC page cards. The Scryfall lookup runs only when the name search finds fewer than 8 cards, and it reads only the first page of results | R |
+| T2 | Our patterns disagree with Scryfall's tags. Owned cards, ours / Scryfall's / both: blink 115/45/24, theft 117/103/49, wheels 9/23/3, burn 304/765/292, lifegain 65/758/44, counterspells 200/162/139 | M |
+| T3 | Different theme names are one thing in code: mill = graveyard = reanimator = self mill (1,260 cards), auras = equipment = voltron (699), -1/-1 counters includes all counters. Reanimator and Graveyard build the same deck for Old Rutstein, as do Landfall and Lands Matter for Omnath | M |
+| T4 | Some themes match no card at all: aggro, combo, midrange, ramp, weenies, big mana, stompy, tempo, good stuff. Picking Aggro still changes 22 cards for Fynn and 29 for Strefan, though the app recognizes no card as Aggro | M |
+| T5 | Some themes match so much they say little: spellslinger 27% of owned cards (any instant or sorcery), ETB 22%, toughness matters 19%, tokens 13% | M |
+| T6 | 58 of 98 theme names tried find a Scryfall tag by simple name matching; 40 do not. A few of the 40 are only named differently (self mill, +1/+1 counters). Others are strategies with no tag (aggro, combo, midrange). Matches were by name; only their size was checked, not their meaning | M |
+| T7 | Picking a theme changes 24 of about 60 cards on average, but adds only 3.3 cards that Scryfall tags for that theme. In 14 of 35 picks it added none | M |
+| T8 | Small EDHREC themes are never offered: only the top 12 pages with 20 or more decks are read. Weenies (15 decks) and Attack Triggers (5) for Tetsuko | R |
+| T9 | Text typed as a custom plan is matched against theme names and creature types only. An unknown word shows 0 owned cards but can still be built, and then steers nothing | R |
+| T10 | A failed Scryfall lookup returns an empty list with no retry and no message, so the same deck can build differently | R |
+
+Proposed shape (I): one table, one row per theme, with the Scryfall tags for cards that **do** the thing and for cards that **reward**
+it, and for typals the creature type plus `typal-<type>`. A theme with no tag is not offered as a theme; "aggro" or "midrange" could
+be a build style instead. The file must be cut down to the tags the table uses before the app ships it.
+
+## Reading the commander
+
+| # | Gap | Evidence |
+|---|---|---|
+| R1 | The Loop reads nothing from 441 of 629 owned commanders. By text: own enter trigger 97, tap or paid ability 83, static text only 82, own attack or hit trigger 82, other triggers 57, upkeep or end step 40 | M |
+| R2 | A commander not in the collection is ignored at 6 places in `deck.js`. Fixed only on `exp/loop-reader` (c7a0658) | R |
+| R3 | "Toughness 1 or less" is read as wanting high toughness. Fixed only on `exp/team-evasion` | R |
+| R4 | The player is never told that a commander was not understood. The Loop's report goes to a hidden variable | R |
+| R5 | The report's wording describes the older builder ("theme tier", "backfill") | R |
+
+## Filling the deck
+
+| # | Gap | Evidence |
+|---|---|---|
+| F1 | Removal is worth little next to creatures once many cards want creatures, so removal runs short (Tetsuko 4.8 of 8) | M for that deck, I for the cause in general |
+| F2 | A creature that draws when it hits counts as 0.35 of a draw source, even in a deck that always connects | R |
+| F3 | Card score (EDHREC plus theme) is divided by 25, yet it still decides 21 of about 60 cards on average | M |
+| F4 | Curve First changes only 4 cards on average; it was designed for the older builder | M |
+| F5 | One commander is special-cased by name: Ib Halfheart, in `getCommanderStrategyProfile` | R |
+
+## Checking the deck
+
+| # | Gap | Evidence |
+|---|---|---|
+| K1 | No step asks "does this deck do what its plan says?" | R |
+| K2 | The sample set has only commanders in the collection, so R2 could not show up | R |
+| K3 | The test for a theme used the same word patterns that pick the cards, so it could not see T2. Scryfall's tags are an independent check | R |
+| K4 | `parse.js` prints "commander cast in 0/N games" when a deck was renamed | M |
+
+## Suggested order (I)
+
+1. C3 and T1-T6: the theme table. It is the smallest piece and gives an independent way to check the rest.
+2. C1, R1 and R4: one commander reader, and say so when it finds nothing.
+3. C2 and C4: the picked theme becomes something the Loop must fill.
+4. The rest after Seth settles the conflicts.

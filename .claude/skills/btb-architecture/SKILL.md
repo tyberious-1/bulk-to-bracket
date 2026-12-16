@@ -38,7 +38,8 @@ Layout:
 
 - `js/build/` — the deck builder itself: `type-plan.js` (target buckets by
   card type; also `CENTER_UPGRADE_MAX` 12, `CENTER_LINK_KEEP` 3, `CENTER_STRONG_LINK` 14 and `curveHasRoom(curvePlan, cmc, card)`,
-  which lets a card with `centerWeight` of 14 or more skip the curve band cap), `deck.js` (fill/backfill logic),
+  which lets a card with `centerWeight` of 14 or more skip the curve band cap), `loop-deck.js` (the default fill, Loop Build; its card
+  reader is `js/analysis/machine.js`), `deck.js` (pools, the fill, swaps),
   `manabase.js`, `bracket.js`
 - `js/ui/` — tab rendering (`commanders-tab.js`, `theme-tab.js`,
   `collection-analytics.js`, `commander.js`, `report.js`, `status.js`),
@@ -48,6 +49,8 @@ Layout:
   → EDHREC fetch → `buildDeckFromScoredPool` → rendering/export; owns
   `generateDeck()`/`runRegeneration()`, the entry points every rebuild path
   (theme-priority buttons, Minimal Build toggle) calls back into.
+- Outside data: Scryfall card data and `otag:` lookups (a failure returns an empty list, no retry), EDHREC pages (top 12 theme
+  pages with 20+ decks). Scryfall's whole tag list is one bulk file (`oracle_tags`, 6 MB compressed); the app does not use it yet.
 
 Every place in the pipeline that decides "is this card legal" or "can this
 card be the commander" goes through `legalForCommander(cardColors,

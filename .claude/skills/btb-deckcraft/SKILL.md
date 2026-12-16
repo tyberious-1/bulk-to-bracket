@@ -13,6 +13,12 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## Lessons (newest first)
 
+- 2026-12-16: Ask what the default path really runs before explaining a build. The skills described the older phase builder for ten
+  days after Loop Build became the default, and fixes went to a reader the Loop does not use.
+- 2026-12-16: Check a reader against an outside source. The theme test used the same word patterns that pick the cards, so it passed
+  while blink, theft, wheels and lifegain disagreed with Scryfall's tags on most cards.
+- 2026-12-16: A commander read as nothing looks the same as one read well. Check that the reader found something first.
+
 - 2026-12-10: A change to shared code (js/analysis/, scoring.js) reaches Pauper Commander (pauper.html loads every js
   file) and often the Bottom-Up builder (detectRole -> cardMatchesRole). Say which it reaches and check it, or write "not
   checked". Build Pauper Commander decks with `APP_PAGE=pauper node app_build.js ...`. Call it Pauper Commander, not Pauper.

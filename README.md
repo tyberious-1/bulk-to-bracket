@@ -13,7 +13,7 @@ Bulk to Bracket is a web app that lets you:
 * build a **100-card legal Commander deck** using only cards you actually own
 * export directly into **Moxfield format**
 
-The builder is designed to preserve **theme synergy** while also respecting the **average card type ratios used by real EDHREC decks**.
+The builder is designed to preserve **theme synergy** while also covering the **jobs every deck needs** (removal, card draw, ramp).
 
 ---
 
@@ -33,14 +33,13 @@ the main app — only commander eligibility and card-pool legality change.
 
 The build process:
 
-1. Reads EDHREC average type mix
-2. Creates target buckets per card type
-3. Fills those buckets with **owned EDHREC synergy matches first**
-4. Backfills missing slots from the rest of your collection using **theme-fit scoring**
-5. Tops every card type up to its target, theme-matching cards first and the rest of your collection second, so a type your themes don't cover (say, instants and sorceries for a creature-heavy theme) still reaches EDHREC's average. Weak filler is skipped and support roles (ramp, draw, removal, wipes) keep their own targets
-6. Allows **±2 variance** when the collection cannot fully support the exact average
+1. Reads what the commander's text needs, where the app understands it
+2. Gathers your owned cards: EDHREC matches, theme matches and support cards
+3. Fills each slot with the card the deck is shortest of: cards that feed the commander and each other, removal, draw, ramp, creatures
+4. Swaps out cards whose text would do nothing in this deck, then swaps in strong matches for the commander
+5. Builds the mana base, untapped lands first
 
-This prevents issues like overloading instants or underfilling creatures.
+Turning off **Machine Build** uses the older builder, which fills by role counts and EDHREC's average card types.
 
 ### App overview
 
@@ -77,14 +76,12 @@ flowchart TD
     M -.->|Minimal Build| M1[Stop at commander, lands<br/>and support package]
     M -.->|Curve First| M2[Cap ramp and wipes<br/>boost cheap draw and removal]
     M -.->|Event Engines| M3[Score cards that cause<br/>the commander's events and<br/>link into its center]
-    M --> P[Create target buckets per card type]
-    P --> P1[Cheap theme seeds]
-    P1 --> P2[Support roles<br/>ramp, draw, removal, wipes]
-    P2 --> P3[Type minimums<br/>then type targets]
-    P3 --> P4[Flexible fill<br/>EDHREC matches, then theme fit]
-    P4 --> P5[Fun slots<br/>up to 5, never evicted]
-    P5 --> P6[Evict and backfill<br/>plus or minus 2 variance]
-    P6 --> P7[Center upgrades<br/>cards that link into the commander's plan<br/>replace cards with no link]
+    M -.->|Machine Build off| OLD[Older builder<br/>roles, then card type targets]
+    M --> P1[Fun slots<br/>up to 5, never replaced]
+    P1 --> P2[Loop fill<br/>each pick goes where the deck is shortest]
+    P2 --> P3[Swap out cards whose text does nothing here]
+    P3 --> P7[Center upgrades<br/>cards that link into the commander's plan]
+    OLD --> P7
     P7 --> L[Mana base<br/>untapped lands first]
     L --> BR[Bracket estimate]
     BR --> O[Export to Moxfield]
@@ -133,9 +130,7 @@ The app will:
 * fetch commander info
 * fetch EDHREC synergy + averages
 * detect themes
-* build type buckets
-* fill from EDHREC overlaps
-* theme-backfill missing slots
+* fill the deck with cards that feed the commander and each other, plus removal, draw and ramp
 * finalize land ratios
 * export the deck
 

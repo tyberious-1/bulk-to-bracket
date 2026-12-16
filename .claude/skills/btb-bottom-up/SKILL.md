@@ -6,6 +6,8 @@ description: Use when editing js/analysis/archetypes.js, terms.js, bottom-up.js,
 # Bottom-up build (tribes, themes, layers)
 
 > **Summary:** The second entry point that builds from a tribe, theme or roles plan (Aggro/Midrange/Control), payoff reservation, vehicle plans, layers and pairs, and the shared-term reading. Separate tab, not the default flow.
+> This builder does not use the Loop (`loop-deck.js`) or `machine.js`, and it decides what belongs to a theme in its own way (`subtypeStanding`),
+> so the same theme name can give different cards here and in a commander build.
 > **STOP here unless** you are changing a bottom-up plan, layer, pair, archetype mix or the shared-term reader.
 > Everything below is detail moved verbatim from the old AGENTS.md; skip it if the summary answers your question.
 

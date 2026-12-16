@@ -40,9 +40,9 @@ description: Use when something behaves oddly in the bulk-to-bracket repo (wrong
 - Theme cutoffs for "is this theme worth backfilling toward" are relative
   (floor + % of the top theme's count), not a flat number — a flat cutoff
   reintroduces the bug where niche themes either never qualify or always do.
-- Generic backfill only kicks in once theme-tier backfill runs dry for a
+- (Older phase builder only.) Generic backfill only kicks in once theme-tier backfill runs dry for a
   slot — don't make generic backfill compete with theme fit by default.
-- Phase 0 (`deck.js`'s support-role fill) never looks at a theme-match card
+- (Older phase builder only, not the default Loop Build.) Phase 0 (`deck.js`'s support-role fill) never looks at a theme-match card
   that carries no ramp/draw/removal/wipe tag, no matter its CMC — left alone
   it spends the entire cheap end of the curve on generic role cards before
   later phases ever reach the theme tier. `pickCheapThemeSeeds` reserves a
@@ -70,6 +70,9 @@ description: Use when something behaves oddly in the bulk-to-bracket repo (wrong
   change on the owned-commander builds and the 13-build diff, then read the picks. Artifact and enchantment removal counts as strong
   removal (the user, 2026-11-05: breaking a web piece is like removing a commander); do not tag it weak. `WIPE_SCOPE_NARROWER` also
   reads `^\s*you control\b`, so "exile all creatures you control" (Day of the Dragons) is not a wipe.
+- Theme names that look different can be one thing in code: mill, graveyard, reanimator and self mill; auras, equipment and voltron;
+  landfall and lands matter. Aggro, combo, midrange, ramp and weenies match no card. See `dev/docs/builder-gaps.md` T3 to T5.
+- The report's Support Package compares with EDHREC averages, not with what the Loop aimed at, so "short" may be intended.
 - A card's own name (and the part before its comma) is replaced by `~` as a whole
   word in `abilities.js`. A test fixture whose name appears as a word in its own text
   (a card named "Mill" saying "mill three cards") silently loses that text; give

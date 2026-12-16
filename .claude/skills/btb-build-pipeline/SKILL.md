@@ -1,18 +1,72 @@
 ---
 name: btb-build-pipeline
-description: Use when changing js/build/deck.js, type-plan.js, the phase order (Phase -1 to 5), tie-breaks, role reading in scoring.js, or the Minimal Build / Event Engines / Curve First modes in the bulk-to-bracket repo.
+description: Use when changing js/build/deck.js, loop-deck.js, type-plan.js or js/analysis/machine.js, the Loop Build fill, the older phase order (Phase -1 to 5), what picking a theme does, tie-breaks, role reading in scoring.js, or the Machine Build / Minimal Build / Event Engines / Curve First modes in the bulk-to-bracket repo.
 ---
 
-# Commander-first deck builder: phases, ties and build modes
+# Commander-first deck builder
 
-> **Summary:** The build order (cheap theme seeds, support roles, type minimums, type targets, flexible fill, eviction, center upgrades), why Phase 1b exists, how ties are broken by edhrec_rank, and what each build mode changes.
-> **STOP here unless** you are editing the deck builder's fill order, scoring ties, role wording or a build mode.
-> Everything below is detail moved verbatim from the old AGENTS.md; skip it if the summary answers your question.
+> **Summary:** The default builder is **Loop Build**: it fills every nonland slot by what the deck is shortest of. The older
+> phase builder (role quotas, then type targets) runs only when the Machine Build toggle is off or Minimal Build is on.
+> **Know its limits before you trust or explain a build:** the Loop reads a need from only 188 of 629 owned commanders, and a
+> theme the player picks is never one of its needs. Gaps and open conflicts: `dev/docs/builder-gaps.md`.
+> **STOP here unless** you are editing the fill, a score, a role wording or a build mode.
 
-Build pipeline, at a glance (see README.md for the user-facing version):
-EDHREC average type mix → target buckets per type → fill from owned
-EDHREC-synergy matches → theme-score backfill from the rest of the owned
-collection → ±2 variance when the collection can't hit the exact average.
+Checked against the code on 2026-12-16. Offline measurements: no EDHREC theme pages or Scryfall lookups.
+
+## What runs by default (Loop Build)
+
+`MACHINE_BUILD_DEFAULT` is true (`state.js`) -> mode token `machine` -> `PC` in `buildDeckFromScoredPool`. `LOOP` is on inside that
+unless `options.loopBuild === false` or `window.BTB_LOOP === false`.
+
+1. **`main.js` makes the pool.** EDHREC cards that are owned (or the whole collection when there is no EDHREC data), plus owned cards
+   of a focused theme up to EDHREC's average per card type. `buildThemeCandidateNames` adds theme cards. Cards that are off theme and
+   have no support role are dropped.
+2. **Fun picks** (up to 5) go in first.
+3. **Loop fill** (`loop-deck.js`) fills all nonland slots. Each pick has the highest
+   `loopGain + card.score / 25 - redundancy / 10 - (3 if its mana-value band is full)`.
+   - Commander needs: target 10, importance 3. Any other card's need: target 4, importance 1, plus 0.6 of the need it feeds.
+   - Support parts: removal at least 6 (1.4), draw at least 6 (1.2), wipes at most 2 (0.8), ramp 1-6 by commander cost (1).
+   - Creatures: a minimum (0.5), no maximum.
+   - Needs come from `machineConsumes` in `machine.js`.
+4. **Dead-text swaps**, up to 10 (`PC_DEAD_MAX`): a card whose text does nothing here is replaced.
+5. **Phase 5 center swaps** (see below): they can replace Loop picks, 2.5 cards a deck on average, 0 to 9.
+6. **Lands:** 38 or more, untapped first.
+
+Skipped on this path: Phases -1 to 4 and 6. A change to them does not reach a default build.
+
+## What the builder does not do
+
+- **It does not read most commanders.** `machineConsumes` reads event chains (enter, dies, token, counter, cast, landfall, discard...).
+  It skips the commander's own attack, hit, enter and upkeep triggers, most static text, tap abilities and cost cuts. Then there is
+  no commander need and **no warning**. Check with `machineConsumes(card)` before you explain a build.
+- **It does not build toward the picked theme.** The theme changes the pool and `card.score` only. A pick changes about 24 of 60 cards
+  but adds about 3 that Scryfall tags for the theme.
+- **It does not know what a theme word means.** Plans join EDHREC themes by shared cards (10% overlap), not by sense. Before you repeat
+  a plan name to Seth, check that each word fits the commander's text.
+- **It does not check the finished deck against its plan.** `loopReport` goes to `window.__btbLoopReport`; the page never shows it.
+- **It does not see a commander missing from the collection** (6 lookups in `deck.js`; fixed only on `exp/loop-reader`).
+
+## Three readers of the commander (do not confuse them)
+
+| Reader | Where | Reads (of 629 owned) | Used for |
+|---|---|---|---|
+| `readCommanderPlan` | `themes.js` | 80 | which plan is offered first |
+| `machineConsumes` | `machine.js` | 188 | the Loop's commander needs |
+| `getCommanderCenter` and needs | `engines.js` | 598 | card scores and Phase 5 swaps |
+
+## Plans and themes
+
+- `buildPlanOptions` (`plans.js`) offers up to 3 plans of up to 3 themes, from the top 12 EDHREC theme pages with 20 or more decks.
+  `addCollectionPlans` adds detected themes; `applyCommanderPlanRead` moves a plan read from the commander to the front;
+  `pickDefaultPlanFocus` starts the build on the first plan that is not light.
+- Whether a card is in a theme is decided in four places: `detectCardTags` patterns, the theme's name in the text, a Scryfall `otag:`
+  lookup (only when the name finds under 8 cards), and the EDHREC page's cards.
+- **Seth's rule (2026-12-16), not built yet:** every theme or typal offered must match a card tag from a trusted source, Scryfall
+  first, then EDHREC. Scryfall's bulk file `oracle_tags` holds them all.
+
+## The older phase builder (Machine Build off, or Minimal Build)
+
+It differs from a default build by about 34 of 60 cards. Phase 5, ties and role reading below also apply to the default path.
 
 Inside `buildDeckFromScoredPool` (`js/build/deck.js`) the order is: Phase -1
 cheap theme seeds → Phase 0 support roles (ramp/draw/removal/wipe) → Phase 1
@@ -35,8 +89,7 @@ Race, Altar of the Pantheon; measured on the 13 builds with theme pages and Scry
 generic filler 71 -> 26, the rest instants and sorceries in spell-heavy builds; baselines
 `2026-11-03-13-builds-phase1b-generic-events-on.json` and `-events-off.json`; the reference builds after the role-wording and tie-break work below are `2026-11-03-13-builds-roles-tiebreak-events-on.json` and `-events-off.json`), with two guards: a card must
 clear `clearsTypeTargetFloor` (≥60% of the average score of deck cards from
-the same source -- edhrec / fallback-theme / fallback-generic score on
-different scales), and it must fit its support role's target
+the same source; the sources share one scale since 2026-11-25, see `getEdhrecEvidenceScore`), and it must fit its support role's target
 (`roomInRole`), since spells carry role tags and ignoring that pushed removal
 from ~10 to 13-17. A bucket stops filling the first time its best candidate
 fails the floor; Phase 2 takes the slot. Phase 2 is live code: measured 2026-11-03 on the 13 builds,
@@ -65,11 +118,13 @@ Do not add center-linked cards to `addEngineCandidates`: tried, it cost Fynn che
 
 ### Build modes
 
-Three independent toggles in `main.js`/`state.js`/`dom.js` fold into a single
+Four independent toggles in `main.js`/`state.js`/`dom.js` fold into a single
 pipe-joined `mode` string (plus an optional `theme:<name>` segment) that
 `getModePreferences` (`js/analysis/themes.js`) parses into a `modePrefs`
 object read throughout `js/analysis/` and `js/build/`:
 
+- **Machine Build** (`modePrefs.machineBuild`, token `machine`, on by default since 2026-12-06): the Loop Build path above. Off
+  gives the older phase builder. Minimal Build overrides it.
 - **Minimal Build** (`modePrefs.minimalBuild`) — skips theme-based
   collection backfill entirely and stops the list at commander + mana base
   + support package, rather than padding out to a full, legal deck size.
@@ -79,7 +134,7 @@ object read throughout `js/analysis/` and `js/build/`:
   exactly (checked over the sample builds). It is a button in the Build Mode panel,
   shown after a build; clicking rebuilds; the flag survives new commanders in a session
   and resets on reload. The harness honors `MODE_OVERRIDE = "noEvents"`.
-- **Curve First** (`modePrefs.curveFirst`) — caps ramp/wipe targets and
+- **Curve First** (`modePrefs.curveFirst`; on the Loop path it changes only about 4 cards) — caps ramp/wipe targets and
   boosts draw/removal targets (`js/utils/deck-stats.js`'s
   `applyCurveFirstRoleTargets`), and adds a scoring bonus for cheap
   (CMC ≤ 2) removal (`js/analysis/scoring.js`). See the

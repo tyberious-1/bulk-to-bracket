@@ -23,7 +23,8 @@ user-facing project description.
 | If you are touching | Read |
 |---|---|
 | a `js/` file's place, load order, legality, format switch, tabs, API, CSV | `.claude/skills/btb-architecture/SKILL.md` |
-| `js/build/deck.js`, `type-plan.js`, phase order, ties, build modes | `.claude/skills/btb-build-pipeline/SKILL.md` |
+| `js/build/deck.js`, `loop-deck.js`, `machine.js`, `type-plan.js`, the Loop Build (default), themes and plans, ties, build modes | `.claude/skills/btb-build-pipeline/SKILL.md` |
+| what the builder cannot do yet, open design conflicts | `dev/docs/builder-gaps.md` (read before explaining or fixing a build) |
 | `engines.js`, `abilities.js`, center links or weights, events, vehicles | `.claude/skills/btb-center-reader/SKILL.md` |
 | `archetypes.js`, `terms.js`, `bottom-up-deck.js`, Bottom-Up tab | `.claude/skills/btb-bottom-up/SKILL.md` |
 | Collection Analytics tab, `collection-summary.js`, `role-reading.js` | `.claude/skills/btb-analytics-tab/SKILL.md` |
@@ -102,7 +103,10 @@ Commander is a casual format where funny or interesting plays can matter more th
   (`js/analysis/discovery.js`), feeding the tab's existing owned-commander lookup.
   A plan is "light" when fewer than `PLAN_LIGHT_OWNED` (10) of its signature cards
   are owned. An offered plan's signature cards steer the build by name
-  (`modePrefs.planSignature`, `PLAN_SIGNATURE_BONUS` in `scoring.js`).
+  (`modePrefs.planSignature`, `PLAN_SIGNATURE_BONUS` in `scoring.js`). Limits: the default Loop Build never sees the
+  plan as a need, and plans join themes by shared cards, not meaning (`dev/docs/builder-gaps.md`).
+- A theme or typal offered to the player must match a card tag from a trusted source: Scryfall first, then EDHREC
+  (Seth, 2026-12-16; not built yet).
 - Testing rules: the friend's collection (`ManaBox_Collection-1.csv` when it is on disk; as of 2026-11-03 only
   `owned_raw.friend.json`) is for local testing only and is never committed;
   don't use Rosheen as a sample commander; the user's collection deliberately

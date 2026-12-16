@@ -8,6 +8,8 @@ description: Use before judging a pick, designing a reader, link or scoring weig
 > **Summary:** A deck is a word problem (cards' outputs meeting inputs) plus a math problem (counts, curve, odds). Read the card's own text first; judge a card by its links into the web, not alone; voltron means commander damage.
 > **Lab notebook:** read the Lessons in `.claude/skills/btb-deckcraft/SKILL.md` first; record every experiment in `dev/docs/deckcraft/YYYY-MM.md`.
 > **STOP here unless** you are about to judge a build, design a reader or change a weight.
+> **The builder does not think this way yet.** It has no step that states a plan and checks the deck against it, and it reads
+> a need from under a third of commanders. Limits: `dev/docs/builder-gaps.md`.
 > Rules questions (stack, triggers, timing): see `btb-mtg-rules`.
 > Everything below is detail moved verbatim from the old AGENTS.md; skip it if the summary answers your question.
 
@@ -51,6 +53,12 @@ not these numbers; see `dev/docs/superpowers/specs/2026-11-04-precon-reference-f
 "The Tramplesaurus Rex web" is the best worked example (read it before designing a reader or a scoring change).
 Plan for the best case and add redundancy: two draw engines of the same kind double the benefit, so
 repeating an engine effect is insurance, not waste.
+
+**Say the plan in words first, and check the words (Seth, 2026-12-16).** Theme words mean something. Before judging or repeating a
+plan: read the commander, say its plan in one plain sentence, list what the plan needs, then ask of every theme word "does this fit
+what the commander does?" The app offered Tetsuko (small creatures can't be blocked) "Unblockable + Aggro + Wheels", and it was passed
+on unchecked. Wheels was there only because some hit-and-draw cards sit on EDHREC's Wheels page. Her plan is small creatures with
+rewards for attacking and hitting. A card that gives what the commander already gives (evasion here) is redundant.
 
 **Voltron means commander damage (the user, 2026-11-10; the Ukkima, Stalking Shadow build).** A voltron deck is built
 around the commander as the one body that wins by commander damage (21). Its jobs: get the commander out early, raise

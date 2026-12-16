@@ -6,6 +6,9 @@ description: Use when editing js/analysis/engines.js or abilities.js, a center l
 # Engines, ability labels and the commander center reader
 
 > **Summary:** How a commander's words become needs (payload types, events, center kinds like quantity/event/exchange/type/term) and how owned cards link into it with weights; ability labels per card; unread-commander counts. Weights are untuned first guesses.
+> **Where it reaches the deck:** card scores (divided by 25 in the default Loop Build) and the Phase 5 center swaps. The Loop does NOT use
+> it for commander needs: that is `machineConsumes` in `machine.js`, which reads 188 of 629 owned commanders against 598 here (2026-12-16;
+> "reads something", not "reads it right"). Teaching this reader a new link barely moves a default build. See `dev/docs/builder-gaps.md`.
 > **STOP here unless** you are changing a link, weight, center kind, event producer or ability label, or debugging why a card was or was not picked for a commander.
 > Everything below is detail moved verbatim from the old AGENTS.md; skip it if the summary answers your question.
 
