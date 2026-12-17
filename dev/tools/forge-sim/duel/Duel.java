@@ -76,14 +76,15 @@ public class Duel {
           if(!s.isTargetNumberValid()){ say("!! not enough legal targets"); return false; } } s=s.getSubAbility(); } return true; }
     boolean s_contains(SpellAbility a,Object o){ return false; }
 
-    List<SpellAbility> options(){ List<SpellAbility> r=new ArrayList<>(); Set<String> dd=new HashSet<>();
+    List<SpellAbility> options(){ List<SpellAbility> r=new ArrayList<>(), late=new ArrayList<>(); // late: loyalty abilities the AI would refuse; listed last so old replays keep their numbers
+      Set<String> dd=new HashSet<>();
       CardCollection cc=new CardCollection(ComputerUtilAbility.getAvailableCards(g,me)); cc.addAll(me.getCardsIn(ZoneType.Hand)); cc.addAll(me.getCardsIn(ZoneType.Command)); cc.addAll(me.getCardsIn(ZoneType.Battlefield));
       List<SpellAbility> all=new ArrayList<>(); for(Card c:cc) all.addAll(c.getAllPossibleAbilities(me,true));
       for(SpellAbility s0:new ArrayList<>(all)) try{ s0.setActivatingPlayer(me); List<OptionalCostValue> ov=GameActionUtil.getOptionalCostValues(s0); for(OptionalCostValue v:ov){ SpellAbility n=GameActionUtil.addOptionalCosts(s0,List.of(v)); if(n!=null&&n!=s0) all.add(n); } }catch(Exception e){}
       for(SpellAbility s:all){ try{ if(s==null||s.isManaAbility()) continue; s.setActivatingPlayer(me); if(!s.canPlay()) continue;
-          if(!s.isLandAbility()&&!ComputerUtilMana.canPayManaCost(s,me,0,false)) continue; if(!s.isLandAbility()&&!ComputerUtilCost.canPayCost(s,me,false)) continue;
+          if(!s.isLandAbility()&&!ComputerUtilMana.canPayManaCost(s,me,0,false)) continue; if(!s.isLandAbility()&&!ComputerUtilCost.canPayCost(s,me,false)){ if(s.isPwAbility()&&!s.getHostCard().isSick()) late.add(s); continue; }
           boolean ok=true; if(s.usesTargeting()&&s.getMinTargets()>0){ TargetRestrictions tr=s.getTargetRestrictions(); if(tr.getZone()!=null&&tr.getZone().contains(ZoneType.Stack)){ ok=false; for(SpellAbilityStackInstance i:g.getStack()) if(s.canTargetSpellAbility(i.getSpellAbility())) ok=true; } else ok=tr.hasCandidates(s); }
-          if(!ok) continue; if(dd.add(s.getHostCard().getName()+"|"+(s.getPayCosts()==null?"":s.getPayCosts().toSimpleString())+"|"+(s.getHostCard().isInZone(ZoneType.Battlefield)?s.getHostCard().getId():"")+"|"+s)) r.add(s); }catch(Exception e){ say("!! option "+e); } } return r; }
+          if(!ok) continue; if(dd.add(s.getHostCard().getName()+"|"+(s.getPayCosts()==null?"":s.getPayCosts().toSimpleString())+"|"+(s.getHostCard().isInZone(ZoneType.Battlefield)?s.getHostCard().getId():"")+"|"+s)) r.add(s); }catch(Exception e){ say("!! option "+e); } } if(rp.isEmpty()) for(SpellAbility s:late) if(dd.add("late"+s)) r.add(s); return r; }
 
     @Override public List<SpellAbility> chooseSpellAbilityToPlay(){ PhaseHandler ph=g.getPhaseHandler(); boolean mine=ph.isPlayerTurn(me); PhaseType pt=ph.getPhase();
       boolean theirs=!g.getStack().isEmpty()&&g.getStack().peekAbility().getActivatingPlayer()!=me;
@@ -95,7 +96,7 @@ public class Duel {
       log(); state(); say("?? YOUR MOVE (p/e + turn number)"); for(int i=0;i<o.size();i++){ SpellAbility s=o.get(i); String ds=String.valueOf(s); say("   "+(i+1)+") "+d(s)+(s.isSpell()||s.isLandAbility()?"":" [ability]")+" "+(s.getPayCosts()==null?"":s.getPayCosts().toSimpleString())+" :: "+ds.substring(0,Math.min(110,ds.length()))); }
       while(true){ String a=read(); if(meta(a)) continue; if(a.matches("[pe][0-9]*")){ if(!a.substring(1).equals(""+ph.getTurn())){ say("!! pass must name the turn: "+a.charAt(0)+ph.getTurn()); q.clear(); continue; } if(a.startsWith("e")) skipTurn=ph.getTurn(); return null; }
         if(a.startsWith("t ")){ for(String w:a.substring(2).split(",")){ Card l=null; for(Card k:me.getCardsIn(ZoneType.Battlefield)) if(!k.isTapped()&&k.getName().toLowerCase().contains(w.trim().toLowerCase())&&!k.getManaAbilities().isEmpty()){ l=k; break; } if(l==null){ say("!! no untapped "+w); q.clear(); break; } SpellAbility ma=l.getManaAbilities().get(0); ma.setActivatingPlayer(me); ComputerUtil.playNoStack(me,ma,g,true); } say("   mana pool: "+me.getManaPool()+" total "+me.getManaPool().totalMana()); o=options(); for(int i=0;i<o.size();i++) say("   "+(i+1)+") "+d(o.get(i))+" "+(o.get(i).getPayCosts()==null?"":o.get(i).getPayCosts().toSimpleString())); continue; }
-        SpellAbility s=null; if(a.startsWith("c ")){ for(SpellAbility x:o) if(d(x).toLowerCase().contains(a.substring(2).toLowerCase())){ s=x; break; } } else try{ s=o.get(Integer.parseInt(a)-1);}catch(Exception e){}
+        SpellAbility s=null; if(a.startsWith("c ")){ Set<String> kinds=new LinkedHashSet<>(); for(int i=0;i<o.size();i++) if(d(o.get(i)).toLowerCase().contains(a.substring(2).toLowerCase())){ if(s==null) s=o.get(i); kinds.add(d(o.get(i))+" "+(o.get(i).getPayCosts()==null?"":o.get(i).getPayCosts().toSimpleString())); } if(kinds.size()>1&&rp.isEmpty()){ say("!! more than one play matches, use the number: "+kinds); q.clear(); continue; } } else try{ s=o.get(Integer.parseInt(a)-1);}catch(Exception e){}
         if(s==null){ say("!! no such play: "+a); q.clear(); continue; }
         if(s.costHasManaX()){ int hi=0; for(int x=1;x<30;x++){ s.setXManaCostPaid(x); if(ComputerUtilMana.canPayManaCost(s,me,0,false)) hi=x; else break; } s.setXManaCostPaid(num("X for "+d(s),0,hi)); }
         if(s.getApi()!=ApiType.Charm&&!s.isLandAbility()&&!targets(s)){ q.clear(); continue; }
