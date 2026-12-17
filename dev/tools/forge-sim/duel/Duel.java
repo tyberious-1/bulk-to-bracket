@@ -24,7 +24,14 @@ public class Duel {
 
   static class Me extends PlayerControllerAi {
     int seen=0; int lastT=-1; int skipTurn=-1; final Game g; final Player me;
-    Me(Game g,Player p,LobbyPlayer l){ super(g,p,l); this.g=g; this.me=p; }
+    boolean paying=false;
+    Me(Game g,Player p,LobbyPlayer l){ super(g,p,l); this.g=g; this.me=p; try{ java.lang.reflect.Field b=PlayerControllerAi.class.getDeclaredField("brains"); b.setAccessible(true); b.set(this,new Brain(p,g)); }catch(Exception e){ say("!! brain "+e); } }
+    // costs: ask me which card to discard or sacrifice, but only while a spell is really being paid for (the AI also calls these to plan)
+    class Brain extends AiController { Brain(Player p,Game g){ super(p,g); }
+      CardCollection ask(String w,int n,String[] ty,SpellAbility sa,Iterable<Card> from){ CardCollection v=ty==null?new CardCollection(from):CardLists.getValidCards(from,ty,me,sa.getHostCard(),sa); v.remove(sa.getHostCard()); if(v.size()<n) return null; List<Card> r=pick(w+" to pay for "+d(sa),v,n,n); return r==null?null:new CardCollection(r); }
+      @Override public CardCollection getCardsToDiscard(int n,String[] ty,SpellAbility sa){ if(paying){ CardCollection r=ask("DISCARD",n,ty,sa,me.getCardsIn(ZoneType.Hand)); if(r!=null) return r; } return super.getCardsToDiscard(n,ty,sa); }
+      @Override public CardCollection getCardsToDiscard(int n,String[] ty,SpellAbility sa,CardCollectionView ex){ if(paying){ List<Card> h=new ArrayList<>(); for(Card c:me.getCardsIn(ZoneType.Hand)) if(ex==null||!ex.contains(c)) h.add(c); CardCollection r=ask("DISCARD",n,ty,sa,h); if(r!=null) return r; } return super.getCardsToDiscard(n,ty,sa,ex); }
+      @Override public CardCollectionView chooseSacrificeType(String t,SpellAbility sa,boolean eff,int n,CardCollectionView ex){ if(paying){ List<Card> h=new ArrayList<>(); for(Card c:me.getCardsIn(ZoneType.Battlefield)) if(ex==null||!ex.contains(c)) h.add(c); CardCollection r=ask("SACRIFICE",n,t.split(";"),sa,h); if(r!=null) return r; } return super.chooseSacrificeType(t,sa,eff,n,ex); } }
     static String nm(Object o){ if(o instanceof Card){ Card c=(Card)o; return (c.isFaceDown()?"face-down":c.getName())+"("+c.getId()+")"+(c.isCreature()&&c.isInZone(ZoneType.Battlefield)?" "+c.getNetPower()+"/"+c.getNetToughness():""); } return String.valueOf(o); }
     void log(){ List<GameLogEntry> all=new ArrayList<>(g.getGameLog().getAllEntries()); 
       for(int i=seen;i<all.size();i++){ GameLogEntry e=all.get(i); String t=e.type().name(), m=e.message();
@@ -94,7 +101,7 @@ public class Duel {
         if(s.getApi()!=ApiType.Charm&&!s.isLandAbility()&&!targets(s)){ q.clear(); continue; }
         List<SpellAbility> r=new ArrayList<>(); r.add(s); return r; } }
     @Override public boolean playChosenSpellAbility(SpellAbility s){ if(s.isLandAbility()) return super.playChosenSpellAbility(s);
-      boolean ok=playWithRollback(s, s.getApi()==ApiType.Charm? x->targets(x) : null); if(!ok){ say("!! FAILED to play "+d(s)); q.clear(); } return ok; }
+      paying=true; boolean ok; try{ ok=playWithRollback(s, s.getApi()==ApiType.Charm? x->targets(x) : null); }finally{ paying=false; } if(!ok){ say("!! FAILED to play "+d(s)); q.clear(); } return ok; }
 
     @Override public List<AbilitySub> chooseModeForAbility(SpellAbility sa,List<AbilitySub> poss,int min,int num,boolean rep){ List<AbilitySub> r=pick("modes for "+d(sa),poss,min,num); return r==null?super.chooseModeForAbility(sa,poss,min,num,rep):r; }
     @Override public boolean chooseTargetsFor(SpellAbility sa){ return targets(sa); }

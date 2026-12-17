@@ -6,7 +6,7 @@
 # "p<turn>" pass / "e<turn>" end turn (the number is required: an unnumbered pass once skipped a whole turn); "r <name>" read a
 # card; "s" state; "g" graveyards; "-" none; "all" attack; "2>1" blocker 2 blocks attacker 1; "ai" let Forge choose.
 # Same decks + seed + replay file = the same game (checked 2026-12-17), so a game can be resumed or a tool fix tested.
-# Known limits: sacrifice, crew and convoke choices are still made by the AI; leave Monte Carlo AI off.
+# Known limits: crew, convoke and automatic mana choices are still made by the AI (discard and sacrifice costs ask you); leave Monte Carlo AI off.
 HERE="$(cd "$(dirname "$0")" && pwd)"; W="$HERE/../work/duel"; mkdir -p "$W"/{io,cls,decks,games}; cd "$W" || exit 1
 setup() {
   docker image inspect btb-forge >/dev/null 2>&1 || { echo "build the image first: docker build -t btb-forge dev/tools/forge-sim"; exit 1; }
