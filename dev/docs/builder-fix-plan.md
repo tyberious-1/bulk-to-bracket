@@ -49,7 +49,12 @@ on 40 new random commanders. One try each: a miss is dropped, not tuned.
 - **Passes if:** 24 or more of the 31 picks are right (now 13), and removal plus draw falls by no more than 2 cards on average.
   Land-only games: theme cards cast by turn 10 reach 2.5 a game (now 1.3). **Dropped if** under 20, or removal plus draw falls by more than 3.
 
-### Step 2. One theme table with real Scryfall tags
+### Step 2. Tell the player what happened
+- **Fixes:** silent failures. **Size:** small. **Needs first:** step 1.
+- **Change:** `js/ui/report.js` shows "Dinosaurs: 22 of 25 wanted, 51 owned", and says so when the commander was not understood.
+- **Could break:** little; it only displays. **Passes if** the numbers match the deck in all 40 builds.
+
+### Step 3. One theme table with real Scryfall tags
 - **Fixes:** cause 2 (20% of decks, 41% of themes), and the lookups for tags that do not exist. **Size:** large. **Needs first:** nothing, but
   it helps more after step 1.
 - **Change:** a new data file, one row per theme: the tags for cards that do it, the tags for cards that reward it. Typals use creature type plus
@@ -60,26 +65,38 @@ on 40 new random commanders. One try each: a miss is dropped, not tuned.
 - **Passes if:** of the 80 themes that read wrong or nothing today, 70 read right against a hand check of 10 cards each, and step 1's result does not drop.
   **Dropped if** under 60.
 
-### Step 3. Offer only themes that suit the commander, and say how many cards are owned
-- **Fixes:** cause 3 (58% of picks). **Size:** medium. **Needs first:** step 2.
+### Step 4. Offer only themes that suit the commander, and say how many cards are owned
+- **Fixes:** cause 3 (58% of picks). **Size:** medium. **Needs first:** step 3.
 - **Change:** `js/ui/status.js`, `js/analysis/plans.js` and the Theme / Typal tab. Put themes that match the commander's tags first, with the owned
   count. Move the rest under "does not match this commander". Join themes into a plan only when both match the commander.
 - **Could break:** odd but fun picks must stay possible. EDHREC knows some plans that tags miss.
 - **Passes if:** Seth agrees with the top 3 themes for 8 of 10 random commanders. **Dropped if** under 6.
 
-### Step 4. Read the commander with the same tags
-- **Fixes:** cause 4 (65% of commanders). **Size:** large. **Needs first:** step 2.
+### Step 5. Read the commander with the same tags
+- **Fixes:** cause 4 (65% of commanders). **Size:** large. **Needs first:** step 3.
 - **Change:** when `machineConsumes` finds nothing, give the Loop the commander's "wants" from the table. Merge the waiting fix for commanders not
   in the collection (`exp/loop-reader`, c7a0658) first.
 - **Could break:** this changes default decks, Pauper Commander included, so it is the riskiest step.
 - **Passes if:** Seth prefers the new default deck, shown unlabeled next to the old one, in 7 of 10 random commanders. **Dropped if** under 5.
 
-### Step 5. Tell the player what happened
-- **Fixes:** silent failures. **Size:** small. **Needs first:** step 1.
-- **Change:** `js/ui/report.js` shows "Dinosaurs: 22 of 25 wanted, 51 owned", and says so when the commander was not understood.
-- **Could break:** little; it only displays. **Passes if** the numbers match the deck in all 40 builds.
+### Step 6. Add the theme "Strange New Worlds" (differently named lands)
+- **Asked for by Seth, 2026-12-16.** **Size:** small to medium. **Needs first:** steps 1 and 3.
+- **Wording (M, read on the cards):** The Traveler: "Strange new worlds - The Traveler's power is equal to the number of differently named
+  lands you control." All-Fates Scroll: "Draw X cards, where X is the number of differently named lands you control", without the words
+  "strange new worlds". So match "differently named lands", not the ability name.
+- **Source:** Scryfall tag `differently-named-lands-matter`, which lists "strange new worlds" as its alias. 28 cards in all, Seth owns 14. Its text
+  says the same as the cards. It is better than a word search, which also caught Fblthp (basic lands with different names, a different thing).
+- **Two halves:** the cards that reward it, and the **lands**, which are the engine. Ten Forests count once.
+- **Today (M, live):** the app offers The Traveler Lands Matter and Landfall, not this. The deck holds 8 or 9 of the 12 other payoffs Seth owns in its
+  colors, but only **14 different land names in 42 lands** (17 Forests, 13 Islands). Seth owns 38 untapped lands that make green or blue.
+- **Change:** one row in the theme table, and a rule in `js/build/manabase.js` used only when this theme is picked: prefer a new name over another
+  basic, only untapped lands that make the deck's colors, and keep enough basics for fetch lands.
+- **Could break:** speed. A wider version was dropped on 2026-12-16: 27 names, colorless lands included, cast 2 fewer spells by turn 8 for
+  The Traveler (9.7 to 7.6). This one leaves the colorless lands out, which was never tested.
+- **Passes if:** on the live page The Traveler and Captain Pike reach 20 or more land names, all owned payoffs in their colors are in, and 30 or more
+  land-only games lose no more than 0.5 spells by turn 8. **Dropped if** they lose more than 1.
 
-**Recommended order: 1, 5, 2, 3, 4.**
+**The steps are numbered in the order to build them.**
 
 ## Decisions for Seth
 
