@@ -98,12 +98,16 @@ on 40 new random commanders. One try each: a miss is dropped, not tuned.
 
 **The steps are numbered in the order to build them.**
 
-## Decisions for Seth
+## Decisions (Seth, 2026-12-16)
 
-1. Is 25 theme cards the right aim? (Proposed: 25, about 40% of the nonland cards.)
-2. May a picked theme take slots from removal and draw? (Proposed: at most 2.)
-3. Aggro, combo, midrange: they have no card tag. Drop them, or make them a build style later? (Proposed: take them off the theme list.)
-4. Should themes that do not suit the commander be hidden, or shown lower with a note? (Proposed: shown lower.)
+1. **Decided:** aim for 25 theme cards as a starting point.
+2. **Open:** what gives up the slots. In the 18 live picks that went wrong the deck held (M, by Scryfall tags) 5.4 theme cards, 10.7 removal, 16.3 draw,
+   8.0 ramp and **19.2 cards that are neither on theme nor do one of those jobs**. Options:
+   A. off-theme filler goes first. B. then extra draw and ramp above what the deck needs. C. a theme card that also removes or draws counts for
+   both. D. a fixed limit (give up at most 2). E. the player chooses with a slider. Proposed: A, then C, then B, and never below 8 removal
+   and 8 draw. 24 of 31 picks had 8 or more owned theme cards that remove or draw.
+3. **Decided:** take aggro, combo and midrange off the theme list (step 3 or 4, main page and theme tab).
+4. **Decided:** themes that do not suit the commander are shown lower, with a note.
 
 ## How it was measured, and what to doubt
 
