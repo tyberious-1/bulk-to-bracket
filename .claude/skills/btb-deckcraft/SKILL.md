@@ -13,6 +13,8 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## Lessons (newest first)
 
+- 2026-12-17: Two decks, two webs. Saheeli multiplies cheap casts; Discovery wants ramp, then free spells. After Chain Reaction it rebuilt
+  from lands, noncreature permanents and held creatures (one game). Ask of each card: what does it set off, and what is left after a wipe?
 - 2026-12-17 (Seth): In a cast-trigger deck, a held spell is also unmade creatures. I held Izzet Charm "just in case" while Forge was
   tapped out; with two Automatons out it would have made 3 hasty Thopters before combat and drawn two. Hold a spell only when the
   opponent can do something worth answering; otherwise cast it before attacking, at the moment the multipliers are highest.

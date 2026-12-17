@@ -101,6 +101,16 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | F5 | One commander is special-cased by name: Ib Halfheart, in `getCommanderStrategyProfile` | R |
 | F6 | Parked by Seth 2026-12-16 (the right plan for a picked theme comes first). Nothing asks how the deck wins. The Loop's parts are removal, draw, wipes, ramp and creatures; there is no finisher part, though "engine plus finisher" is Seth's rule (2026-12-01) | R |
 
+## The web: how much a card does (2026-12-17, from playing Saheeli and Discovery)
+
+| # | Gap | Evidence |
+|---|---|---|
+| W1 | A commander that gives free spells (discover) reads as needing nothing, so the Loop has nothing to fill for it. Ramp and 4-5 mana spells feed it | M (reading), I (what feeds it) |
+| W2 | Multipliers read as needing nothing: Stridehangar Automaton, Panharmonicon, Unnatural Growth | M |
+| W3 | A cheap spell is credited one cast per payoff it feeds, with no count of what that cast makes once several multipliers are in | M |
+| W4 | Ramp target is the commander's cost minus 2 (3 for a 5-drop); Seth's Discovery list runs 11 | M |
+| W5 | Nothing credits a card that survives a creature wipe (Chimil, Saheeli, Sublime Artificer) | M |
+
 ## Checking the deck
 
 | # | Gap | Evidence |

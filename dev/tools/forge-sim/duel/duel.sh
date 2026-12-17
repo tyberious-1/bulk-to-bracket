@@ -13,6 +13,10 @@ setup() {
   [ -f forge.jar ] || docker run --rm -v "$PWD":/o btb-forge -c 'cp /forge/forge-gui-desktop-*-jar-with-dependencies.jar /o/forge.jar; chmod a+r /o/forge.jar'
   docker run --rm -v "$PWD":/w -v "$HERE":/src:ro eclipse-temurin:17-jdk bash -c 'javac -nowarn -cp /w/forge.jar -d /w/cls /src/Duel.java 2>&1 | grep -v "^Note"; chmod -R a+rwX /w/cls /w/io'
 }
+brief() { # log lines in short, then only the last board and question (FULL=1 prints everything)
+  if [ -n "$FULL" ]; then grep -v '^@@WAIT' | cut -c1-420; return; fi
+  awk '/^-- /{b=""; inb=1} {if(/^  \[/){inb=0; if($0!~/effect_replaced|stack_resolve|match_results|\[turn\].*Claude|Duration/) print substr($0,1,150)} else if(/^@@WAIT/||/^  > /){} else if(/^(!!|@@|\?\?|   reveal|   you see)/||!inb&&b==""){b=b substr($0,1,260) "\n"} else {sub(/ :: .*/,""); b=b substr($0,1,420) "\n"}} END{printf "%s",b}'
+}
 show() { # print everything new up to the next question
   local pos n; pos=$(cat io/pos 2>/dev/null || echo 0)
   for _ in $(seq 1 900); do
@@ -20,7 +24,7 @@ show() { # print everything new up to the next question
     docker ps -q --no-trunc | grep -q "$(cat io/cid)" || { echo "game ended or crashed"; tail -20 io/err.txt; break; }
     sleep 0.3
   done
-  [ -f io/out.txt ] && { n=$(stat -c %s io/out.txt); tail -c +$((pos+1)) io/out.txt | head -c $((n-pos)) | grep -v '^@@WAIT' | cut -c1-420; echo "$n" > io/pos; }
+  [ -f io/out.txt ] && { n=$(stat -c %s io/out.txt); tail -c +$((pos+1)) io/out.txt | head -c $((n-pos)) | brief; echo "$n" > io/pos; }
 }
 case "$1" in
   setup) setup;;
