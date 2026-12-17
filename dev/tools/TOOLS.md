@@ -43,6 +43,10 @@ Look here before writing a new tool; scratchpad tools are lost on reboot, so mov
 - `win_cards.js`: node win_cards.js <log> -- per deck: for games it won vs lost, which cards cast, which damaged the opponent player, what its plan triggers did
 - `wipes.js`: wipes.js <log> [<log> ...]: what happens in Forge pod games when a board wipe resolves (Seth 2026-12-10: "I don't like wipes but other people do; test what happens when a wipe is played"). A wipe = a resolving spell or ability whose text
 
+## dev/tools/forge-sim/duel
+
+- `duel.sh`: Play a seat in a real Forge game against its AI, one answer at a time (opponent: AI profile Hardest, hand never shown). duel.sh setup / start <mine> <opp> <seed> [replay file] / say "<answer;answer>" / save <name> / stop Decks are work/d...
+
 ## dev/tools/jxa-harness
 
 - `ability_eval.js`: Measures the ability labels over the owned collection and prints how single cards read. Usage: node dev/tools/jxa-harness/ability_eval.js coverage node dev/tools/jxa-harness/ability_eval.js vocab [n] node dev/tools/jxa-harness/ability_ev...

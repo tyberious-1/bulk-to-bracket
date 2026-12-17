@@ -13,6 +13,15 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## Lessons (newest first)
 
+- 2026-12-17: Removal and wipes cannot be judged without an opponent's board. In solo games Chain Reaction looked dead; at the table it
+  was Seth's only way to win. Judge a wipe by how the deck does when it is behind, and by how fast it rebuilds afterward.
+- 2026-12-17: Play a deck before cutting from it. Three wipe cuts and Sweep the Skies, chosen from card text, were wrong once the
+  deck was played. A cheap spell's worth includes every trigger it sets off.
+- 2026-12-17 (one game; check in more): Multipliers stack. Automaton (one more token each time) with Gadgeteer (a token per artifact
+  spell) and the commander (a token per noncreature spell) beat any single strong card. Look for cards that multiply what the deck
+  already makes, and for cheap ways to copy that multiplier.
+- 2026-12-17 (one game; check in more): Aim cheap removal at the card that makes the others work. One mana on Bello stopped two big attackers.
+
 - 2026-12-16: Ask what the default path really runs before explaining a build. The skills described the older phase builder for ten
   days after Loop Build became the default, and fixes went to a reader the Loop does not use.
 - 2026-12-16: Check a reader against an outside source. The theme test used the same word patterns that pick the cards, so it passed
