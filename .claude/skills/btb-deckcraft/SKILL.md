@@ -13,6 +13,9 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## Lessons (newest first)
 
+- 2026-12-17 (Seth): In a cast-trigger deck, a held spell is also unmade creatures. I held Izzet Charm "just in case" while Forge was
+  tapped out; with two Automatons out it would have made 3 hasty Thopters before combat and drawn two. Hold a spell only when the
+  opponent can do something worth answering; otherwise cast it before attacking, at the moment the multipliers are highest.
 - 2026-12-17: Removal and wipes cannot be judged without an opponent's board. In solo games Chain Reaction looked dead; at the table it
   was Seth's only way to win. Judge a wipe by how the deck does when it is behind, and by how fast it rebuilds afterward.
 - 2026-12-17: Play a deck before cutting from it. Three wipe cuts and Sweep the Skies, chosen from card text, were wrong once the
