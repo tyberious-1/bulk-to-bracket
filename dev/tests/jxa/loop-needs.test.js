@@ -1,0 +1,38 @@
+// what the Loop reads a commander as needing beyond its triggers (loopCommanderNeeds, loop-deck.js)
+function lnCard(name, type, text, cmc = 3, power) {
+  return sanitizeCard({ name, type: type.toLowerCase(), rawType: type, text: text.toLowerCase(), rawText: text, cmc, raw: { oracle_text: text, power } });
+}
+const lnNeeds = (c) => loopCommanderNeeds(c).map((n) => n.event);
+const lnShip = () => lnCard("Ship", "Legendary Artifact — Spacecraft", "Whenever Ship enters or attacks, discover 5. (Exile cards from the top of your library until you exile a nonland card with mana value 5 or less. Cast it without paying its mana cost or put it into your hand.)\nStation (Tap another creature you control.)\nSTATION 6+\nFlying", 5);
+const lnFrost = () => lnCard("Frost", "Legendary Creature — Cleric", "When Frost enters, for each opponent, tap up to one target creature that player controls. Put a stun counter on each of those creatures.\n{2}{U}: Untap target creature.", 4);
+const lnBear = () => lnCard("Bear", "Legendary Creature — Bear", "Whenever another creature enters, you gain 1 life.", 5);
+runSuite("loop-needs", {
+  "a discover commander wants spells at the top of its window, and strong bodies for its station": () => {
+    assertEqual(JSON.stringify(lnNeeds(lnShip())), JSON.stringify(["free-cast", "station"]));
+    const free = loopCommanderNeeds(lnShip())[0];
+    assertEqual([3, 4, 5, 6].map((mv) => loopNeedFeeds(lnCard("S" + mv, "Sorcery", "", mv), free)).join(""), "0110");
+    assertEqual(loopNeedFeeds(lnCard("L", "Land", "", 0), free), 0);
+    const st = loopCommanderNeeds(lnShip())[1];
+    assertEqual(loopNeedFeeds(lnCard("Big", "Creature — Beast", "", 4, "4"), st), 1);
+    assertEqual(loopNeedFeeds(lnCard("Small", "Creature — Elf", "", 1, "1"), st), 0);
+  },
+  "only free spells off your own library count": () => {
+    assertTrue(!loopFreeWindow(lnCard("Thief", "Legendary Creature — Alien", "At the beginning of each end step, target opponent exiles cards from the top of their library until they exile a nonland card. You may cast that card without paying its mana cost.")));
+    assertTrue(!loopFreeWindow(lnCard("Octo", "Legendary Creature — Human", "{T}: You may cast an artifact spell from your hand without paying its mana cost.")));
+    const odd = loopFreeWindow(lnCard("Odd", "Legendary Creature — Sphinx", "Whenever Odd attacks, reveal the top card of your library. You may cast it without paying its mana cost if its mana value is odd."));
+    assertTrue(odd.test({ cmc: 5, type: "sorcery" }) && !odd.test({ cmc: 4, type: "sorcery" }));
+  },
+  "a commander that taps their creatures wants cards that use a tapped creature": () => {
+    assertEqual(JSON.stringify(lnNeeds(lnFrost())), JSON.stringify(["tap-payoff", "tap-attackers"]));
+    assertEqual(loopTapPayoff(lnCard("Dreams", "Sorcery", "Draw a card for each tapped creature target opponent controls.")), 1);
+    assertEqual(loopTapPayoff(lnCard("Kill", "Sorcery", "Destroy target tapped creature.")), 1);
+    assertEqual(loopTapPayoff(lnCard("Freeze", "Instant", "Tap target creature. Put three stun counters on it.")), 0);
+    assertTrue(!loopTapsTheirs(lnCard("Sleeper", "Legendary Creature — Frog", "Sleeper doesn't untap during your untap step.")));
+  },
+  "ramp: twice the cost for free spells, the old count for everyone else": () => {
+    assertEqual(loopRampTarget([lnShip()], 5), 10);
+    assertEqual(loopRampTarget([lnBear()], 5), 3);
+    assertEqual(loopRampTarget([lnFrost()], 4), 2);
+  },
+  "other commanders keep their needs": () => assertEqual(JSON.stringify(lnNeeds(lnBear())), JSON.stringify(["enter"]))
+});

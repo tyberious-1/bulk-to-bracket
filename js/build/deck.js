@@ -748,7 +748,7 @@ function buildDeckFromScoredPool(
       const srcOf = (card) => getRedundancySource(card) || null;
       const cmdSrcs = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);
       const cmdCmc = Math.max(0, ...cmdSrcs.map((c) => Number(c.cmc) || 0));
-      const model = createLoopModel(cmdSrcs, loopSupportParts(roleTarget, cmdCmc, creatureTarget));
+      const model = createLoopModel(cmdSrcs, loopSupportParts(roleTarget, cmdCmc, creatureTarget, cmdSrcs));
       const infoCache = new Map();
       const infoOf = (card) => {
         if (infoCache.has(card)) return infoCache.get(card);

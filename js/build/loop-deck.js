@@ -33,10 +33,80 @@ function loopSat(fed, target) {
   return Math.min(fed, target) + Math.max(0, fed - target) * LOOP_OVER;
 }
 
+// What a commander needs beyond its triggers on other cards (2026-12-17, from playing Discovery and Hapatra). Three kinds of
+// commander read as needing nothing, so the Loop had no part to fill for them. Each need below judges a card itself (fit) and
+// has its own target. Read for commanders only. Targets come from Seth's Discovery list and the 657 Loop builds:
+//   free spells off your library (discover, "cast it without paying"): the hit is worth its mana value, so fill the top of the
+//     window it can cast; and ramp, because the commander is the engine (loopRampTarget)
+//   stations (a ship): one creature taps for its power, so bodies of power 4+
+//   taps or freezes their creatures: cards that use a tapped creature, and cheap attackers for the opening it makes
+const LOOP_FREE_WEIGHT = 0.4, LOOP_FREE_TARGET = 20;
+const LOOP_STATION_WEIGHT = 0.3, LOOP_STATION_TARGET = 8;
+const LOOP_TAP_PAY_WEIGHT = 0.6, LOOP_TAP_PAY_TARGET = 6;
+const LOOP_TAP_ATTACK_WEIGHT = 0.2, LOOP_TAP_ATTACK_TARGET = 10;
+
+const loopOwnLines = (card) => getCardText(card).replace(/\([^)]*\)/g, "").split("\n").map((l) => l.trim()).filter(Boolean);
+const loopPower = (card) => Number((card.raw && card.raw.power) ?? card.power) || 0;
+const loopFrontType = (card) => getCardType(card).split("//")[0];
+
+// The free spells a commander casts off its own library: { min, max, test } or null. A library an opponent owns does not
+// count (The Caretaker), nor does casting from hand (Lady Octopus), nor cascade on the commander's own cast (once a game).
+function loopFreeWindow(card) {
+  for (const line of loopOwnLines(card)) {
+    const d = /\bdiscover (\d+)/.exec(line);
+    if (d) return { min: Number(d[1]) - 1, max: Number(d[1]), test: () => true };
+    if (!/without paying (?:its|their) mana costs?/.test(line) || !/\btop\b[^.]*\blibrary|\beach player's library/.test(line) || /(?:their|opponent's) library/.test(line)) continue;
+    const spellsOnly = /instant or sorcery (?:spell|card)/.test(line);
+    const odd = /mana value is odd/.test(line);
+    // "mana value less than or equal to ~'s power"
+    const max = /less than or equal to [^.]*power/.test(line) ? loopPower(card) || Infinity : Infinity;
+    return { min: Math.min(4, max - 1), max, test: (c) => (!spellsOnly || /instant|sorcery/.test(loopFrontType(c))) && (!odd || Number(c.cmc) % 2 === 1) };
+  }
+  return null;
+}
+
+function loopTapsTheirs(card) {
+  return loopOwnLines(card).some((l) => !/^(?:~|[^,.]*) doesn't untap during your/.test(l) && /\btap (?:up to \w+ )?(?:other )?target (?:artifact or creature|creature|nonland permanent|permanent)/.test(l) && !/you control\b(?=[^.]*\btap\b)/.test(l));
+}
+
+// A card that does more because a creature is tapped. "Enters tapped", a token made tapped and your own tap costs are not it.
+function loopTapPayoff(card) {
+  return loopOwnLines(card).some((l) => /tapped creatures? (?:your opponents|an opponent|that player|defending player|target player|they) controls?|(?:destroy|exile|damage to|return)[^.]*\btarget tapped (?:creature|permanent)|for each tapped creature|\ball tapped creatures\b|(?:creature|permanent)s? (?:an opponent controls|your opponents control) becomes? tapped|if (?:it|that creature) (?:was|is) tapped/.test(l)) ? 1 : 0;
+}
+
+function loopCommanderNeeds(card) {
+  const out = [...getMachineProfile(card).consumes];
+  const free = loopFreeWindow(card);
+  if (free) out.push({ event: "free-cast", filter: [], weight: LOOP_FREE_WEIGHT, target: LOOP_FREE_TARGET, label: "big spells to cast for free",
+    fit: (c) => (!/land/.test(loopFrontType(c)) && Number(c.cmc) >= free.min && Number(c.cmc) <= free.max && free.test(c) ? 1 : 0) });
+  if (/(?:^|\n)station\b/.test(getCardText(card))) out.push({ event: "station", filter: [], weight: LOOP_STATION_WEIGHT, target: LOOP_STATION_TARGET, label: "strong creatures to station it",
+    fit: (c) => (/creature/.test(loopFrontType(c)) && loopPower(c) >= 4 ? 1 : 0) });
+  if (loopTapsTheirs(card)) {
+    out.push({ event: "tap-payoff", filter: [], weight: LOOP_TAP_PAY_WEIGHT, target: LOOP_TAP_PAY_TARGET, label: "cards that use a tapped creature", fit: loopTapPayoff });
+    out.push({ event: "tap-attackers", filter: [], weight: LOOP_TAP_ATTACK_WEIGHT, target: LOOP_TAP_ATTACK_TARGET, label: "attackers for the opening it makes",
+      fit: (c) => (/creature/.test(loopFrontType(c)) && loopPower(c) >= 3 && Number(c.cmc) <= 4 ? 1 : 0) });
+  }
+  return out;
+}
+
+// machineFeeds, plus the commander needs above that judge a card themselves
+function loopNeedFeeds(p, need) {
+  if (!need.fit) return machineFeeds(p, need);
+  if (!need.seen) need.seen = new Map();
+  if (!need.seen.has(p)) need.seen.set(p, need.fit(p));
+  return need.seen.get(p);
+}
+
+// Ramp for a commander whose free spells are the plan: twice its cost, at most 10 (Seth's list for a 5-drop runs 11; with one
+// ramp card in the opening hand 5 mana is there by turn 4 in 81% of games, without one in 25%).
+function loopRampTarget(commanderSources, commanderCmc) {
+  return commanderSources.some((c) => loopFreeWindow(c)) ? Math.min(10, 2 * Math.round(commanderCmc)) : Math.max(1, Math.min(6, Math.round(commanderCmc) - 2));
+}
+
 // A part for each support role: removal, draw and wipes are jobs the deck needs whatever the plan; ramp follows the curve
 // the commander sits on (a 4-drop in a 2.7 curve needs little: Fumulus ran 9 rocks).
-function loopSupportParts(roleTarget, commanderCmc, creatureTarget) {
-  const ramp = Math.max(1, Math.min(6, Math.round(commanderCmc) - 2));
+function loopSupportParts(roleTarget, commanderCmc, creatureTarget, commanderSources = []) {
+  const ramp = loopRampTarget(commanderSources, commanderCmc);
   return [
     { kind: "role", role: "removal", fed: 0, target: Math.max(6, roleTarget("removal")), imp: 1.4, label: "removal" },
     { kind: "role", role: "draw", fed: 0, target: Math.max(6, roleTarget("draw")), imp: 1.2, label: "card draw" },
@@ -57,23 +127,23 @@ function createLoopModel(commanderSources, supportParts) {
 function loopFeeds(p, n, info) {
   if (n.kind === "role") return info && info.roles.includes(n.role) ? (info.quality == null ? 1 : info.quality) : 0;
   if (n.kind === "creature") return info && info.creature ? 1 : 0;
-  return p ? machineFeeds(p, n.need) : 0;
+  return p ? loopNeedFeeds(p, n.need) : 0;
 }
 
 function loopAddMember(model, src, isCommander, info) {
   if (!src) return;
   // feed what is already there; a feeder of a need passes part of that need's importance to its own needs
   let inherited = 0;
-  for (const n of model.needs) { const f = loopFeed(machineFeeds(src, n.need)); if (f) { n.fed += f; inherited = Math.max(inherited, n.imp * LOOP_INHERIT); } }
+  for (const n of model.needs) { const f = loopFeed(loopNeedFeeds(src, n.need)); if (f) { n.fed += f; inherited = Math.max(inherited, n.imp * LOOP_INHERIT); } }
   if (info) for (const s of model.support) s.fed += loopFeeds(src, s, info);
-  for (const need of getMachineProfile(src).consumes) {
+  for (const need of isCommander ? loopCommanderNeeds(src) : getMachineProfile(src).consumes) {
     let fed = 0;
-    for (const m of model.members) fed += loopFeed(machineFeeds(m, need));
+    for (const m of model.members) fed += loopFeed(loopNeedFeeds(m, need));
     model.needs.push({
       need, fed, owner: src.name, commander: isCommander,
-      target: isCommander ? LOOP_CMD_TARGET : LOOP_NEED_TARGET,
+      target: isCommander ? need.target || LOOP_CMD_TARGET : LOOP_NEED_TARGET,
       imp: (isCommander ? LOOP_CMD_IMP : LOOP_NEED_IMP) * need.weight + (isCommander ? 0 : inherited),
-      label: need.event + (need.filter && need.filter.length ? " (" + need.filter.join(" ") + ")" : "")
+      label: need.label || need.event + (need.filter && need.filter.length ? " (" + need.filter.join(" ") + ")" : "")
     });
   }
   model.members.push(src);
@@ -83,7 +153,7 @@ function loopAddMember(model, src, isCommander, info) {
 // payoff with nothing to set it off adds little; one with feeders in is live).
 function loopGain(model, src, info) {
   let g = 0;
-  if (src) for (const n of model.needs) { const f = loopFeed(machineFeeds(src, n.need)); if (f) g += (loopSat(n.fed + f, n.target) - loopSat(n.fed, n.target)) * n.imp; }
+  if (src) for (const n of model.needs) { const f = loopFeed(loopNeedFeeds(src, n.need)); if (f) g += (loopSat(n.fed + f, n.target) - loopSat(n.fed, n.target)) * n.imp; }
   if (info) for (const s of model.support) { const f = loopFeeds(src, s, info); if (f) g += (loopSat(s.fed + f, s.target) - loopSat(s.fed, s.target)) * s.imp; }
   if (src) for (const need of getMachineProfile(src).consumes) {
     let fed = 0;
