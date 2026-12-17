@@ -108,6 +108,8 @@ public class Duel {
     @Override public boolean chooseTargetsFor(SpellAbility sa){ return targets(sa); }
     @Override public void orderAndPlaySimultaneousSa(List<SpellAbility> l){ for(SpellAbility s:l){ boolean t=false; for(SpellAbility x=s;x!=null;x=x.getSubAbility()) if(x.usesTargeting()) t=true;
         if(s.isTrigger()&&!s.isCopied()&&(t||s.getApi()==ApiType.Charm)){ say("   trigger: "+d(s)+": "+s.getStackDescription()); if(s.getApi()==ApiType.Charm&&!CharmEffect.makeChoices(s)) continue; if(targets(s)) ComputerUtil.playStack(s,me,g); }
+        // the AI resets X to its leftover mana for an enter trigger (Gadwick drew 0 of 2, 2026-12-17): play those directly
+        else if(s.isTrigger()&&s.getHostCard().getXManaCostPaid()>0) ComputerUtil.playStack(s,me,g);
         else super.orderAndPlaySimultaneousSa(new ArrayList<>(List.of(s))); } }
     @Override public boolean confirmTrigger(WrappedAbility w){ Boolean b=yes("use trigger "+d(w)+": "+w.getStackDescription()); return b==null?super.confirmTrigger(w):b; }
     @Override public boolean confirmAction(SpellAbility sa,PlayerActionConfirmMode m,String msg,List<String> o,Card c,Map<String,Object> p){ Boolean b=yes(d(sa)+": "+msg); return b==null?super.confirmAction(sa,m,msg,o,c,p):b; }

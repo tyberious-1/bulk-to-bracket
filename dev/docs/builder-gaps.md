@@ -110,6 +110,9 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | W3 | A cheap spell is credited one cast per payoff it feeds, with no count of what that cast makes once several multipliers are in | M |
 | W4 | Ramp target is the commander's cost minus 2 (3 for a 5-drop); Seth's Discovery list runs 11 | M |
 | W5 | Nothing credits a card that survives a creature wipe (Chimil, Saheeli, Sublime Artificer) | M |
+| W6 | Needs that name a color find no feeders: Gadwick, the Wizened reads cast(blue) with 0 feeders in a mono-blue deck (cards carry no color word) | M |
+| W7 | "Whenever this becomes tapped" and tap/freeze commanders read as needing nothing (Hapatra, the Desert Frost; Nanoform Sentinel; Pestered Wellguard) | M |
+| W8 | A theme can fill with cards that all do the same job and nothing that uses it: about 28 freeze cards, 4 that care about a tapped creature | M (one deck) |
 
 ## Checking the deck
 

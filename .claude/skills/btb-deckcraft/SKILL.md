@@ -13,6 +13,8 @@ description: Use before judging a deck, a measure (goldfish, pods) or a builder 
 
 ## Lessons (newest first)
 
+- 2026-12-17: An average build has the right theme and a thin web: about 28 freeze cards, 4 payoffs, all damage from 3 plain creatures. For each
+  theme ask what the deck does WITH it, not only how many cards share it.
 - 2026-12-17: Two decks, two webs. Saheeli multiplies cheap casts; Discovery wants ramp, then free spells. After Chain Reaction it rebuilt
   from lands, noncreature permanents and held creatures (one game). Ask of each card: what does it set off, and what is left after a wipe?
 - 2026-12-17 (Seth): In a cast-trigger deck, a held spell is also unmade creatures. I held Izzet Charm "just in case" while Forge was
