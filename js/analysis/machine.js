@@ -62,6 +62,20 @@ function machineWords(phrase) {
     .split(/[\s,]+/).map((w) => w.replace(/s$/, "")).filter((w) => w && w !== "~");
 }
 
+// A card's color words, from its mana cost. Not from card.colors, which holds color IDENTITY (a colorless rock that makes
+// blue would read blue), and not from raw.colors, which the live app's slimmed cards do not keep (slimScryfallRaw).
+// "colorles" is machineWords' reading of "colorless". Gadwick counted no blue spells in a mono-blue deck (2026-12-17).
+const MACHINE_COLOR_NAMES = { w: "white", u: "blue", b: "black", r: "red", g: "green" };
+const MACHINE_COLOR_WORDS = new Set([...Object.values(MACHINE_COLOR_NAMES), "colorles", "multicolored", "monocolored"]);
+function machineColors(card) {
+  const raw = card.raw || {};
+  const face = (raw.card_faces && raw.card_faces[0]) || (card.card_faces && card.card_faces[0]) || {};
+  const cost = String(card.manaCost || card.mana_cost || raw.mana_cost || face.mana_cost || "").split("//")[0].toLowerCase();
+  const devoid = /\bdevoid\b/.test(getCardText(card).split("\n")[0]);
+  const found = devoid ? [] : Object.keys(MACHINE_COLOR_NAMES).filter((c) => new RegExp("\\{[^}]*" + c + "[^}]*\\}").test(cost)).map((c) => MACHINE_COLOR_NAMES[c]);
+  return found.length ? [...found, found.length > 1 ? "multicolored" : "monocolored"] : ["colorles"];
+}
+
 // What a card makes happen: event -> { strength, types } (types: the kinds of permanents involved, for filters)
 function machineProduces(card) {
   const out = new Map();
@@ -77,7 +91,7 @@ function machineProduces(card) {
   const type = getCardType(card).split("//")[0];
   const front = type.split("—")[0];
   const subtypes = getCardSubtypes(card).map((s) => s.replace(/s$/, ""));
-  const ownTypes = [...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes, "nontoken"];
+  const ownTypes = [...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes, ...machineColors(card), "nontoken"];
   if (front.includes("land")) return out;   // every deck has lands; land drops are not a deck choice
   const text = getCardText(card);
   // a creature's keywords are part of what it is for a filter ("a creature with deathtouch": Fynn read no feeders at all),
@@ -94,6 +108,7 @@ function machineProduces(card) {
   const historic = /artifact|legendary/.test(front) || subtypes.includes("saga") ? ["historic"] : [];
   // a card with an Adventure is an adventure spell too (Edgewall Innkeeper reads only those)
   if ((card.raw && card.raw.layout) === "adventure") historic.push("adventure");
+  historic.push(...machineColors(card));
   add("cast", 1, front.includes("creature") ? ["creature", ...MACHINE_TYPE_WORDS.filter((t) => t !== "creature" && front.includes(t)), ...subtypes, ...historic] : ["noncreature", ...MACHINE_TYPE_WORDS.filter((t) => front.includes(t)), ...subtypes, ...historic]);
   // a card with cycling makes a cycle event (Lightning Rift reads it)
   if (/\bcycling\b/.test(text) || ((card.raw && card.raw.keywords) || card.keywords || []).some((k) => /cycling/i.test(k))) add("cycle", 1);
@@ -229,7 +244,14 @@ function machineFeeds(p, c) {
   if (!pro) return 0;
   const filter = c.filter.filter((w) => !["creature", "card", "permanent", "spell"].includes(w) || c.filter.length === 1);
   let strength = pro.strength;
-  if (filter.length) {
+  if (c.filter.some((w) => MACHINE_COLOR_WORDS.has(w))) {
+    // a color narrows the kind beside it ("a white creature"), so both must hold for one thing the card makes
+    const colors = c.filter.filter((w) => MACHINE_COLOR_WORDS.has(w));
+    const kinds = c.filter.filter((w) => !MACHINE_COLOR_WORDS.has(w) && !["nontoken", "card", "permanent", "spell"].includes(w));
+    const fits = (types) => colors.some((w) => types.has(w)) && (!kinds.length || kinds.some((w) => types.has(w))) && (!c.filter.includes("nontoken") || types.has("nontoken"));
+    strength = Math.max(0, ...pro.variants.map((v) => (fits(v.types.size ? v.types : pro.types) ? v.strength : 0)));
+    if (!strength) return 0;
+  } else if (filter.length) {
     const wants = filter.filter((w) => w !== "nontoken");
     if (wants.length && !wants.some((w) => pro.types.has(w))) return 0;
     // "nontoken" is checked per production: a Saga that makes a Food token is not a nontoken artifact entering (Weapons
@@ -263,14 +285,13 @@ function machineDeckScore(cards, commanders = []) {
 // Dead text (Seth 2026-12-04, Dathon: Crackling Perimeter with no Gates, Lightning Rift with no cycling, Weapons
 // Manufacturing with no artifacts): a card whose own triggers or costs the deck never sets off. Only needs whose filter
 // words the reader understands are judged: every kind some card in the given pool makes, plus nonbasic land types (lands
-// feed nothing in the reader and the builder never picks lands for a payoff), minus colors (token words name colors,
-// cards do not carry them). A need with any other word ("blue", "enchanted", "power 2") is a reading gap, not dead text:
+// feed nothing in the reader and the builder never picks lands for a payoff). Colors are read since 2026-12-17 (machineColors).
+// A need with any other word ("enchanted", "power 2") is a reading gap, not dead text:
 // Gadwick, Hateful Eidolon and Mentor of the Meek read 0 feeders. The light Saga lore read is left out.
 const MACHINE_DEAD_FED = 2;
 function machineKnownWords(cards) {
   const known = new Set(["gate", "desert", "cave", "town", "sphere"]);
   for (const c of cards) if (c) for (const pro of getMachineProfile(c).produces.values()) pro.types.forEach((t) => known.add(t));
-  for (const color of ["white", "blue", "black", "red", "green", "colorles", "multicolored", "monocolored"]) known.delete(color);
   return known;
 }
 // How many times the members set off card's judged needs (Infinity: nothing to judge, the card is never dead).
