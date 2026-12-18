@@ -158,6 +158,7 @@ function machineConsumes(card) {
   const grows = isCreature ? MACHINE_ATTACK_RATE[evasion] * MACHINE_CONNECT_RATE[evasion] : 0;
   if (getCardSubtypes(card).map((s) => s.replace(/s$/, "")).includes("saga")) out.push({ event: "lore", filter: [], weight: MACHINE_SAGA_LORE_WEIGHT });
   for (const ab of getCardAbilities(card)) {
+    const before = out.length;
     const line = ab.line.replace(/^[a-z' ]+ — /, "");
     // a list of types is one subject ("an insect, leech, slug, or worm you control attacks": Fumulus read nothing)
     const clause = line.split(/,(?! and| or)(?! (?:an? )?[a-z-]+(?:,| or| and))/)[0];
@@ -203,7 +204,8 @@ function machineConsumes(card) {
       // that came from a graveyard (Breathless Knight)
       // a second payoff for a narrower spell in the same trigger ("if it's a Saga spell, ~ deals 2 damage": Dathon)
       if ((m = /^whenever you cast\b.*\bif it's an? (\w+) spell/.exec(line))) out.push({ event: "cast", filter: [m[1]], weight: 1 });
-      if (out.length && /\b(?:second|third) card each turn|entered from (?:a|your) graveyard|cast it from (?:a|your) graveyard/.test(line)) out[out.length - 1].weight = Math.min(out[out.length - 1].weight, 0.25);
+      // ... or a spell that cost a lot (Sahagin: "if at least four mana was spent to cast it", 2026-12-18)
+      if (out.length && /\b(?:second|third) card each turn|entered from (?:a|your) graveyard|cast it from (?:a|your) graveyard|if at least (?:three|four|five|six|seven|\d) mana was spent/.test(line)) out[out.length - 1].weight = Math.min(out[out.length - 1].weight, 0.25);
       // A creature that grows from the trigger turns the engine's output into damage: the counter stays and hits on every
       // later attack, so the link is worth more the more often the body attacks and connects (pods 2026-12-02: hand-built
       // and M10 Evelyn won 12/48 on flying growers fed by lifegain; M9, 7/48, ran the same engine into ground growers and
@@ -224,6 +226,8 @@ function machineConsumes(card) {
       if (ab.kind === "activated" && (tm = /^tap (?:an|two|three|x) untapped (\w+?)s? you control\b/.exec(line)) && !["creature", "artifact"].includes(tm[1])) out.push({ event: "enter", filter: [tm[1]], weight: 1 });
       if (/^sacrifice (?:a|another) (creature|artifact|token)/.test(line) && ab.kind === "activated") out.push({ event: "dies", filter: [], weight: 0.5, outlet: true });
     }
+    // the ability's words ride along, so a reader can ask what the trigger gives (loop-deck.js loopOutputWorth)
+    for (let i = before; i < out.length; i++) if (!out[i].line) out[i].line = line;
   }
   return out;
 }

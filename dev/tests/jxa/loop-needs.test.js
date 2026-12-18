@@ -7,6 +7,18 @@ const lnShip = () => lnCard("Ship", "Legendary Artifact — Spacecraft", "Whenev
 const lnFrost = () => lnCard("Frost", "Legendary Creature — Cleric", "When Frost enters, for each opponent, tap up to one target creature that player controls. Put a stun counter on each of those creatures.\n{2}{U}: Untap target creature.", 4);
 const lnBear = () => lnCard("Bear", "Legendary Creature — Bear", "Whenever another creature enters, you gain 1 life.", 5);
 runSuite("loop-needs", {
+  "a trigger counts by what it gives: a mill or loyalty output nothing reads is a quarter (2026-12-18)": () => {
+    const m = { members: [], needs: [] };
+    const own = (c) => getMachineProfile(c).consumes[0];
+    assertEqual(loopOutputWorth(own(lnCard("Erasure", "Enchantment", "Whenever you draw a card, you may have target player mill a card.", 2)), m), 0.25);
+    assertEqual(loopOutputWorth(own(lnCard("Tez", "Legendary Planeswalker — Tezzeret", "Whenever an artifact you control enters, put a loyalty counter on Tez.", 3)), m), 0.25);
+    assertEqual(loopOutputWorth(own(lnCard("Venom", "Creature — Human Assassin", "Whenever another creature you control enters, Venom gains deathtouch until end of turn.", 2, "2", "2")), m), 1);
+    assertEqual(loopOutputWorth(own(lnCard("Piracy", "Enchantment", "Whenever a creature you control deals combat damage to an opponent, you may draw a card.", 4)), m), 1);
+    const reader = lnCard("Ghoul", "Creature — Zombie", "Whenever one or more cards are put into your graveyard from your library, put a +1/+1 counter on Ghoul.", 2, "1", "1");
+    assertEqual(loopOutputWorth(own(lnCard("Erasure", "Enchantment", "Whenever you draw a card, you may have target player mill a card.", 2)), { members: [reader], needs: [] }), 1);
+    const sah = own(lnCard("Sahagin", "Creature — Merfolk", "Whenever you cast a noncreature spell, if at least four mana was spent to cast it, put a +1/+1 counter on Sahagin and it can't be blocked this turn.", 2, "1", "3"));
+    assertTrue(sah.weight < 0.5, "Sahagin's trigger needs a 4-mana spell");
+  },
   "a discover commander wants spells at the top of its window, and strong bodies for its station": () => {
     assertEqual(JSON.stringify(lnNeeds(lnShip())), JSON.stringify(["free-cast", "station"]));
     const free = loopCommanderNeeds(lnShip())[0];

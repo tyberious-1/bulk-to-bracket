@@ -226,9 +226,29 @@ function loopGain(model, src, info) {
   if (src) for (const need of getMachineProfile(src).consumes) {
     let fed = 0;
     for (const m of model.members) fed += loopFeed(machineFeeds(m, need));
-    g += Math.min(LOOP_LIVE_MAX, fed / LOOP_NEED_TARGET) * need.weight * LOOP_NEED_IMP;
+    g += Math.min(LOOP_LIVE_MAX, fed / LOOP_NEED_TARGET) * need.weight * LOOP_NEED_IMP * loopOutputWorth(need, model);
   }
   return g;
+}
+
+// What a card's own trigger gives (2026-12-18, live Tetsuko trace): the Loop paid a card for a trigger the deck sets off
+// whatever the trigger made. Jace's Erasure fires on every draw (3 points) and mills one card in a deck that reads no mill;
+// Tezzeret, Cruel Captain gets a loyalty counter for each artifact. An output that wins games or feeds the web on its own
+// (cards, damage, an answer, a body, mana, a +1/+1 counter, evasion) counts in full; an output only another card can use
+// (mill, life, proliferate, scry) counts when some card in the deck or the commander reads it, else a quarter.
+const LOOP_OUTPUT_WEAK = 0.25;
+const LOOP_OUTPUT_EVENTS = [[/\bmills?\b/, "graveyard"], [/\bgain \w+ life|\byou gain\b/, "lifegain"], [/\bproliferate\b/, "counter"]];
+function loopOutputWorth(need, model) {
+  const line = need && need.line;
+  if (!line) return 1;
+  const effect = line.replace(/^[^,]*,\s*/, "");
+  if (/\bdraws? (?:a|an|one|two|three|x|that many|\w+) cards?\b|\bdeals? (?:\d+|x|that much|damage)|\bdamage\b|\b(?:destroy|exile|tap) (?:up to \w+ )?target\b|\breturn target\b[^.]*\bowner's hand|\bcreate\b|\+1\/\+1 counters?\b|\bcan't be blocked\b|\badd \{|\buntap\b|\bgain control\b|\bcopy\b|\bsearch your library\b|\bcast\b[^.]*without paying|\bgets? \+\d|\b(?:gains?|have|has) (?:flying|deathtouch|trample|lifelink|first strike|double strike|menace|vigilance|haste|hexproof|indestructible|shroud|protection)\b|\bloses? \d+ life|\bput [^.]*onto the battlefield/.test(effect)) return 1;
+  for (const [re, event] of LOOP_OUTPUT_EVENTS) {
+    if (!re.test(effect)) continue;
+    const reads = model.members.some((m) => getMachineProfile(m).consumes.some((c) => c.event === event)) || model.needs.some((n) => n.need && n.need.event === event);
+    if (reads) return 1;
+  }
+  return LOOP_OUTPUT_WEAK;
 }
 
 // A commander's own need as card quality (2026-12-17, Tetsuko): card.score comes from the plan's words, so it never sees what

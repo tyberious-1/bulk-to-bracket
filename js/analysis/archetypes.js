@@ -240,7 +240,9 @@ function bottomUpRole(card) {
 // "counter target noncreature spell" and "counter target creature spell" are counterspells the shared
 // role pattern ("counter target spell") never matches; they answer only part of what a deck faces.
 function isNarrowCounterSpell(text) {
-  return /\bcounter target (?!spell\b)(?:[a-z-]+ )+?spell\b/.test(text);
+  // a kind before "spell" (creature spell) or a limit after it (Disdainful Stroke: "with mana value 4 or greater", Keep Safe:
+  // "that targets a permanent you control")
+  return /\bcounter target (?!spell\b)(?:[a-z-]+ )+?spell\b|\bcounter target spell (?:with (?:mana value|power) (?!x\b)|that targets)/.test(text);
 }
 
 // Small adjustments that order removal spells of the same kind (two "destroy target" cards tied, and the
@@ -262,6 +264,8 @@ function removalKind(card) {
   const text = getCardText(card);
   if (/counter target/.test(text)) {
     if (/unless (?:its controller|that player|they) pays?/.test(text)) return "softcounter";
+    // a counter that works only on a board state the deck may not make (Corrupted Resolve: "if its controller is poisoned")
+    if (/counter target [^.\n]*\bif (?:its controller|that player|that spell's controller) (?:is|has|controls)\b/.test(text)) return "conditional";
     return isNarrowCounterSpell(text) ? "narrowcounter" : "counter";
   }
   if (/return (?:target|up to)[^.]*to (?:its|their) owner/.test(text)) return "bounce";
