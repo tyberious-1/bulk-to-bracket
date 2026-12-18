@@ -146,8 +146,10 @@ public class Duel {
     forge.gui.GuiBase.setInterface(new GuiDesktop()); forge.model.FModel.initialize(null,null);
     forge.util.MyRandom.setRandom(new Random(Long.parseLong(a[2])));
     GameRules r=new GameRules(GameType.Commander); r.setAppliedVariants(EnumSet.of(GameType.Commander)); r.setGamesPerMatch(1); r.setSimTimeout(999999);
-    Deck mine=DeckSerializer.fromFile(new File(a[0])), opp=DeckSerializer.fromFile(new File(a[1])); List<RegisteredPlayer> ps=new ArrayList<>();
-    RegisteredPlayer m=RegisteredPlayer.forCommander(mine); m.setPlayer(new Seat("Claude")); RegisteredPlayer o=RegisteredPlayer.forCommander(opp); o.setPlayer(forge.player.GamePlayerUtil.createAiPlayer("Forge",1,"Hardest")); ps.add(m); ps.add(o);
+    // a[1] is one opponent deck, or a comma list for a multiplayer game (2026-12-18); each AI is named for its deck file
+    Deck mine=DeckSerializer.fromFile(new File(a[0])); List<RegisteredPlayer> ps=new ArrayList<>();
+    RegisteredPlayer m=RegisteredPlayer.forCommander(mine); m.setPlayer(new Seat("Claude")); ps.add(m);
+    String[] os=a[1].split(","); for(int i=0;i<os.length;i++){ RegisteredPlayer o=RegisteredPlayer.forCommander(DeckSerializer.fromFile(new File(os[i]))); String nmo=os.length==1?"Forge":new File(os[i]).getName().replace(".dck",""); o.setPlayer(forge.player.GamePlayerUtil.createAiPlayer(nmo,i+1,"Hardest")); ps.add(o); }
     Match mt=new Match(r,ps,"duel"); Game g=mt.createGame(); g.setNoGUIUser(); 
     try{ mt.startGame(g); }catch(Throwable t){ t.printStackTrace(out); }
     for(Player p:g.getRegisteredPlayers()) if(p.getController() instanceof Me) ((Me)p.getController()).log(); say("@@OVER "+(g.getOutcome()==null?"none":g.getOutcome().getWinningLobbyPlayer()==null?"draw":g.getOutcome().getWinningLobbyPlayer().getName())); System.exit(0);
