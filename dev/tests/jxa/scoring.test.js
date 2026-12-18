@@ -177,6 +177,19 @@ runSuite("scoring", {
     assertTrue(high > low);
   }
   ,
+  "detectCardTags: a low-stat ask is glass cannon, not toughness or power matters (Seth, 2026-12-18)": function () {
+    const has = (tag, c) => detectCardTags(c).indexOf(tag) !== -1;
+    const tet = { name: "Tetsuko", type: "", text: "creatures you control with power or toughness 1 or less can't be blocked.", raw: {} };
+    assertTrue(has("glass cannon", tet), "Tetsuko asks for glass cannons");
+    assertTrue(!has("toughness matters", tet) && !has("power matters", tet), "Tetsuko is not walls or big power");
+    assertTrue(!has("power matters", { type: "", text: "creatures your opponents control without flying or reach can't block creatures with power 2 or less.", raw: {} }), "Sidar Kondo wants small power");
+    assertTrue(has("glass cannon", { type: "creature — elemental", text: "", raw: { power: "4", toughness: "1" } }), "a 4/1 is a glass cannon");
+    assertTrue(has("glass cannon", { type: "creature — illusion", text: "flying", raw: { power: "2", toughness: "1" } }), "a 2/1 is a glass cannon");
+    assertTrue(!has("glass cannon", { type: "creature — merfolk", text: "", raw: { power: "1", toughness: "1" } }), "a 1/1 is not");
+    assertTrue(has("toughness matters", { type: "creature — wall", text: "defender", raw: { power: "0", toughness: "4" } }), "walls stay toughness matters");
+    assertTrue(has("power matters", { type: "creature", text: "creatures you control with power 4 or greater have trample.", raw: {} }), "power 4 or greater stays power matters");
+  }
+  ,
   "detectCardTags: attachment hosers are not voltron, attachment payoffs and movers are": function () {
     const card = (name, type, text) => ({ name: name, type: type, text: text, cmc: 3 });
     const tags = (c) => detectCardTags(c);
