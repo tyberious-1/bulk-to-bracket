@@ -67,5 +67,11 @@ runSuite("loop-needs", {
     const seph = lnCard("Seph", "Legendary Creature — Angel", "Flying, lifelink\nOther creatures you control with flying have indestructible.", 7, "7", "7");
     assertEqual(loopCommanderNeeds(seph).find((n) => n.event === "keyword-body").label, "creatures with flying");
   },
+  "removal and draw count double while empty, as before once full; other parts never": () => {
+    assertEqual([0, 4, 8, 12].map((fed) => loopUrgency({ role: "removal", fed, target: 8 })).join(" "), "2 1.5 1 1");
+    assertEqual(loopUrgency({ role: "draw", fed: 0, target: 10 }), 2);
+    assertEqual(loopUrgency({ role: "ramp", fed: 0, target: 4 }), 1);
+    assertEqual(loopUrgency({ kind: "creature", fed: 0, target: 7 }), 1);
+  },
   "other commanders keep their needs": () => assertEqual(JSON.stringify(lnNeeds(lnBear())), JSON.stringify(["enter"]))
 });

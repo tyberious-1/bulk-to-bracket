@@ -209,12 +209,20 @@ function loopAddMember(model, src, isCommander, info) {
   model.members.push(src);
 }
 
+// Removal and draw get more urgent the emptier their part (2026-12-17 trace): a full removal card adds at most 1.4, a creature
+// feeding one commander need 1.5-3, so the best of Tetsuko's 336 owned removal cards trailed the pick by 1.3-2.6 points all
+// build long and the deck kept 1.3 of 8. An empty part counts double, a full one as before. Not a quota: a better card
+// still wins. Seth 2026-12-01: draw and removal matter more than ramp.
+function loopUrgency(s) {
+  return s.role === "removal" || s.role === "draw" ? 1 + Math.max(0, 1 - s.fed / s.target) : 1;
+}
+
 // What a card would add: shortage filled in every part it feeds, plus how well the deck already feeds its own needs (a
 // payoff with nothing to set it off adds little; one with feeders in is live).
 function loopGain(model, src, info) {
   let g = 0;
   if (src) for (const n of model.needs) { const f = loopFeed(loopNeedFeeds(src, n.need)); if (f) g += (loopSat(n.fed + f, n.target) - loopSat(n.fed, n.target)) * n.imp; }
-  if (info) for (const s of model.support) { const f = loopFeeds(src, s, info); if (f) g += (loopSat(s.fed + f, s.target) - loopSat(s.fed, s.target)) * s.imp; }
+  if (info) for (const s of model.support) { const f = loopFeeds(src, s, info); if (f) g += (loopSat(s.fed + f, s.target) - loopSat(s.fed, s.target)) * s.imp * loopUrgency(s); }
   if (src) for (const need of getMachineProfile(src).consumes) {
     let fed = 0;
     for (const m of model.members) fed += loopFeed(machineFeeds(m, need));
