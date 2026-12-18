@@ -45,7 +45,8 @@ Look here before writing a new tool; scratchpad tools are lost on reboot, so mov
 
 ## dev/tools/forge-sim/duel
 
-- `duel.sh`: Play a seat in a real Forge game against its AI, one answer at a time (opponent: AI profile Hardest, hand never shown). duel.sh setup / start <mine> <opp> <seed> [replay file] / say "<answer;answer>" / save <name> / stop Decks are work/d...
+- `duel.sh`: Play a seat in a real Forge game against its AI, one answer at a time (opponent: AI profile Hardest, hand never shown). duel.sh setup / start <mine> <opp>[,<opp2>,<opp3>] <seed> [replay file] / say "<answer;answer>" / save <name> / stop
+- `play.sh`: play.sh: drive a duel.sh game with short output and a safe pass (2026-12-18). play.sh "<answer>" send one answer (same syntax as duel.sh say), print life totals, my board, hand and the prompt play.sh next pass priority with the turn numb...
 
 ## dev/tools/jxa-harness
 

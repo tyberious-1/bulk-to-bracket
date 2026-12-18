@@ -12,6 +12,7 @@ description: Use when you want to play built decks against each other to see whe
 ## Where things are
 
 - `dev/tools/forge-sim/duel/duel.sh` (2026-12-17): play a seat yourself in a real duel against the AI (`setup`, `start`, `say`, `save`, replay from a file). Use it to learn how a deck plays and what removal is worth; one game is not evidence for a cut. Seth likes sports-announcer commentary while a game is played.
+- `dev/tools/forge-sim/duel/play.sh` (2026-12-18): drive a duel with short output. `play.sh next` passes with the turn number read from the prompt and refuses on my own first main phase while a hand card can be cast (`next!` forces). Never loop passes or re-send the number from a "must name the turn" error, and read every discard yourself: in game 12 both cost a Greataxe equip and a Meteor Golem.
 - `dev/tools/forge-sim/Dockerfile`: Java 17 image, downloads a pinned Forge release (2.0.16, about 300 MB) inside the image. Build once: `docker build -t btb-forge dev/tools/forge-sim`. Docker Desktop must be running (the daemon is not started for you).
 - `dev/tools/forge-sim/to_dck.js`: `node to_dck.js <deck json from a harness dump> <outdir>` writes a Forge Commander `.dck` (commander in `[Commander]`, deck `Name=` is the commander's name so the parser can match player names to decks).
 - `dev/tools/forge-sim/run_sim.sh <games> <log> <deck.dck> <deck.dck> [more...]`: 2 decks = a duel, 4 = a pod. Prints the parser summary at the end.

@@ -1,0 +1,35 @@
+#!/bin/bash
+# play.sh: drive a duel.sh game with short output and a safe pass (2026-12-18).
+#   play.sh "<answer>"  send one answer (same syntax as duel.sh say), print life totals, my board, hand and the prompt
+#   play.sh next        pass priority with the turn number read from the current prompt. Refuses on my own first main
+#                       phase while a card in hand can be cast (cast first, or "next!" to pass anyway)
+#   play.sh next!       pass even then
+# Why: re-sending a pass with the turn number from a "must name the turn" error passes whatever decision is open now. In
+# game 12 that skipped my first main phase twice (no Greataxe equip, no Meteor Golem) and an auto-discard threw away the
+# Golem. Never loop passes and never answer a discard without reading it.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; DUEL="$HERE/duel.sh"
+cd "$HERE/../work/duel" || exit 1
+OUT=${PLAY_OUT:-io/out.txt}
+show() {
+  echo "$1" | grep -E "^-- T" | tail -1
+  echo "$1" | grep -oE "^   [A-Za-z0-9_]+: life -?[0-9]+, hand [0-9]+, lands [0-9]+/[0-9]+" | tr '\n' '|'; echo
+  echo "$1" | grep -E "^     board:" | head -1 | cut -c1-300
+  echo "$1" | grep "MY HAND" | tail -1 | cut -c1-300
+  echo "$1" | grep -E "^(\?\?|!!|@@OVER)" | tail -1 | cut -c1-220
+  echo "$1" | awk '/^\?\?/{f=1;next} f&&/^   /{print} f&&!/^   /{f=0}' | tail -16 | cut -c1-110
+}
+a="$1"
+if [ "$a" = "next" ] || [ "$a" = "next!" ]; then
+  [ -f "$OUT" ] || { echo "no game output at $PWD/$OUT"; exit 1; }
+  last=$(awk '/^\?\?/{p=NR} END{print p}' "$OUT")
+  prompt=$(sed -n "${last}p" "$OUT")
+  case "$prompt" in *"YOUR MOVE"*) ;; *) echo "!! open question is not a priority stop, answer it: $prompt" | cut -c1-200; exit 1;; esac
+  head=$(head -n "$last" "$OUT" | grep -E "^-- T[0-9]+ " | tail -1)
+  turn=$(echo "$head" | grep -oE "^-- T[0-9]+" | grep -oE "[0-9]+")
+  if [ "$a" = "next" ] && echo "$head" | grep -qE "^-- T[0-9]+ Claude MAIN1"; then
+    plays=$(tail -n +"$last" "$OUT" | awk 'NR>1&&/^   [0-9]+\)/{print} NR>1&&!/^   /{exit}' | grep -v "\[ability\]")
+    if [ -n "$plays" ]; then echo "!! my first main phase with castable cards; cast first or use next!"; echo "$plays" | cut -c1-90; exit 1; fi
+  fi
+  a="p$turn"
+fi
+show "$(bash "$DUEL" say "$a")"
