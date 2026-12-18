@@ -56,5 +56,16 @@ runSuite("loop-needs", {
     assertEqual(loopCommanderScore(model, c("4", "1")), 0);
     assertEqual(loopCommanderScore(createLoopModel([lnBear()], []), c("4", "1")), 0);
   },
+  "a commander that asks for creatures with a keyword wants creatures that have it": () => {
+    const fynn = lnCard("Fynn", "Legendary Creature — Human Warrior", "Deathtouch\nWhenever a creature you control with deathtouch deals combat damage to a player, that player gets two poison counters.", 2, "1", "3");
+    const need = loopCommanderNeeds(fynn).find((n) => n.event === "keyword-body");
+    assertEqual(need.label, "creatures with deathtouch");
+    const snake = lnCard("Snake", "Creature — Snake", "Deathtouch", 2, "1", "1");
+    const kw = sanitizeCard({ name: "Kw", type: "creature — snake", rawType: "Creature — Snake", text: "", rawText: "", cmc: 2, raw: { oracle_text: "", power: "2", toughness: "2", keywords: ["Deathtouch"] } });
+    const bear = lnCard("Bear", "Creature — Bear", "Whenever this creature attacks, it gains deathtouch until end of turn.", 2, "2", "2");
+    assertEqual([snake, kw, bear].map((c) => loopNeedFeeds(c, need)).join(""), "110");
+    const seph = lnCard("Seph", "Legendary Creature — Angel", "Flying, lifelink\nOther creatures you control with flying have indestructible.", 7, "7", "7");
+    assertEqual(loopCommanderNeeds(seph).find((n) => n.event === "keyword-body").label, "creatures with flying");
+  },
   "other commanders keep their needs": () => assertEqual(JSON.stringify(lnNeeds(lnBear())), JSON.stringify(["enter"]))
 });

@@ -94,6 +94,25 @@ function loopBodyGrant(card) {
   return null;
 }
 
+// A commander that asks for creatures with a keyword (2026-12-17, after Tetsuko): "whenever a creature you control with
+// deathtouch deals combat damage" (Fynn), "creatures you control with flying attack" (Teo), "other creatures you control with
+// flying have indestructible" (Sephara). The machine reader turns the trigger into an attack or damage need filtered by the
+// keyword, and no card feeds it (0 feeders of 6,000 owned): having the keyword is what the commander asks of the card.
+const LOOP_KEYWORDS = ["flying", "deathtouch", "haste", "trample", "lifelink", "first strike", "double strike", "menace", "vigilance", "reach", "defender", "hexproof", "indestructible"];
+const LOOP_KEYWORD_WEIGHT = 0.5, LOOP_KEYWORD_TARGET = 15;
+function loopHasKeyword(c, kw) {
+  const ks = ((c.raw && c.raw.keywords) || c.keywords || []).map((k) => String(k).toLowerCase());
+  if (ks.includes(kw)) return true;
+  return loopOwnLines(c).some((l) => l.split(/,\s*/).every((w) => LOOP_KEYWORDS.includes(w.toLowerCase())) && l.toLowerCase().split(/,\s*/).includes(kw));
+}
+function loopKeywordAsk(card) {
+  for (const line of loopOwnLines(card)) {
+    const m = new RegExp("creatures? you control with (" + LOOP_KEYWORDS.join("|") + ")\\b").exec(line.toLowerCase());
+    if (m) return m[1];
+  }
+  return null;
+}
+
 function loopTapsTheirs(card) {
   return loopOwnLines(card).some((l) => !/^(?:~|[^,.]*) doesn't untap during your/.test(l) && /\btap (?:up to \w+ )?(?:other )?target (?:artifact or creature|creature|nonland permanent|permanent)/.test(l) && !/you control\b(?=[^.]*\btap\b)/.test(l));
 }
@@ -119,6 +138,9 @@ function loopCommanderNeeds(card) {
     if (grant.evasion) out.push({ event: "grant-hit", filter: [], weight: LOOP_GRANT_HIT_WEIGHT, target: LOOP_GRANT_HIT_TARGET, label: "cards that draw when one connects",
       fit: (c) => (loopOwnLines(c).some((l) => /deals combat damage to (?:a player|an opponent)[^.]*\bdraws? /.test(l)) ? 1 : 0) });
   }
+  const kw = loopKeywordAsk(card);
+  if (kw) out.push({ event: "keyword-body", filter: [], weight: LOOP_KEYWORD_WEIGHT, target: LOOP_KEYWORD_TARGET, label: "creatures with " + kw,
+    fit: (c) => (/creature/.test(loopFrontType(c)) && loopHasKeyword(c, kw) ? 1 : 0) });
   if (loopTapsTheirs(card)) {
     out.push({ event: "tap-payoff", filter: [], weight: LOOP_TAP_PAY_WEIGHT, target: LOOP_TAP_PAY_TARGET, label: "cards that use a tapped creature", fit: loopTapPayoff });
     out.push({ event: "tap-attackers", filter: [], weight: LOOP_TAP_ATTACK_WEIGHT, target: LOOP_TAP_ATTACK_TARGET, label: "attackers for the opening it makes",
