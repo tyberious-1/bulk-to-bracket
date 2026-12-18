@@ -100,6 +100,10 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | F4 | Curve First changes only 4 cards on average; it was designed for the older builder | M |
 | F5 | One commander is special-cased by name: Ib Halfheart, in `getCommanderStrategyProfile` | R |
 | F6 | Parked by Seth 2026-12-16 (the right plan for a picked theme comes first). Nothing asks how the deck wins. The Loop's parts are removal, draw, wipes, ramp and creatures; there is no finisher part, though "engine plus finisher" is Seth's rule (2026-12-01) | R |
+| F7 | (2026-12-18) One removal part holds creature answers and artifact/enchantment answers alike, so it reads full (8-9 cards in 5 traced live builds) with about 3 that can answer a creature. Boulder: 6 of 9 were artifact/enchantment only. Owned removal in colors is 116-532 per build, so the pool is not the limit. Friend decks run about 6 creature answers | M (deckcraft 2026-12-18) |
+| F8 | (2026-12-18) The role reader misreads: Primary Research (returns your own card) and Pegasus Guardian // Rescue the Foal (blinks your own creature) count as removal; Goremand (one edict) counts as a wipe. Narrow answers count in full: Witherbloom Charm (MV 2 or less), pings (Juri, Weapons Manufacturing, Toggo), Locutus (2 damage) | M |
+| F9 | (2026-12-18) Wipes: target min(2, role target), importance 0.8, no urgency. 5 of 9 live builds have none (Ghalta owns Farewell, Fumigate, Damning Verdict); 3 of the 4 found are one card, Ajani Unrelenting. Friend decks run 2-5. Seth: 0 is fine when ahead, but wipes are the way back when behind | M |
+| F10 | (2026-12-18) An engine commander that must stay on the table gets no protection (Dathon live build; removed twice in game 13). Commander-dependence rule: protect it if the deck leans on it | M for one deck, not traced |
 
 ## The web: how much a card does (2026-12-17, from playing Saheeli and Discovery)
 
@@ -122,6 +126,7 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | K2 | The sample set has only commanders in the collection, so R2 could not show up | R |
 | K3 | The test for a theme used the same word patterns that pick the cards, so it could not see T2. Scryfall's tags are an independent check | R |
 | K4 | `parse.js` prints "commander cast in 0/N games" when a deck was renamed | M |
+| K5 | (2026-12-18) A game against builder decks is softer than one against the friend pod: they carry less creature removal (F7) and fewer wipes (F9), so a win there says little. The friend pod is one C deck (Picard or FFX) + Tellah + Squirrels | M (games 13-14) |
 
 ## Not checked yet
 
