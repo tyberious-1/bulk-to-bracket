@@ -61,6 +61,14 @@ runSuite("archetypes", {
     assertEqual(bottomUpRole(real), "wipe");
   },
 
+  "removalKind: a counter with a board condition or a limited target is not a full counter (2026-12-18)": () => {
+    assertEqual(removalKind(buCard("Corrupted Resolve", "instant", "counter target spell if its controller is poisoned.", 2, ["U"])), "conditional");
+    assertEqual(removalKind(buCard("Disdainful Stroke", "instant", "counter target spell with mana value 4 or greater.", 2, ["U"])), "narrowcounter");
+    assertEqual(removalKind(buCard("Keep Safe", "instant", "counter target spell that targets a permanent you control.\ndraw a card.", 2, ["U"])), "narrowcounter");
+    assertEqual(removalKind(buCard("Cancel", "instant", "counter target spell.", 3, ["U"])), "counter");
+    assertEqual(removalKind(buCard("Spell Burst", "instant", "buyback {3}\ncounter target spell with mana value x.", 1, ["U"])), "counter");
+  },
+
   "bottomUpRole: artifact and enchantment removal counts as removal, face-only damage and land destruction do not": () => {
     const commando = buCard("Cathar Commando", "creature \u2014 human soldier", "flash\n{1}, sacrifice this creature: destroy target artifact or enchantment.", 2, ["W"]);
     assertEqual(bottomUpRole(commando), "removal");

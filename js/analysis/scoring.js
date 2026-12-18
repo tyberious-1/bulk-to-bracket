@@ -941,10 +941,19 @@ function detectCardTags(card) {
   const toughness = parseInt(raw.toughness, 10);
   const shapedForToughness = type.includes("creature") && Number.isFinite(power) && Number.isFinite(toughness) && toughness > power;
   if (/\bdefender\b/.test(text)) tags.push("defenders");
-  if (shapedForToughness || /\bdefender\b/.test(text) || /\btoughness\b(?! (?:can't|cannot))/.test(text.replace(/\bpower and toughness\b/g, ""))) {
+  // Glass cannon (Seth, 2026-12-18): toughness 1 and power 2 or more, a body that hits hard and dies to anything. Text that
+  // asks for low stats ("power or toughness 1 or less can't be blocked", Tetsuko) wants these bodies, the opposite of
+  // Toughness Matters (walls, Doran): that ask used to match the bare word "toughness" and pick a walls plan.
+  const glassShape = type.includes("creature") && Number.isFinite(power) && Number.isFinite(toughness) && toughness === 1 && power >= 2;
+  const lowStatAsk = /\b(?:power or toughness|toughness) [0-2] or less\b/;
+  if (glassShape || lowStatAsk.test(text)) tags.push("glass cannon");
+  const toughnessWords = text.replace(/\bpower and toughness\b/g, "").replace(new RegExp(lowStatAsk.source, "g"), "");
+  if (shapedForToughness || /\bdefender\b/.test(text) || /\btoughness\b(?! (?:can't|cannot))/.test(toughnessWords)) {
     tags.push("toughness matters");
   }
-  if (/\b(?:greatest|total) power\b|\bpower (?:\d+|x) or (?:greater|more)\b|\bequal to (?:its|that creature's|the sacrificed creature's|the) power\b|\bwith power\b/.test(text)) {
+  // A low-power ask ("with power or toughness 1 or less", "power 2 or less") wants small bodies, not big ones.
+  const powerWords = text.replace(/\bwith power (?:or toughness )?\d+ or less\b/g, "");
+  if (/\b(?:greatest|total) power\b|\bpower (?:\d+|x) or (?:greater|more)\b|\bequal to (?:its|that creature's|the sacrificed creature's|the) power\b|\bwith power\b/.test(powerWords)) {
     tags.push("power matters");
   }
 
@@ -1086,7 +1095,7 @@ const DETECTABLE_CARD_TAGS = new Set([
   "sagas", "cascade", "amass", "mutate", "discover", "affinity", "populate",
   "the ring tempts you", "extra combats", "extra turns", "storm", "dungeon",
   "dredge", "descend", "explore", "x spells", "burn", "discard", "etb", "clones",
-  "toughness matters", "defenders", "power matters", "lockdown", ...THEME_TEXT_READER_TAGS
+  "toughness matters", "defenders", "glass cannon", "power matters", "lockdown", ...THEME_TEXT_READER_TAGS
 ]);
 
 // strategyProfile's wants* flags are an ambient signal: what this

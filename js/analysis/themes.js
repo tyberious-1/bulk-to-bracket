@@ -133,7 +133,7 @@ const TRIBAL_PLURAL_ALIASES = {
 // Each name resolves through getThemeAliases to tags detectCardTags produces.
 const APP_THEMES = [
   "+1/+1 counters", "artifacts", "aristocrats", "auras", "blink", "burn", "card draw", "clones", "control", "counterspells",
-  "defenders", "discard", "enchantress", "equipment", "etb", "extra combats", "extra turns", "go wide", "graveyard",
+  "defenders", "discard", "enchantress", "equipment", "etb", "extra combats", "extra turns", "glass cannon", "go wide", "graveyard",
   "group hug", "hatebears", "infect", "lands matter", "lifegain", "lockdown", "mill", "ninjutsu", "power matters",
   "proliferate", "reanimator", "sacrifice", "sagas", "spell copy", "spellslinger", "theft", "tokens",
   "toughness matters", "unblockable", "vehicles", "voltron", "wheels", "x spells"
@@ -202,6 +202,8 @@ function getThemeAliases(theme) {
     "etb": ["etb"],
     "clones": ["clones"],
     "toughness matters": ["toughness matters"],
+    "glass cannon": ["glass cannon"],
+    "glass cannons": ["glass cannon"],
     "defenders": ["defenders", "toughness matters"],
     "power matters": ["power matters"],
     "power": ["power matters"],

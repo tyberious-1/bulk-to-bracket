@@ -748,7 +748,7 @@ function buildDeckFromScoredPool(
       const srcOf = (card) => getRedundancySource(card) || null;
       const cmdSrcs = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);
       const cmdCmc = Math.max(0, ...cmdSrcs.map((c) => Number(c.cmc) || 0));
-      const model = createLoopModel(cmdSrcs, loopSupportParts(roleTarget, cmdCmc, creatureTarget));
+      const model = createLoopModel(cmdSrcs, loopSupportParts(roleTarget, cmdCmc, creatureTarget, cmdSrcs));
       const infoCache = new Map();
       const infoOf = (card) => {
         if (infoCache.has(card)) return infoCache.get(card);
@@ -775,7 +775,7 @@ function buildDeckFromScoredPool(
           const key = normalizeCardName(card.name);
           if (usedNames.has(key) || commanderKeys.has(key)) continue;
           const s = loopGain(model, srcOf(card), infoOf(card))
-            + Number(card.score || 0) / LOOP_SCORE_DIV
+            + Math.max(Number(card.score || 0) / LOOP_SCORE_DIV, typeof loopCommanderScore === "function" ? loopCommanderScore(model, srcOf(card)) : -Infinity)
             - getRedundancyPenalty(card.redundancyKeys, redundancyCounts) / 10
             - (curveHasRoom(curvePlan, curveCmcOf(card), card) ? 0 : LOOP_OVER_CAP);
           if (s > bestScore) { best = card; bestScore = s; }
