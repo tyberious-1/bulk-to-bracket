@@ -46,5 +46,15 @@ runSuite("loop-needs", {
     const big = lnCard("Big", "Legendary Creature — Elemental", "Each creature you control with power 4 or greater can't be blocked by more than one creature.", 4, "4", "4");
     assertEqual(JSON.stringify(lnNeeds(big)), JSON.stringify(["grant-body"]));
   },
+  "a short commander need counts as card quality in proportion to fit, and stops once full": () => {
+    const tet = lnCard("Tet", "Legendary Creature — Human Ninja", "Creatures you control with power or toughness 1 or less can't be blocked.", 2, "1", "1");
+    const model = createLoopModel([tet], []);
+    const c = (p, t) => lnCard("C" + p + t, "Creature — Wizard", "", 2, p, t);
+    assertEqual([c("4", "1"), c("2", "1"), c("1", "3"), c("3", "3")].map((x) => loopCommanderScore(model, x)).join(" "), "4 2 1 0");
+    assertEqual(loopCommanderScore(model, lnCard("Axe", "Artifact — Equipment", "Equipped creature gets +2/+0.\nEquip {2}", 1)), 2);
+    for (const n of model.needs) n.fed = n.target;
+    assertEqual(loopCommanderScore(model, c("4", "1")), 0);
+    assertEqual(loopCommanderScore(createLoopModel([lnBear()], []), c("4", "1")), 0);
+  },
   "other commanders keep their needs": () => assertEqual(JSON.stringify(lnNeeds(lnBear())), JSON.stringify(["enter"]))
 });

@@ -201,6 +201,24 @@ function loopGain(model, src, info) {
   return g;
 }
 
+// A commander's own need as card quality (2026-12-17, Tetsuko): card.score comes from the plan's words, so it never sees what
+// a commander asks of a card by its stats. A 4/1 under "power or toughness 1 or less can't be blocked" scored about -5 while
+// a 1/3 that says "can't be blocked" scored +58; that 2.5-point gap (score / LOOP_SCORE_DIV) beat the grant's 0.5-1 point
+// edge on every pick, and no 4/1 made the deck. While a commander need judged by fit is short, a card that fills it is worth
+// fit x LOOP_CMD_SCORE in the same units as score / LOOP_SCORE_DIV; the Loop takes the better of the two (deck.js), not the
+// sum, so a card the plan's words already lift gets nothing extra (the sum cost removal in 5 of 8 offline builds). Once the
+// need is full it adds nothing.
+const LOOP_CMD_SCORE = 2;
+function loopCommanderScore(model, src) {
+  if (!src) return 0;
+  let g = 0;
+  for (const n of model.needs) {
+    if (!n.commander || typeof n.need.fit !== "function" || n.fed >= n.target) continue;
+    g += n.need.fit(src) * LOOP_CMD_SCORE;
+  }
+  return g;
+}
+
 // The weakest parts, in words: the commander's needs and the needs of the cards feeding them, then support.
 function loopReport(model) {
   const rows = [];
