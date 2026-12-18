@@ -1,6 +1,6 @@
 // what the Loop reads a commander as needing beyond its triggers (loopCommanderNeeds, loop-deck.js)
-function lnCard(name, type, text, cmc = 3, power) {
-  return sanitizeCard({ name, type: type.toLowerCase(), rawType: type, text: text.toLowerCase(), rawText: text, cmc, raw: { oracle_text: text, power } });
+function lnCard(name, type, text, cmc = 3, power, toughness) {
+  return sanitizeCard({ name, type: type.toLowerCase(), rawType: type, text: text.toLowerCase(), rawText: text, cmc, raw: { oracle_text: text, power, toughness } });
 }
 const lnNeeds = (c) => loopCommanderNeeds(c).map((n) => n.event);
 const lnShip = () => lnCard("Ship", "Legendary Artifact — Spacecraft", "Whenever Ship enters or attacks, discover 5. (Exile cards from the top of your library until you exile a nonland card with mana value 5 or less. Cast it without paying its mana cost or put it into your hand.)\nStation (Tap another creature you control.)\nSTATION 6+\nFlying", 5);
@@ -33,6 +33,18 @@ runSuite("loop-needs", {
     assertEqual(loopRampTarget([lnShip()], 5), 10);
     assertEqual(loopRampTarget([lnBear()], 5), 3);
     assertEqual(loopRampTarget([lnFrost()], 4), 2);
+  },
+  "a grant by power or toughness wants covered bodies worth their power, pumps that keep them covered, and hit payoffs": () => {
+    const tet = lnCard("Tet", "Legendary Creature — Human Ninja", "Creatures you control with power or toughness 1 or less can't be blocked.", 2, "1", "1");
+    assertEqual(JSON.stringify(lnNeeds(tet)), JSON.stringify(["grant-body", "grant-pump", "grant-hit"]));
+    const [body, pump, hit] = loopCommanderNeeds(tet);
+    const f = (p, t) => loopNeedFeeds(lnCard("C" + p + t, "Creature — Wizard", "", 2, p, t), body);
+    assertEqual([f("4", "1"), f("1", "3"), f("0", "4"), f("3", "3")].map((v) => v.toFixed(2)).join(" "), "2.00 0.50 0.00 0.00");
+    assertEqual(loopNeedFeeds(lnCard("Axe", "Artifact — Equipment", "Equipped creature gets +2/+0.\nEquip {2}", 1), pump), 1);
+    assertEqual(loopNeedFeeds(lnCard("Sword", "Artifact — Equipment", "Equipped creature gets +2/+2.\nEquip {2}", 2), pump), 0);
+    assertEqual(loopNeedFeeds(lnCard("Thief", "Creature — Human Rogue", "Whenever this creature deals combat damage to a player, draw a card.", 3, "1", "3"), hit), 1);
+    const big = lnCard("Big", "Legendary Creature — Elemental", "Each creature you control with power 4 or greater can't be blocked by more than one creature.", 4, "4", "4");
+    assertEqual(JSON.stringify(lnNeeds(big)), JSON.stringify(["grant-body"]));
   },
   "other commanders keep their needs": () => assertEqual(JSON.stringify(lnNeeds(lnBear())), JSON.stringify(["enter"]))
 });

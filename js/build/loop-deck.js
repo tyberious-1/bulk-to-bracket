@@ -44,6 +44,13 @@ const LOOP_FREE_WEIGHT = 0.4, LOOP_FREE_TARGET = 20;
 const LOOP_STATION_WEIGHT = 0.3, LOOP_STATION_TARGET = 8;
 const LOOP_TAP_PAY_WEIGHT = 0.6, LOOP_TAP_PAY_TARGET = 6;
 const LOOP_TAP_ATTACK_WEIGHT = 0.2, LOOP_TAP_ATTACK_TARGET = 10;
+//   grants to its own creatures by power or toughness (Tetsuko: "power or toughness 1 or less can't be blocked"; The Boulder,
+//   Flopsie: power 4 or greater; Ghalta, Kingpin: toughness greater than power): bodies inside the filter, worth what the grant
+//   gives them (an unblockable 1/1 hits for 1, a 4/1 for 4); for evasion, equipment that adds power and keeps the body in the
+//   filter, and cards that draw when a creature connects. Tetsuko hand list 2026-12-17: 26 covered bodies, power 58.
+const LOOP_GRANT_WEIGHT = 0.5, LOOP_GRANT_TARGET = 20;
+const LOOP_GRANT_PUMP_WEIGHT = 0.3, LOOP_GRANT_PUMP_TARGET = 4;
+const LOOP_GRANT_HIT_WEIGHT = 0.4, LOOP_GRANT_HIT_TARGET = 5;
 
 const loopOwnLines = (card) => getCardText(card).replace(/\([^)]*\)/g, "").split("\n").map((l) => l.trim()).filter(Boolean);
 const loopPower = (card) => Number((card.raw && card.raw.power) ?? card.power) || 0;
@@ -65,6 +72,28 @@ function loopFreeWindow(card) {
   return null;
 }
 
+const loopToughness = (card) => Number((card.raw && card.raw.toughness) ?? card.toughness) || 0;
+
+// A commander's grant to its own creatures by power or toughness: { test, worth, evasion, keepsToughness } or null.
+function loopBodyGrant(card) {
+  for (const line of loopOwnLines(card)) {
+    const m = /creatures? you control with (power or toughness|power|toughness) (\d+) or (less|greater)\b([^.]*)/.exec(line);
+    const g = /creatures? you control with toughness greater than (?:its|their) power([^.]*)/.exec(line);
+    if (!m && !g) continue;
+    const rest = (m ? m[4] : g[1]);
+    const evasion = /can't be blocked(?! by more than)/.test(rest);
+    if (g) return { test: (c) => loopToughness(c) > loopPower(c), worth: (c) => Math.min(1, loopToughness(c) / 4), evasion, keepsToughness: false };
+    const n = Number(m[2]), less = m[3] === "less", stat = m[1];
+    const inside = (v) => (less ? v <= n : v >= n);
+    const test = (c) => (stat === "power" ? inside(loopPower(c)) : stat === "toughness" ? inside(loopToughness(c)) : inside(loopPower(c)) || inside(loopToughness(c)));
+    // what the grant is worth on the card: damage it carries through, so power (a 0/4 wall gets nothing from "can't be blocked")
+    // (loopFeed quarters a feed under 1, so a 1-power body counts little and a 4/1 counts twice a 2/1)
+    const worth = (c) => Math.max(0, loopPower(c)) / 2;
+    return { test, worth, evasion, keepsToughness: less && stat !== "power" };
+  }
+  return null;
+}
+
 function loopTapsTheirs(card) {
   return loopOwnLines(card).some((l) => !/^(?:~|[^,.]*) doesn't untap during your/.test(l) && /\btap (?:up to \w+ )?(?:other )?target (?:artifact or creature|creature|nonland permanent|permanent)/.test(l) && !/you control\b(?=[^.]*\btap\b)/.test(l));
 }
@@ -81,6 +110,15 @@ function loopCommanderNeeds(card) {
     fit: (c) => (!/land/.test(loopFrontType(c)) && Number(c.cmc) >= free.min && Number(c.cmc) <= free.max && free.test(c) ? 1 : 0) });
   if (/(?:^|\n)station\b/.test(getCardText(card))) out.push({ event: "station", filter: [], weight: LOOP_STATION_WEIGHT, target: LOOP_STATION_TARGET, label: "strong creatures to station it",
     fit: (c) => (/creature/.test(loopFrontType(c)) && loopPower(c) >= 4 ? 1 : 0) });
+  const grant = loopBodyGrant(card);
+  if (grant) {
+    out.push({ event: "grant-body", filter: [], weight: LOOP_GRANT_WEIGHT, target: LOOP_GRANT_TARGET, label: "creatures its grant covers",
+      fit: (c) => (/creature/.test(loopFrontType(c)) && grant.test(c) ? grant.worth(c) : 0) });
+    if (grant.keepsToughness) out.push({ event: "grant-pump", filter: [], weight: LOOP_GRANT_PUMP_WEIGHT, target: LOOP_GRANT_PUMP_TARGET, label: "power that keeps them covered",
+      fit: (c) => (/equipment|aura/i.test(loopFrontType(c)) && loopOwnLines(c).some((l) => /(?:equipped|enchanted) creature gets \+\d+\/\+0\b/.test(l)) ? 1 : 0) });
+    if (grant.evasion) out.push({ event: "grant-hit", filter: [], weight: LOOP_GRANT_HIT_WEIGHT, target: LOOP_GRANT_HIT_TARGET, label: "cards that draw when one connects",
+      fit: (c) => (loopOwnLines(c).some((l) => /deals combat damage to (?:a player|an opponent)[^.]*\bdraws? /.test(l)) ? 1 : 0) });
+  }
   if (loopTapsTheirs(card)) {
     out.push({ event: "tap-payoff", filter: [], weight: LOOP_TAP_PAY_WEIGHT, target: LOOP_TAP_PAY_TARGET, label: "cards that use a tapped creature", fit: loopTapPayoff });
     out.push({ event: "tap-attackers", filter: [], weight: LOOP_TAP_ATTACK_WEIGHT, target: LOOP_TAP_ATTACK_TARGET, label: "attackers for the opening it makes",
