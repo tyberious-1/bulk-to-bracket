@@ -139,7 +139,7 @@ pod (Picard or FFX + Tellah + Squirrels). Dead cards in play from `dev/tools/for
 | N7 | "Forced combat" counts a creature's own drawback: `scoring.js:759` matches "attacks each combat if able", so Graaz (8 MV), Manticore Eternal and Rubblebelt Recluse are 3 of Kitt Kanto's 7 forced-combat cards. Goad means the opponent's creature | 1 (category) | M |
 | N8 | A need far past full keeps pulling the same job: Haliya's counter need was 59.3 of 4, and the deck runs about 10 one-shot "+1/+1 counter on target creature" spells and 6 copies of "creatures with counters have trample" (a repeated static adds nothing after the first). Like W8 | 1 | M (list) |
 | N9 | Dead text: Urborg Panther (names Feral Shadow and Breathstealer), Dungeon Delver (no venture in Eutropia), Skemfar Avenger (Elf/Berserker: Garna is the only Berserker) | 3 | M (read) |
-| N10 | No weak-commander signal in the app (no code for it): Stegron and Vulture build "complete" decks (plans Unblockable and Villains) with nothing saying the commander adds little | n/a | M (grep, 2 builds) |
+| N10 | Not a problem (Seth 2026-12-20: "weak commanders are a thing"). Stegron and Vulture build complete decks with no warning; a weak commander losing is the commander, not the builder. Keep them out of builder judgments | n/a | M (2 builds) |
 | N11 | The loop report lists feeder needs that no owned card fills as SHORT 0/4 (lore, gate, "attacks you", "enchanted player is attacked"): noise next to real shortfalls | 9 | M |
 | N12 | Scryfall tag lookups (`fetchScryfallTaggedCardNames`) have no gap and no retry, and a failure returns [] silently, so a 429 drops a theme's tag cards with no notice. Scryfall returned 429 after 9 live builds in 10 minutes | n/a | R, M (curl 429) |
 
