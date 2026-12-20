@@ -120,6 +120,34 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | W9 | Counting statics and self-triggers with a condition read as needing nothing (2026-12-19, Iron Man game 21): "gets +1/+0 for each other artifact you control" (machine.js static branch reads only counters, token anthems, tap costs, sac outlets) and "whenever ~ attacks, if an artifact entered ... this turn" (a self-trigger is skipped before its intervening-if is read). Owned commanders with an empty Loop need and one of these wordings: 11 "for each X you control", 17 "number of X you control", 7 "if ... this turn" (about 34 distinct; e.g. Iron Man, Pia, Armix, Kaza, Shanna, Ragost, Traxos). 504 of 763 owned commanders read empty overall, most for other reasons | M (loop_needs.js over owned commanders), I (that filling these changes builds) |
 | W10 | Why 504 of 763 owned commanders read as needing nothing (2026-12-19): the Loop reads needs only from machine.js event shapes ("whenever another X enters/dies/attacks", cast triggers, a few statics). Rough split of the 504 by wording: 123 only self triggers (skipped on purpose: "its own action needs nothing"), 103 activated abilities, 101 other statics, 48 phase triggers, 39 count something, 39 type lords that are not token anthems (Bruenor: Equipment), 36 triggers with no event (scry, becomes tapped), 15 keywords or opponent triggers. Hand read of 12: about 8-9 had a real need (Ash: two nonland permanents entered; Admiral Brass: Pirate cards in the graveyard; Callaphe: blue pips; Glorfindel: scry; Beckett Mariner, Maria Hill: tapping). The older center reader sees something in 467 of the 504; the Loop does not use it for commander needs | M (classifier, 12 read by hand), I (share with a real need) |
 
+## Overnight find, 2026-12-20: 12 new commanders, live builds, 4-player pods
+
+Find only, no fixes (Seth's pick). Main 4ae883d, live Loop builds of 12 owned commanders that should lead (weak ones skipped:
+Stegron, Vulture, Zalto, Toluz, Master Pakku, Karumonix): Haliya, Garna, Niv-Mizzet (Firemind), Jhoira, Ziatora, The Mechanist,
+Long Feng, Queza, Yisan, Eutropia, Kitt Kanto, Suki. Each deck read by hand, then 8 Forge games (`-mc on`) against the friend
+pod (Picard or FFX + Tellah + Squirrels). Dead cards in play from `dev/tools/forge-sim/dead_cards.js`. Notebook entry:
+`dev/docs/deckcraft/2026-12.md`. Ranked by how many of the 12 decks show the problem.
+
+| # | Problem | Decks | Evidence |
+|---|---|---|---|
+| N1 | No wipes: 0 in 11 of 12 builds (Suki 1) although the colors own many (loose count: Ziatora 51, Garna 45, Kitt 39, Queza 36). 22 of 39 eliminations of our decks came from 4+ token attackers (Tellah's Elementals, Squirrels). Same as F9; the round 5/6 floors on `exp/removal-split` are not on main | 11 | M |
+| N2 | Needs with a stat condition never fill. `machineWords` keeps "with power 2 or less" as the words with/power/2/les, and `machineFeeds` (machine.js ~258) needs one of them among a producer's types, so nothing feeds them. 22 owned cards: Mentor of the Meek, Garruk's Uprising, Raid Bombardment, Territorial Boar, Kiora, Behemoth Beckoner, and others | 3 (Kitt, Suki: Mentor of the Meek 0/4 with many small creatures; Ziatora "power 4 or greater" 0/4 with 4 such bodies) | M (code + collection count) |
+| N3 | Thin spot creature removal on main: Haliya 2 real answers (Wanderer's Strike, Warg Tactics, which only hits fliers), Yisan 3 (but 6 artifact/enchantment answers and 6 hexproof tricks), Eutropia mostly pacifism Auras | 3 | M (hand read) |
+| N4 | Draw below the Loop's own target: Suki 5.7/15, Haliya 5.7/14, Yisan 8.3/14 | 3 | M (loop report) |
+| N5 | Cards that pay off an attack plan the deck does not have, dead in play: Gorbag and Mordor Trebuchet (Goblin/Orc attack triggers in Garna's sacrifice deck), Fblthp (combat damage in Queza's draw-drain deck), Accorder's Shield and vehicles in 6-10 creature decks (Jhoira, Mechanist) | 4 | M (pods), I (why) |
+| N6 | The default plan misses the commander's engine. Ziatora: "Tokens + Artifacts + Treasure", Fling plan offered at 3. The end-step trigger resolved 15 times in 4 games but sacrificed only 4 times (2, 3, 6, 7 damage): little worth throwing. Jhoira's label "Tokens + Card Draw + Burn" sits on an artifact deck (the open plan-label bug) | 2 | M |
+| N7 | "Forced combat" counts a creature's own drawback: `scoring.js:759` matches "attacks each combat if able", so Graaz (8 MV), Manticore Eternal and Rubblebelt Recluse are 3 of Kitt Kanto's 7 forced-combat cards. Goad means the opponent's creature | 1 (category) | M |
+| N8 | A need far past full keeps pulling the same job: Haliya's counter need was 59.3 of 4, and the deck runs about 10 one-shot "+1/+1 counter on target creature" spells and 6 copies of "creatures with counters have trample" (a repeated static adds nothing after the first). Like W8 | 1 | M (list) |
+| N9 | Dead text: Urborg Panther (names Feral Shadow and Breathstealer), Dungeon Delver (no venture in Eutropia), Skemfar Avenger (Elf/Berserker: Garna is the only Berserker) | 3 | M (read) |
+| N10 | No weak-commander signal in the app (no code for it): Stegron and Vulture build "complete" decks (plans Unblockable and Villains) with nothing saying the commander adds little | n/a | M (grep, 2 builds) |
+| N11 | The loop report lists feeder needs that no owned card fills as SHORT 0/4 (lore, gate, "attacks you", "enchanted player is attacked"): noise next to real shortfalls | 9 | M |
+| N12 | Scryfall tag lookups (`fetchScryfallTaggedCardNames`) have no gap and no retry, and a failure returns [] silently, so a 429 drops a theme's tag cards with no notice. Scryfall returned 429 after 9 live builds in 10 minutes | n/a | R, M (curl 429) |
+
+Checked and NOT problems: commanders were cast 1.9 times a game, the same as the friend decks (1.6-2.6). Thrumming Hivepool
+makes its own Slivers, Test of Identity has a draw mode, and Valley Questcaller is a Warrior (an early "missing type" read was wrong).
+Most permanents did something: 3-9 dead rows a deck over 8 games, most in one game. Repeat dead cards were mostly Forge not
+using sacrifice and mana-sink abilities (K6), or enter-creatures whose body idles after the effect.
+
 ## Checking the deck
 
 | # | Gap | Evidence |
@@ -129,6 +157,7 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | K3 | The test for a theme used the same word patterns that pick the cards, so it could not see T2. Scryfall's tags are an independent check | R |
 | K4 | `parse.js` prints "commander cast in 0/N games" when a deck was renamed | M |
 | K5 | (2026-12-18) A game against builder decks is softer than one against the friend pod: they carry less creature removal (F7) and fewer wipes (F9), so a win there says little. The friend pod is one C deck (Picard or FFX) + Tellah + Squirrels | M (games 13-14) |
+| K6 | (2026-12-20) Forge's AI rarely uses sacrifice outlets and mana sinks (Pyre of Heroes 4 of 4 games idle, Skyclave Shadowcat, Dai Li Censor, Collector's Vault) and never activated Yisan's search in 4 games, though Yisan stayed 3-4 own turns. `forge_fit.js` flags Goblin Bombardment but not these. A Yisan deck, or one built around sacrifice outlets, cannot be judged in Forge | M (pods), I (cause) |
 
 ## Not checked yet
 
