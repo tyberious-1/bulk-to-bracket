@@ -157,7 +157,7 @@ using sacrifice and mana-sink abilities (K6), or enter-creatures whose body idle
 | K3 | The test for a theme used the same word patterns that pick the cards, so it could not see T2. Scryfall's tags are an independent check | R |
 | K4 | `parse.js` prints "commander cast in 0/N games" when a deck was renamed | M |
 | K5 | (2026-12-18) A game against builder decks is softer than one against the friend pod: they carry less creature removal (F7) and fewer wipes (F9), so a win there says little. The friend pod is one C deck (Picard or FFX) + Tellah + Squirrels | M (games 13-14) |
-| K6 | (2026-12-20) Forge's AI rarely uses sacrifice outlets and mana sinks (Pyre of Heroes 4 of 4 games idle, Skyclave Shadowcat, Dai Li Censor, Collector's Vault) and never activated Yisan's search in 4 games, though Yisan stayed 3-4 own turns. `forge_fit.js` flags Goblin Bombardment but not these. A Yisan deck, or one built around sacrifice outlets, cannot be judged in Forge | M (pods), I (cause) |
+| K6 | (2026-12-20) Forge's AI rarely uses sacrifice outlets and mana sinks (Pyre of Heroes 4 of 4 games idle, Skyclave Shadowcat, Dai Li Censor, Collector's Vault) and never activated Yisan's search in 4 games, though Yisan stayed 3-4 own turns. `forge_fit.js` flags Goblin Bombardment; since 2026-12-20 it also flags these as aiIdle (sacrifice outlets that cost mana, self-counter costs; commander aiIdle = RED). A Yisan deck, or one built around sacrifice outlets, cannot be judged in Forge | M (pods), I (cause) |
 
 ## Not checked yet
 

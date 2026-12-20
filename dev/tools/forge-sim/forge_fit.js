@@ -6,6 +6,10 @@
 //   counters        counterspells: the AI spends them on the first legal target (3 of ~680 wipes countered)
 //   oppChoice       cards whose value rests on an opponent's choice or cast (Nyota Uhura, Peace in Our Time, voting)
 //   missing         cards with no Forge script (Forge cannot load the deck)
+//   aiIdle          (2026-12-20, 92 pod games) non-mana abilities whose cost sacrifices another creature or adds a counter to
+//                   the card itself: the AI left them unused (Pyre of Heroes idle in 4 of 4 games, Skyclave Shadowcat, Dai Li
+//                   Censor; Yisan's search never activated in 4 games). Not in Forge's own AI flags. A deck or commander built
+//                   on them cannot be judged in Forge. Commander aiIdle makes the verdict RED.
 // Verdict: RED if the commander is AI-unplayable or a may-copy engine, or a card is missing; AMBER if the commander
 // rests on opponents (its trigger still fires, but the value is out of the deck's hands), 5+ flagged cards or 8+
 // counterspells; else GREEN.
@@ -29,13 +33,16 @@ function flags(script) {
   else if (/^AI:RemoveDeck:Random/m.test(front)) f.push("aiRand");
   if (/CopySpellAbility/.test(front) && /OptionalDecider|you may copy/i.test(front)) f.push("mayCopy");
   if (/\$ Counter\b/.test(front) && /TargetType\$ Spell|ValidTgts\$ Card|counter target/i.test(front)) f.push("counters");
+  // a sacrifice outlet that also costs mana ("Cost$ 1 B Sac<1/Creature...>"), or a cost that puts a counter on the card itself
+  // (Yisan's verse counter); free outlets were used (Umbral Collar Zealot: 7 activations), loyalty costs are planeswalkers
+  if (/^A:AB\$ (?!Mana\b)[^|]*\| Cost\$ (?:[^|]*\b(?:\d+|[WUBRGCX])\b[^|]*Sac<\d+\/Creature|[^|]*AddCounter<\d+\/(?!P1P1|LOYALTY))/m.test(front) && !f.includes("aiAll")) f.push("aiIdle");
   if (/ValidActivatingPlayer\$ Opponent|Activator\$ Opponent|an opponent casts|each opponent may|Vote|UnlessPayer\$ Opponent|that player may draw/i.test(front)) f.push("oppChoice");
   return f;
 }
 
 for (const file of process.argv.slice(2)) {
   let section = "", name = path.basename(file, ".dck");
-  const out = { aiAll: [], aiRand: [], mayCopy: [], counters: [], oppChoice: [], missing: [] };
+  const out = { aiAll: [], aiRand: [], aiIdle: [], mayCopy: [], counters: [], oppChoice: [], missing: [] };
   let cmdFlags = [];
   for (const raw of fs.readFileSync(file, "utf8").split("\n")) {
     const line = raw.trim();
@@ -49,7 +56,7 @@ for (const file of process.argv.slice(2)) {
     for (const k of f) out[k].push(card);
     if (section === "commander") cmdFlags = cmdFlags.concat(f.filter((k) => k !== "counters"));
   }
-  const flagged = out.aiAll.length + out.aiRand.length + out.mayCopy.length + out.oppChoice.length;
+  const flagged = out.aiAll.length + out.aiRand.length + out.aiIdle.length + out.mayCopy.length + out.oppChoice.length;
   const cmdRed = cmdFlags.some((k) => k !== "oppChoice");
   const verdict = cmdRed || out.missing.length ? "RED" : flagged >= 5 || cmdFlags.length || out.counters.length >= 8 ? "AMBER" : "GREEN";
   console.log(`${verdict.padEnd(6)} ${name}` + (cmdFlags.length ? `  (commander: ${cmdFlags.join(", ")})` : ""));
