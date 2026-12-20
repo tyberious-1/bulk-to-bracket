@@ -33,6 +33,7 @@ user-facing project description.
 | something looks wrong, role tags, land rule, export, name quirks | `.claude/skills/btb-gotchas/SKILL.md` |
 | running or recording an experiment, judging a measure (goldfish, pods) | `.claude/skills/btb-deckcraft/SKILL.md` (lessons + method; entries in `dev/docs/deckcraft/`) |
 | judging a build, designing a reader, link or weight | `.claude/skills/btb-deck-thinking/SKILL.md` (and the lab notebook skill `.claude/skills/btb-deckcraft/SKILL.md`) |
+| tuning a deck (cuts, swaps), hand-building one, the draw/ramp/interaction trade per commander, turning Seth's grades into rules | `.claude/skills/btb-deck-tuning/SKILL.md` (casebook `dev/docs/deckcraft/tuning-cases.md`) |
 | a rules question (stack, triggers, timing) | `.claude/skills/btb-mtg-rules/SKILL.md` |
 | writing ANY new tool or reader (log, goldfish, deck) | `dev/tools/TOOLS.md` first (one line per tool; regenerate with `node dev/tools/tools_index.js`) |
 
