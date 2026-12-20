@@ -117,6 +117,7 @@ be a build style instead. The file must be cut down to the tags the table uses b
 | W6 | Needs that name a color find no feeders: Gadwick, the Wizened reads cast(blue) with 0 feeders in a mono-blue deck (cards carry no color word) | M |
 | W7 | "Whenever this becomes tapped" and tap/freeze commanders read as needing nothing (Hapatra, the Desert Frost; Nanoform Sentinel; Pestered Wellguard) | M |
 | W8 | A theme can fill with cards that all do the same job and nothing that uses it: about 28 freeze cards, 4 that care about a tapped creature | M (one deck) |
+| W9 | Counting statics and self-triggers with a condition read as needing nothing (2026-12-19, Iron Man game 21): "gets +1/+0 for each other artifact you control" (machine.js static branch reads only counters, token anthems, tap costs, sac outlets) and "whenever ~ attacks, if an artifact entered ... this turn" (a self-trigger is skipped before its intervening-if is read). Owned commanders with an empty Loop need and one of these wordings: 11 "for each X you control", 17 "number of X you control", 7 "if ... this turn" (about 34 distinct; e.g. Iron Man, Pia, Armix, Kaza, Shanna, Ragost, Traxos). 504 of 763 owned commanders read empty overall, most for other reasons | M (loop_needs.js over owned commanders), I (that filling these changes builds) |
 
 ## Checking the deck
 
