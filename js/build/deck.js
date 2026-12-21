@@ -769,6 +769,15 @@ function buildDeckFromScoredPool(
       };
       for (const d of deck) loopAddMember(model, srcOf(d), false, infoOf(d));
       const loopPool = [...allPools.flat(), ...offPlanSupportPool];
+      // Repeated traits cost every candidate alike (2026-12-21): the keys come from the card itself, so an EDHREC pick (which
+      // carries none) pays the same as a collection card, and the charge stops at LOOP_REDUNDANCY_CAP. Charged one way and
+      // uncapped, it kept real draw and removal out of Madame Hydra (Archive Arbiter -9.2) while equipment from the page paid 0.
+      // Kept rather than dropped: without it a sacrifice deck feeds its own outlets forever (Garna: dies fed 104 of 10).
+      const loopKeys = new Map();
+      const loopRedundancyOf = (card) => {
+        if (!loopKeys.has(card)) { const src = srcOf(card); loopKeys.set(card, src ? getCardRedundancyKeys(src, planTraits) : card.redundancyKeys || []); }
+        return Math.min(LOOP_REDUNDANCY_CAP, getRedundancyPenalty(loopKeys.get(card), redundancyCounts) / 10);
+      };
       while (deck.length < targetNonlandCount) {
         let best = null, bestScore = -Infinity;
         for (const card of loopPool) {
@@ -776,7 +785,7 @@ function buildDeckFromScoredPool(
           if (usedNames.has(key) || commanderKeys.has(key)) continue;
           const s = loopGain(model, srcOf(card), infoOf(card))
             + Math.max(Number(card.score || 0) / LOOP_SCORE_DIV, typeof loopCommanderScore === "function" ? loopCommanderScore(model, srcOf(card)) : -Infinity)
-            - getRedundancyPenalty(card.redundancyKeys, redundancyCounts) / 10
+            - loopRedundancyOf(card)
             - (curveHasRoom(curvePlan, curveCmcOf(card), card) ? 0 : LOOP_OVER_CAP);
           if (s > bestScore) { best = card; bestScore = s; }
         }

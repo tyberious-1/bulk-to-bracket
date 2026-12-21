@@ -16,7 +16,13 @@ const LOOP_NEED_TARGET = 4;      // feeder strength any other card's need wants
 const LOOP_NEED_IMP = 1;
 const LOOP_INHERIT = 0.6;        // a feeder's need takes this share of the importance of the need it feeds
 const LOOP_OVER = 0.15;          // value of feeding past a part's size (a backup, not a repeat)
-const LOOP_SCORE_DIV = 25;       // card.score (EDHREC / fallback) over this joins the gain as card quality
+// card.score (EDHREC / fallback) over this joins the gain as card quality. 25 until 2026-12-21: card.score reads plan words and
+// EDHREC presence (3.5-8 for an EDHREC-listed card, ~0 off the page), which outweighed a job (2-3), so 123 of 1,800 picks over
+// 30 builds did no job while a draw or removal card waited (Goblin Plate Mail over Archive Arbiter). At 50 the job leads.
+const LOOP_SCORE_DIV = 50;
+// Most a repeated trait costs a pick, in gain units (getRedundancyPenalty / 10). Uncapped it reached 9 by the end of a build
+// ("artifacts" seen 23 times), so a draw artifact lost to any card the penalty never charged.
+const LOOP_REDUNDANCY_CAP = 2;
 const LOOP_OVER_CAP = 3;         // cost of a pick past its mana-value band's cap, in gain units
 
 // A weak production counts a quarter: every creature "dies" at 0.5 and every card "enters", so a need fed by anything
@@ -214,7 +220,9 @@ function loopAddMember(model, src, isCommander, info) {
 // build long and the deck kept 1.3 of 8. An empty part counts double, a full one as before. Not a quota: a better card
 // still wins. Seth 2026-12-01: draw and removal matter more than ramp.
 function loopUrgency(s) {
-  return s.role === "removal" || s.role === "draw" ? 1 + Math.max(0, 1 - s.fed / s.target) : 1;
+  // Wipes too since 2026-12-21: with card.score halved, wipes that got in on their EDHREC score dropped out of 29 of 30 builds
+  // (Seth 2026-12-17: a wipe is the way back when behind).
+  return s.role === "removal" || s.role === "draw" || s.role === "wipe" ? 1 + Math.max(0, 1 - s.fed / s.target) : 1;
 }
 
 // What a card would add: shortage filled in every part it feeds, plus how well the deck already feeds its own needs (a

@@ -638,11 +638,23 @@ function removalNeedsCreatureType(text) {
   return false;
 }
 
+// Removal that can only hit the creature blocking (or blocked by) this one is a combat trick: it never answers a threat
+// that stays home. Measured 2026-12-21: Urborg Panther ("destroy target creature blocking it") sat in 7 of 30 Loop builds
+// as removal. "Target attacking or blocking creature" (Divine Verdict) hits any creature in a combat and stays removal.
+const REMOVAL_BLOCKER_ONLY = /(?:destroy|exile) (?:target creature blocking (?:it|this creature|~)|(?:that|each) creature (?:blocking|blocked by) (?:it|this creature))|becomes blocked by a creature, destroy that creature/;
+function removalOnlyHitsItsBlocker(text) {
+  for (const sentence of text.split(/[.\n]/)) {
+    if (/(?:exile|destroy) target|damage to target|destroy that creature/.test(sentence) && !REMOVAL_BLOCKER_ONLY.test(sentence)) return false;
+  }
+  return REMOVAL_BLOCKER_ONLY.test(text);
+}
+
 function cardMatchesRole(card, role, isTribalDeck = false) {
   if (!isTribalDeck && isFlexibleTribalPayoff(card)) return false;
 
   const text = role === "draw" ? getCardText(card).replace(FALSE_DRAW_REMINDER, " ") : getCardText(card);
   if (role === "removal" && removalNeedsCreatureType(text)) return false;
+  if (role === "removal" && removalOnlyHitsItsBlocker(text)) return false;
 
   if (matchesRoleWording(role, text)) return true;
 

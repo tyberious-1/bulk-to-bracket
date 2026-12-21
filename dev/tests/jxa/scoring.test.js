@@ -1,4 +1,12 @@
 runSuite("scoring", {
+  "cardMatchesRole: removal that only hits a creature blocking it is a combat trick, not removal": function () {
+    const panther = { name: "Urborg Panther", type: "Creature — Nightstalker Cat", text: "{B}, Sacrifice this creature: Destroy target creature blocking it.\nSacrifice a creature named Feral Shadow, a creature named Breathstealer, and this creature: Search your library for a card named Spirit of the Night, put that card onto the battlefield, then shuffle.", cmc: 3 };
+    assertTrue(!cardMatchesRole(panther, "removal", false), "Urborg Panther");
+    const blocked = { name: "Sample", type: "Creature", text: "Whenever this creature becomes blocked by a creature, destroy that creature at end of combat.", cmc: 3 };
+    assertTrue(!cardMatchesRole(blocked, "removal", false), "destroys only its blocker");
+    const verdict = { name: "Divine Verdict", type: "Instant", text: "Destroy target attacking or blocking creature.", cmc: 4 };
+    assertTrue(cardMatchesRole(verdict, "removal", false), "Divine Verdict stays removal");
+  },
   "detectRole: exiling only your own creatures is not a wipe": function () {
     const own = { type: "Enchantment", text: "When this enchantment enters, exile all creatures you control. Then create that many 5/5 red dragon creature tokens with flying." };
     assertTrue(detectRole(own, false) !== "wipe", "Day of the Dragons");
