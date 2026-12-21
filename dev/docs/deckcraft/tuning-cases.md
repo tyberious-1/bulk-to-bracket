@@ -160,3 +160,9 @@ Lesson for the deck (Inferred): the mana fix and the noncreature legends showed 
 first fetch on her own turns 6, 6, 7, 8, 10 (median 7: rule met, baseline 9-12); won 1/8 (rule: 3+; baseline 6/12). The mana
 fix shows: earlier fetches. The wins fell. Stopped per the rule; reading the logs for why before any more swaps (b4 pods
 still running). Seth, same day: "this is why I like spacecraft and vehicle commanders" (noncreature threats survive wipes).
+Seth also: "the god legendaries that don't turn into a creature until certain criteria are met are good for this as well."
+Owned (Measured): Klothys, God of Destiny ({1}{R}{G}: indestructible; each first main phase exile a graveyard card for mana or
+2 drain) and Iroas, God of Victory ({2}{R}{W}: indestructible; your creatures have menace; damage to your attackers is
+prevented). For Sisay each is a two-color rung that survives creature wipes AND destroy removal (only exile reaches it);
+Iroas also makes her attacks safe. Candidates for b5 (not tested; the b3 miss is read first): Klothys for Ember Island
+Production, Iroas for Bag End Porter.
