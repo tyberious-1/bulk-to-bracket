@@ -117,7 +117,7 @@ creatures, 5 lands. What it means for Sisay (Inferred):
 | S Shrines (keep 3) | The Spirit Oasis, Kyoshi Island Plaza, Crescent Island Temple, Go-Shintai of Shared Purpose, Weaver of Harmony | Lagrella, Killmonger, Red Guardian, Sigrid, Venser | keep Calm Waters (draw), Hidden Cruelty (removal), Southern Air Temple (mass pump when fetched); Seth's C7 | yes |
 | A answers as fetch targets | Valor of the Worthy, Mechtitan Core, Koloth, Narfi, Gadrak, Toggo | Kyodai (flash, makes Sisay indestructible), Fire Nation Drill, Khan (1 to each opposing creature: tokens), Koh, Shocker, Enterprise-E | interaction 10 -> 17 (goldfish count); all legends, so no fuel lost | yes |
 | D draw | Ultros, Benalish Honor Guard, Irenicus's Vile Duplication | Arcanis, Shorikai, Tatyova | draw that is also a rung | unsure (Tatyova vs a 6th Background) |
-| B Backgrounds | Stensia Uprising, Sidequest: Raise a Chocobo, Shark Typhoon, Nyota Uhura, Gray and Adira | Candlekeep Sage, Flaming Fist, Master Chef, Criminal Past, Tavern Brawler | one per color but white twice; survive creature wipes; buff her | yes |
+| B Backgrounds | Stensia Uprising, Sidequest: Raise a Chocobo, Shark Typhoon, Nyota Uhura, Gray and Adira | Candlekeep Sage, Flaming Fist, Master Chef, Criminal Past, Tavern Brawler | one per color (U W G B R); survive creature wipes; buff her | yes |
 | W wipe | Deep Space 9 | Farewell | the way back when behind | yes |
 
 Costs I accept (Inferred): goldfish damage by turn 10 falls 86 -> 79 (answers don't hit faces); Wedding Announcement, Data and
