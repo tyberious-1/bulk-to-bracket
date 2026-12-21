@@ -169,3 +169,9 @@ Production, Iroas for Bag End Porter.
 Seth also: "sometimes you don't have to recast the commander if the cost is too high." In game 23 the recast at 7 (own turn 9)
 died to Putrefy while I was tapped out; the recast at 9 (turn 14) used the whole turn but set up the win. Lesson (Inferred):
 recast when she can act at once or be protected; otherwise the 99 plays, so the 99 must win alone.
+
+**b4 pods: MISS (Measured, 8 games).** Fetched in 6/8 (rule met), median first fetch own turn 8 (met), won 0/8 (rule: 3+).
+Games were short: Sisay's last own turn 9-12 in b4, 7-19 in b3, 8-18 in the live baseline (which won 6/12, several in long
+games). Lead to check first (Inferred): b3/b4 swapped early bodies and token makers (Stensia Uprising, Koloth, the Go-Shintai
+creatures, Sidequest) for mana rocks, Backgrounds and Ways, so the deck has fewer blockers early and dies before the engine
+pays. Second lead: Forge's AI pilots answer legends as plain creatures.
