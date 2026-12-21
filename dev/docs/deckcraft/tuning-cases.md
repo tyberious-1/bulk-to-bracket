@@ -126,3 +126,11 @@ use will not show in pods; judge that from a hand-played game.
 
 **Stop rule, written before the b3 pods (8 games, same opponents, Forge 2.0.16):** batch 2 holds if Sisay fetches in 6+ of 8
 games AND the median first fetch is on her own turn 8 or earlier AND wins are not under 3/8. A miss: stop, read why.
+
+**b4: the Way cycle (Seth: "some legendary enchantments in Reality Fracture").** 10 owned "Way of the ..." legendary
+enchantments (Measured, all scripted in Forge with no AI flag). Each enters and empowers Jace N: loyalty on a blue Jace
+planeswalker token (created if missing) with -1 surveil 1 and -3 draw a card. For Sisay (Inferred): a cheap mono-colored
+NONCREATURE legend (survives creature wipes, +1 color) that also draws: 5 loyalty is one card plus a surveil, and the next Way
+stacks on the same Jace. Draw was the deck's short role (8.5 of 13). The Backgrounds buff her; the Ways refill the hand.
+b4 = b3 with Tatyova -> Way of the Paradox, Old Flitterfang -> Way of the Necromancer, Will Riker -> Way of the Warlord,
+Wedding Announcement -> Way of the Pyromancer. Same stop rule as b3; b4 vs b3 is judged on cards drawn and fetches, not wins.
