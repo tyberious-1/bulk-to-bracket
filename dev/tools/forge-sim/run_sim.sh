@@ -10,7 +10,7 @@
 # FORGE_XMX caps the Java heap (e.g. 2560m). Unset, Java takes a quarter of RAM (3.9 GB here), and 13 pods at once ran the
 # machine out of memory on 2026-11-27 (the kernel killed the claude sessions that ran the queues, which took the pods down).
 # Needs the image: docker build -t btb-forge dev/tools/forge-sim
-# FORGE_IMAGE=btb-forge:snapshot runs the daily-snapshot build instead (2026-12-20: AI fixes after 2.0.16; keep btb-forge as the baseline)
+# btb-forge = 2.0.17-SNAPSHOT-12.20 since 2026-12-21; FORGE_IMAGE=btb-forge:2.0.16 runs the old release (results before 12-21)
 W="$(pwd)/dev/tools/forge-sim/work"
 GAMES="$1"; LOG="$2"; shift 2
 DECKS=""; for d in "$@"; do DECKS="$DECKS $d"; done
