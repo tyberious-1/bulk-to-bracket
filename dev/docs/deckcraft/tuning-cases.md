@@ -134,3 +134,24 @@ NONCREATURE legend (survives creature wipes, +1 color) that also draws: 5 loyalt
 stacks on the same Jace. Draw was the deck's short role (8.5 of 13). The Backgrounds buff her; the Ways refill the hand.
 b4 = b3 with Tatyova -> Way of the Paradox, Old Flitterfang -> Way of the Necromancer, Will Riker -> Way of the Warlord,
 Wedding Announcement -> Way of the Pyromancer. Same stop rule as b3; b4 vs b3 is judged on cards drawn and fetches, not wins.
+
+### Game 23: I played b4 (2026-12-20, same pod and seed as game 22): WON on my 15th turn, at 23 life
+
+Log: `dev/tools/forge-sim/work/duel/games/sisay_g23.log`. Measured from the game:
+- **Mana worked.** All five colors on my 8th turn (Watery Grave was the first blue); W was still thin (Nomad Outpost alone
+  until Jungle Shrine on turn 13), two Panoramas/Hideout fetched basics. Five fetches: own turns 10 (Lagrella), 13 (Khan),
+  14 (Way of the Paradox), 15 (Arvad, Southern Air Temple). Game 22: first fetch turn 13.
+- **What delayed the first fetch was Sisay dying, not colors.** Prismari Command killed her at 2/2 on turn 3 (cast alone into
+  open mana), Supreme Verdict on turn 7, Putrefy on turn 10 while I was tapped out. Tax reached 9.
+- **Noncreature legends did their job.** Tavern Brawler and Sarcophagus survived Supreme Verdict; when Sisay came back she was
+  bigger at once. Tavern Brawler gave +3 power and a free card twice (Sarcophagus, an Island).
+- **The fetches decided the game.** Lagrella exiled Tellah's Hellkite and Camellia -> my swing killed Picard. Khan killed seven
+  0/1 Plant chump-blockers (but Cauldron of Essence drained me 7: read their board before a mass kill). Way of the Paradox
+  re-filled the Jace token for Way of the Warlord's -4 (2 to the face). Last turn: Arvad (+2/+2 legends) then Southern Air
+  Temple (X = 2 Shrines: two counters on everything) -> eight hasty attackers into six blockers, Khan trampled for 10.
+- **Non-Sisay cards that carried:** Ajani Unrelenting -3 (4 to each creature but my tokens) killed six of theirs; Shocker's
+  enter damage set up the Tellah kill.
+- **My misplays:** an option number shifted and I sacrificed Locutus to Zahur; auto-pay picked the wrong color from Savage Lands
+  (Saheeli uncastable); I never held WUBRG open on an opponent's turn, so the instant-speed toolbox was never used.
+Lesson for the deck (Inferred): the mana fix and the noncreature legends showed up as predicted; protecting Sisay did not
+(Kyodai never drawn or fetched). A rule candidate: don't cast her on turn 3 with nothing beside her.
