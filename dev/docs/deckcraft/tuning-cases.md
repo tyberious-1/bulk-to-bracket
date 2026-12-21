@@ -178,3 +178,6 @@ pays. Second lead: Forge's AI pilots answer legends as plain creatures.
 Seth: "I feel like we are slowly rebuilding the original builder." Agreed (Inferred from the results above): batch 2 changed
 37 cards at once, so the gain (mana: earlier fetches) and the loss (early bodies) can't be told apart, and putting the bodies
 back walks toward the live list. Next: ablation from the live build, one group at a time, the mana fix alone first.
+
+**Parked (Seth, 2026-12-20 night):** Sisay tuning stops here; the work moves to the builder. The lessons above become builder
+rules judged on ~30 commanders. Open if Sisay is picked up again: one-group ablation from the live build (mana fix first).
