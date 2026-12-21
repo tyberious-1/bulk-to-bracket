@@ -51,4 +51,14 @@ text scales with Shrine count, a second engine that competes with Sisay for slot
 four more Shrines followed by pick 7; the loop's "enter (shrine)" need ended 13 fed of 4 wanted, so it kept pulling Shrines
 after the need was full (builder-gaps N8). Batch 1 to be redone with Shrines out.
 
+**Full read of Sisay (Seth asked, same day).** {2}{W}, 2/2, her own color is white only; the five colors come from the ability's cost.
+- Counts COLORS of other legendary permanents (planeswalkers, colored legendary artifacts and enchantments too). Colorless legends
+  add nothing; the bonus stops at +5 (7/7), so past five colors more legends add no power. Coverage, not count.
+- The ability has no {T} and no timing limit: it works at instant speed and more than once a turn (10 mana = two fetches).
+- It puts the card onto the battlefield, so an enters-the-battlefield answer (Shocker, Koh, Lagrella, Fire Nation Drill) becomes
+  an instant-speed answer from the library. 26 owned legends of mana value 6 or less have one.
+- The cap is her POWER, not her colors: anthems and pumps raise it (Arvad: other legendary creatures +2/+2, so up to mana value 8;
+  Captain Picard, Maja, The Circle of Loyalty +1/+1). I under-rated the anthems already in the list.
+- She is cheap and white: castable on turn 3 off one white source; only the fetch needs all five colors.
+
 Predicted: 6 yes, 2 unsure. After grading: score = matches / 8 (an "unsure" counts as a miss either way).
