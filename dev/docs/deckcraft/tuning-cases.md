@@ -10,6 +10,7 @@ seed cases C1-C6 came before the casebook, so they have no prediction and do not
 | C3 | 2026-12-10 | Depala | cut Haliya, Hotshot Mechanic, Interface Ace, Astor -> Dwarves | - | yes (his cuts) | off-filter cards are wasted reveals | filtered dig = hit density |
 | C4 | 2026-12-10 | Hakoda | Ally plan as commander | - | no | only adds small bodies; best in the 99 | could lead != should lead |
 | C5 | 2026-12-17 | Saheeli (real deck) | cut Chain Reaction as anti-synergy | - | no | it was his only out when behind | never cut a wipe for hurting our board |
+| C7 | 2026-12-20 | Sisay | my batch-1 reading kept all 13 Shrines as "the best ladder rungs" | (implied yes) | no | "Sisay is not a shrine commander" | the commander's engine, not a card cluster, sets the plan |
 | C6 | 2026-12-18 | Tetsuko | glass cannons as "Toughness Matters" | - | no | Tetsuko wants toughness 1 power 2+; never Toughness Matters | glass cannon term |
 
 ## Learning score
@@ -42,5 +43,12 @@ feed the commander"); lands may take a tapped tri-land because WUBRG is the engi
 | S6 | Benalish Honor Guard -> Tatyova, Benthic Druid | G+U legend; a card per land drop | the cheap legends payoff | draw in the color that has the fewest legends | unsure | | |
 | S7 | Deep Space 9 -> Farewell | the deck's first wipe; choose modes (creatures only keeps noncreature Shrines) | a 9-mana colorless legend (no color for Sisay) | the way back when behind; DS9 is too slow and adds no color | yes | | |
 | S8 | Island -> Jungle Shrine | R+G+W from one land toward WUBRG | enters tapped | the land rule allows tapped lands for the plan; WUBRG is the plan | unsure | | |
+
+**Seth on the batch (2026-12-20): "Sisay is not a shrine commander."** My machine statement was wrong. Sisay counts COLORS among
+legends, not legends: a mono-colored Shrine adds one color per card, a two- or three-color legend adds two or three, and Shrine
+text scales with Shrine count, a second engine that competes with Sisay for slots. A Shrine fetched by Sisay alone is weak
+(Sanctum of Tranquil Light: {5}{W} tap a creature). Builder cause (Measured, trace): Sanctum of Shattered Heights was pick 3,
+four more Shrines followed by pick 7; the loop's "enter (shrine)" need ended 13 fed of 4 wanted, so it kept pulling Shrines
+after the need was full (builder-gaps N8). Batch 1 to be redone with Shrines out.
 
 Predicted: 6 yes, 2 unsure. After grading: score = matches / 8 (an "unsure" counts as a miss either way).
