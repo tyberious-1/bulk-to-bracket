@@ -16,3 +16,31 @@ seed cases C1-C6 came before the casebook, so they have no prediction and do not
 
 No graded predictions yet. First batch: the 2026-12-17 swaps for Seth's six real decks
 (`dev/tools/forge-sim/work/deck_tuning_2026-12-17.md`, local only), predictions to be written before he grades.
+
+## Batch 1: Sisay, Weatherlight Captain (2026-12-20)
+
+Start: the app's live build of 2026-12-20 (card lookups served from the owned json because Scryfall was rate-limiting; one tag
+search failed), `dev/tools/forge-sim/work/sisay/sisay_local.dck`. forge_fit GREEN (Sisay's search ability has no AI flag).
+
+**The machine.** Sisay gets +1/+1 per color among other legends; {W}{U}{B}{R}{G} puts a legend with mana value below her power
+onto the battlefield. A ladder: each fetched legend can add a color, so the next fetch is bigger. About once a turn from turn 6
+if the lands make all five colors. The list already holds all 13 owned Shrines (legendary, mono-colored, mana value 1-4, each
+scales with the others), the best ladder rungs: Sisay fetches a Shrine every turn and every Shrine grows. The rest of the web:
+46 legends of 60 nonland, every color at 10+ (R 16, U 14, W 13, B 11, G 10), color sources 14-15 each.
+
+**Shortfall.** Draw 8.5 of a 13 target; 0 wipes; a handful of legends whose text the deck cannot use. Compromise for THIS
+deck: the fuel is "any legend", so answers and draw can come as legends and cost no fuel (rule candidate "answers should
+feed the commander"); lands may take a tapped tri-land because WUBRG is the engine's cost.
+
+| # | OUT -> IN | feeds | costs | trade | pred | Seth | his reason |
+|---|---|---|---|---|---|---|---|
+| S1 | Koloth, Tribble Hunter -> Killmonger, Scourge of Wakanda | B+G legend (the two thinnest colors); enters: sacrifice a Shrine Spirit token, destroy a nonland permanent | a red legend (red has 16) | an answer that is also fuel; Koloth gives every opponent two tokens a turn | yes | | |
+| S2 | Narfi, Betrayer King -> Arcanis the Omnipotent | blue legend; tap: draw three; Sisay fetches it at power 7 | 6 mana vs 5 | Narfi's anthem is for snow and Zombies: the deck has none | yes | | |
+| S3 | Mechtitan Core -> Shorikai, Genesis Engine | W+U legend; {1}: draw two, discard one, make a Pilot | none for the web | Mechtitan needs four other artifact creatures; the deck has about two | yes | | |
+| S4 | Gadrak, the Crown-Scourge -> The Fire Nation Drill | black legend; enters: destroy a creature with power 4 or less | red legend again | Gadrak can't attack without four artifacts | yes | | |
+| S5 | Valor of the Worthy -> She-Hulk, Jade Defender | green legend; repeatable artifact/enchantment removal | 4 mana vs 1; power-up costs 6 | a filler aura out, a breaker of opposing webs in | yes | | |
+| S6 | Benalish Honor Guard -> Tatyova, Benthic Druid | G+U legend; a card per land drop | the cheap legends payoff | draw in the color that has the fewest legends | unsure | | |
+| S7 | Deep Space 9 -> Farewell | the deck's first wipe; choose modes (creatures only keeps noncreature Shrines) | a 9-mana colorless legend (no color for Sisay) | the way back when behind; DS9 is too slow and adds no color | yes | | |
+| S8 | Island -> Jungle Shrine | R+G+W from one land toward WUBRG | enters tapped | the land rule allows tapped lands for the plan; WUBRG is the plan | unsure | | |
+
+Predicted: 6 yes, 2 unsure. After grading: score = matches / 8 (an "unsure" counts as a miss either way).
