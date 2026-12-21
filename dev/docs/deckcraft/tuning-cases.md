@@ -81,3 +81,48 @@ Log: `dev/tools/forge-sim/work/duel/games/sisay_g22.log`. Measured from the game
   sweeper that kills small creatures while big legends survive is the missing piece.
 - **My misplays decided it:** a wrong attack syntax wasted a turn's attack; the last turn I attacked with all 11 creatures,
   had no blocker, and Picard swung back with 13 for 30 (22 -> -8) while at 5 life.
+
+## Batch 2: Sisay redone after game 22 and the pods (2026-12-20)
+
+Seth: "try the tuning you want; I have an idea but would like you to struggle with it a bit more", then "also think about
+the types of legendary permanents we have available". Start: the live build (`work/sisay/sisay_local.dck`). Result list:
+`work/sisay/b3.dck` (b2 = before the type pass). Batch 1 is withdrawn (it kept the Shrine core).
+
+**Baseline in plan terms (Measured, 12 pod games on Forge 2.0.16, 3 pods vs Picard or FFX + Tellah + Squirrels):** Sisay
+won 6/12 but fetched in only 7/12 games; first fetch on her own turn 6, 9, 9, 9, 11, 12, 12; five games never fetched.
+`cost_turn.js` (new, 20000 shuffles): WUBRG payable with Sisay out by turn 8 in 45% of games, median turn 9.
+
+**What the deck must do, as one:** (1) pay WUBRG early; (2) put legends of several colors next to her so her power climbs;
+(3) keep that power through a creature wipe; (4) make each fetch count: an answer on an opponent's turn, a threat on mine;
+(5) close with anthems on a legend board. The live build fails (1) and (3), and (4) because the library is Shrines and filler.
+
+**The type pass (Seth's hint).** Owned legendary permanents by type (Measured): 706 creatures, 42 noncreature enchantments
+(22 are Backgrounds), 35 artifact creatures, 23 planeswalkers, 21 other artifacts, 21 vehicles/spacecraft, 13 enchantment
+creatures, 5 lands. What it means for Sisay (Inferred):
+- A creature legend is lost in every creature wipe, and Sisay loses its color with it (game 22: Fire Magic killed her that way).
+  A NONCREATURE legend (Background, Shrine-Sanctum, planeswalker, vehicle) keeps her power through the wipe.
+- Backgrounds say "commander creatures you own have ...": in the 99 they still work, and Sisay is the commander. Each is a
+  2-3 mana mono-colored legend: +1 color AND a buff to her, and a fetch target at power 3-4. The Shrines' job (cheap
+  mono-colored noncreature legends) done without needing other Shrines.
+- Legendary lands make one color and add no color to her (lands are colorless) but replace a basic for free: Otawara,
+  Takenuma, Sokenzan channel cheaper per legendary creature.
+- Vehicles with an enters trigger are instant-speed answers from the library: Enterprise-E (destroy all tapped creatures:
+  fetched after attackers are declared, it hits only theirs; Seth's pod used it on me).
+
+**Changes (37 cards, grouped; predicted Seth grade per group):**
+| group | out | in | why | pred |
+|---|---|---|---|---|
+| M1 lands (11) | 8 basics, + Island, Swamp, Mountain | Arcane Sanctum, Crumbling Necropolis, Seaside Citadel, Nomad Outpost, Savage Lands, Jungle Shrine, Path of Ancestry, Vivid Meadow; Otawara, Takenuma, Sokenzan | WUBRG is the engine's cost; tapped tri-lands are plan lands here | yes |
+| M2 mana makers (6) | Sanctum of Tranquil Light, Sanctum of Stone Fangs, 3 Go-Shintai (Boundless Vigor, Lost Wisdom, Ancient Wars) and Sanctum of Shattered Heights | Arcane Signet, Commander's Sphere, Paradise Druid, Great Forest Druid, Torgal (legend, fetchable at power 3), David and Carol Marcus (legend, makes an any-color land) | M1+M2: WUBRG by turn 8 45% -> 78%, median turn 9 -> 6 | yes |
+| S Shrines (keep 3) | The Spirit Oasis, Kyoshi Island Plaza, Crescent Island Temple, Go-Shintai of Shared Purpose, Weaver of Harmony | Lagrella, Killmonger, Red Guardian, Sigrid, Venser | keep Calm Waters (draw), Hidden Cruelty (removal), Southern Air Temple (mass pump when fetched); Seth's C7 | yes |
+| A answers as fetch targets | Valor of the Worthy, Mechtitan Core, Koloth, Narfi, Gadrak, Toggo | Kyodai (flash, makes Sisay indestructible), Fire Nation Drill, Khan (1 to each opposing creature: tokens), Koh, Shocker, Enterprise-E | interaction 10 -> 17 (goldfish count); all legends, so no fuel lost | yes |
+| D draw | Ultros, Benalish Honor Guard, Irenicus's Vile Duplication | Arcanis, Shorikai, Tatyova | draw that is also a rung | unsure (Tatyova vs a 6th Background) |
+| B Backgrounds | Stensia Uprising, Sidequest: Raise a Chocobo, Shark Typhoon, Nyota Uhura, Gray and Adira | Candlekeep Sage, Flaming Fist, Master Chef, Criminal Past, Tavern Brawler | one per color but white twice; survive creature wipes; buff her | yes |
+| W wipe | Deep Space 9 | Farewell | the way back when behind | yes |
+
+Costs I accept (Inferred): goldfish damage by turn 10 falls 86 -> 79 (answers don't hit faces); Wedding Announcement, Data and
+a few weak legends stay because the slots ran out. Forge limit: its AI fetches in main phases, so the instant-speed answer
+use will not show in pods; judge that from a hand-played game.
+
+**Stop rule, written before the b3 pods (8 games, same opponents, Forge 2.0.16):** batch 2 holds if Sisay fetches in 6+ of 8
+games AND the median first fetch is on her own turn 8 or earlier AND wins are not under 3/8. A miss: stop, read why.
