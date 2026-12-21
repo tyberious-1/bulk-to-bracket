@@ -175,3 +175,6 @@ Games were short: Sisay's last own turn 9-12 in b4, 7-19 in b3, 8-18 in the live
 games). Lead to check first (Inferred): b3/b4 swapped early bodies and token makers (Stensia Uprising, Koloth, the Go-Shintai
 creatures, Sidequest) for mana rocks, Backgrounds and Ways, so the deck has fewer blockers early and dies before the engine
 pays. Second lead: Forge's AI pilots answer legends as plain creatures.
+Seth: "I feel like we are slowly rebuilding the original builder." Agreed (Inferred from the results above): batch 2 changed
+37 cards at once, so the gain (mana: earlier fetches) and the loss (early bodies) can't be told apart, and putting the bodies
+back walks toward the live list. Next: ablation from the live build, one group at a time, the mana fix alone first.
