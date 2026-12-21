@@ -62,3 +62,22 @@ after the need was full (builder-gaps N8). Batch 1 to be redone with Shrines out
 - She is cheap and white: castable on turn 3 off one white source; only the fetch needs all five colors.
 
 Predicted: 6 yes, 2 unsure. After grading: score = matches / 8 (an "unsure" counts as a miss either way).
+
+### Game 22: I played Sisay (2026-12-20, 4 players vs Picard, Tellah, Squirrels, seed 2020): lost on turn 18, Picard at 5
+
+Log: `dev/tools/forge-sim/work/duel/games/sisay_g22.log`. Measured from the game:
+- **Mana was the wall.** First white source on turn 4 (Canopy Vista, tapped); one source of white AND green (the same land)
+  until turn 12; Maja (GWW) never castable, discarded. First WUBRG fetch on turn 13. The build runs 20 basics in a deck whose
+  engine costs WUBRG.
+- **Her toughness rides on other legends.** Fire Magic (3 to each creature) killed a 5/5 Sisay: Ratadrabik died in the same
+  sweep, she lost two colors, became 3/3 with 3 damage. Opponents cast 4 wipes (Fire Magic, Chain Reaction, Promise of
+  Loyalty, Fade from History) plus Enterprise-E; Sisay died twice and was bounced once.
+- **Once the mana was there, the engine rebuilt fast.** 9 fetches over turns 13-18, two a turn from turn 14 (instant-speed,
+  repeatable): Kirk -> Nog + Southern Air Temple (9/9) -> Locutus + Arvad -> Omnath + Circle of Loyalty (11/10) -> Cerritos +
+  Hidden Cruelty. The fetches don't use the hand, so I discarded to hand size twice.
+- **Shrines, honestly:** Oasis + Calm Waters drew about one extra card a turn for four turns, and Southern Air Temple (+3
+  counters on each creature) was the best fetch at power 5. The value came from 3 Shrines, not 13.
+- **No answer to wide boards:** Squirrels' 9 Pests and Picard's Borgs chump-blocked big attackers; the deck has 0 wipes. A
+  sweeper that kills small creatures while big legends survive is the missing piece.
+- **My misplays decided it:** a wrong attack syntax wasted a turn's attack; the last turn I attacked with all 11 creatures,
+  had no blocker, and Picard swung back with 13 for 30 (22 -> -8) while at 5 life.
