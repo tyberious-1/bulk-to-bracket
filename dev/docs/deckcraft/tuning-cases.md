@@ -166,3 +166,6 @@ Owned (Measured): Klothys, God of Destiny ({1}{R}{G}: indestructible; each first
 prevented). For Sisay each is a two-color rung that survives creature wipes AND destroy removal (only exile reaches it);
 Iroas also makes her attacks safe. Candidates for b5 (not tested; the b3 miss is read first): Klothys for Ember Island
 Production, Iroas for Bag End Porter.
+Seth also: "sometimes you don't have to recast the commander if the cost is too high." In game 23 the recast at 7 (own turn 9)
+died to Putrefy while I was tapped out; the recast at 9 (turn 14) used the whole turn but set up the win. Lesson (Inferred):
+recast when she can act at once or be protected; otherwise the 99 plays, so the 99 must win alone.
