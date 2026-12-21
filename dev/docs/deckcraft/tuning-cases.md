@@ -155,3 +155,8 @@ Log: `dev/tools/forge-sim/work/duel/games/sisay_g23.log`. Measured from the game
   (Saheeli uncastable); I never held WUBRG open on an opponent's turn, so the instant-speed toolbox was never used.
 Lesson for the deck (Inferred): the mana fix and the noncreature legends showed up as predicted; protecting Sisay did not
 (Kyodai never drawn or fetched). A rule candidate: don't cast her on turn 3 with nothing beside her.
+
+**b3 pods: MISS (Measured, 8 games on Forge 2.0.16, same opponents as the baseline).** Sisay fetched in 5/8 games (rule: 6+);
+first fetch on her own turns 6, 6, 7, 8, 10 (median 7: rule met, baseline 9-12); won 1/8 (rule: 3+; baseline 6/12). The mana
+fix shows: earlier fetches. The wins fell. Stopped per the rule; reading the logs for why before any more swaps (b4 pods
+still running). Seth, same day: "this is why I like spacecraft and vehicle commanders" (noncreature threats survive wipes).
