@@ -10,6 +10,7 @@
 # FORGE_XMX caps the Java heap (e.g. 2560m). Unset, Java takes a quarter of RAM (3.9 GB here), and 13 pods at once ran the
 # machine out of memory on 2026-11-27 (the kernel killed the claude sessions that ran the queues, which took the pods down).
 # Needs the image: docker build -t btb-forge dev/tools/forge-sim
+# FORGE_IMAGE=btb-forge:snapshot runs the daily-snapshot build instead (2026-12-20: AI fixes after 2.0.16; keep btb-forge as the baseline)
 W="$(pwd)/dev/tools/forge-sim/work"
 GAMES="$1"; LOG="$2"; shift 2
 DECKS=""; for d in "$@"; do DECKS="$DECKS $d"; done
@@ -17,7 +18,7 @@ STALL="${FORGE_STALL:-600}"; POLL="${FORGE_POLL:-30}"
 NAME="btb-forge-run-$$"
 trap 'docker stop "$NAME" >/dev/null 2>&1' EXIT INT TERM
 : > "$LOG"
-docker run --rm --name "$NAME" -v "$W/decks:/root/.forge/decks/commander" btb-forge -c "cd /forge && timeout ${FORGE_TIMEOUT:-21600} java ${FORGE_XMX:+-Xmx$FORGE_XMX} -Djava.awt.headless=true -jar forge-gui-desktop-2.0.16-jar-with-dependencies.jar sim -d $DECKS -f commander -n $GAMES $FORGE_OPTS 2>&1" > "$LOG" &
+docker run --rm --name "$NAME" -v "$W/decks:/root/.forge/decks/commander" "${FORGE_IMAGE:-btb-forge}" -c "cd /forge && timeout ${FORGE_TIMEOUT:-21600} java ${FORGE_XMX:+-Xmx$FORGE_XMX} -Djava.awt.headless=true -jar forge-gui-desktop-*-jar-with-dependencies.jar sim -d $DECKS -f commander -n $GAMES $FORGE_OPTS 2>&1" > "$LOG" &
 DPID=$!
 last=-1; idle=0
 while kill -0 "$DPID" 2>/dev/null; do
