@@ -176,7 +176,9 @@ const ROLE_TEXT_PATTERNS = {
     "play an additional land", "play two additional lands",
     "land card from your hand onto the battlefield", "land cards from your hand onto the battlefield",
     "lands from your hand onto the battlefield",
-    "less to cast", "convoke", "affinity for"
+    // "convoke" and "affinity for" left 2026-12-21: they only make that one spell cheaper, the self-discount costReductionIsGeneral
+    // already rejects (10 of 29 false ramp tags on the new bulk binder against Scryfall otag:ramp).
+    "less to cast", "searches their library for", "create a tapped treasure", "or a treasure token"
   ],
   draw: ["draw a card", "draw two cards", "draw three cards", "whenever you draw"],
   // Green rarely gets "destroy target creature" and answers a board almost
@@ -399,7 +401,8 @@ function searchesLibraryForLand(text, pattern) {
 
     const periodAt = text.indexOf(".", at);
     const sentence = text.slice(at, periodAt === -1 ? text.length : periodAt + 1);
-    if (LAND_SEARCH_KEYWORD.test(sentence)) return true;
+    // A land put into the hand (landcycling, Fblthp) smooths draws but adds no mana: ramp puts it onto the battlefield (2026-12-21).
+    if (LAND_SEARCH_KEYWORD.test(sentence) && /onto the battlefield/.test(sentence)) return true;
 
     from = at + pattern.length;
   }
@@ -543,7 +546,10 @@ function wheneverYouDrawIsRealDraw(text, pattern) {
 
     const periodAt = text.indexOf(".", at);
     const sentence = text.slice(at, periodAt === -1 ? text.length : periodAt + 1);
-    if (!DRAW_MATTERS_PAYOFF.test(sentence)) return true;
+    // The trigger gives cards only when its effect draws again (2026-12-21: Human Torch, "whenever you draw a card ... deals 1
+    // damage", read as draw; Seth: a payoff for drawing, not draw).
+    const effect = sentence.slice(sentence.indexOf(",") + 1);
+    if (!DRAW_MATTERS_PAYOFF.test(sentence) && /\bdraws?\b/.test(effect)) return true;
 
     from = at + pattern.length;
   }
@@ -574,6 +580,16 @@ function drawsByWording(text) {
 // creature (not a flicker that returns it, not a graveyard exile), tucking a creature or permanent into a
 // library, bouncing a target that is not yours, and auras that stop a permanent attacking or untapping.
 function removesByWording(text) {
+  // 2026-12-21 (new bulk vs Scryfall otag:removal): "destroy up to one target" (She-Hulk's artifact/enchantment answer), tuck
+  // worded by the owner ("the owner of target creature ... puts it into their library") or with two types ("put target artifact
+  // or creature on top of its owner's library"), narrow counterspells ("counter target artifact or enchantment spell"; the
+  // strength reader already grades them narrowcounter) and bounce of "one or two target" permanents.
+  // Bounce of the permanent you don't control beside your own (Aether Tradewinds).
+  if (/\btarget (?:creature|permanent|nonland permanent)s? (?:you don't control|an opponent controls) to (?:its|their) owners?['’]?s? hands?/.test(text)) return true;
+  if (/\bdestroy up to (?:one|two|three) (?:other )?target\b(?![^.]*\byou control\b)/.test(text)) return true;
+  if (/\bthe owner of (?:up to one )?(?:other )?target [^.]*?\bputs it (?:into|on)\b[^.]*\blibrary\b|\bput target (?:(?!card\b)[a-z]+ ){1,4}on (?:the )?(?:top|bottom) of (?:its|their) owner's library\b/.test(text)) return true;
+  if (/\bcounter target (?:non)?(?:[a-z]+ )?(?:or [a-z]+ )?spell\b/.test(text)) return true;
+  if (/\breturn (?:one or two|up to two|two) target [^.]*?\bto (?:its|their) owners?['\u2019]?s? hands?/.test(text) && !/target [^.]*you control[^.]*to (?:its|their) owner/.test(text)) return true;
   const burn = text.match(/(\d+|x) damage (?:to any target|divided as you choose among any number of targets)/);
   if (burn && (burn[1] === "x" || Number(burn[1]) >= 2)) return true;
 
@@ -588,8 +604,18 @@ function removesByWording(text) {
   return /enchanted (?:creature|permanent) (?:can't attack or block|doesn't untap|loses all abilities)/.test(text);
 }
 
+// Card flow that never says "draw" (2026-12-21, new bulk binder against Scryfall otag:card-advantage): impulse draw ("exile the
+// top two cards ... you may play them"), red's main refill and already scored by pcDrawQuality, and digging ("look at the top five
+// cards ... put two of them into your hand"). Recursion (return a card from your graveyard) stays out: a different job.
+const DRAW_IMPULSE = /exile the top (?:card|\w+ cards) of your library[^.]*\.(?:[^.]*\.)?[^.]*\byou may (?:play|cast) (?:it|them|that card|those cards|cards exiled)/;
+const DRAW_DIG = /\blook at the top (?:two|three|four|five|six|seven|x) cards of your library\b[^]*?\b(?:put|reveal) (?:one|two|three|a|an|any number) [^.]*?(?:into your hand|from among them)[^.]*?\binto your hand|\blook at the top (?:two|three|four|five|six|seven|x) cards of your library\b[^.]*\.\s*put (?:one|two|three) of (?:them|those cards) into your hand/;
+function drawsByImpulseOrDig(text) {
+  const plain = text.replace(/\([^)]*\)/g, " ");
+  return DRAW_IMPULSE.test(plain) || DRAW_DIG.test(plain);
+}
+
 function matchesRoleWording(role, text) {
-  if (role === "draw") return drawsByWording(text);
+  if (role === "draw") return drawsByWording(text) || drawsByImpulseOrDig(text);
   if (role === "removal") return removesByWording(text);
   return false;
 }
@@ -649,17 +675,37 @@ function removalOnlyHitsItsBlocker(text) {
   return REMOVAL_BLOCKER_ONLY.test(text);
 }
 
+// Mana written in words ("{T}: Add one mana of any color", "add two mana in any combination", "add X mana"), read without
+// reminder text so a Treasure or convoke reminder does not count. The pattern list only knew "add {", so 6 mana dorks and rocks
+// on the new bulk binder (Great Forest Druid, Firdoch Core) read as no ramp (2026-12-21). A restricted mana clause still disqualifies.
+const RAMP_WORDING = /\badds? (?:one|two|three|four|x|an additional(?: one)?) mana\b|\badd an amount of mana\b/;
+function rampByWording(text) {
+  const plain = text.replace(/\([^)]*\)/g, " ");
+  const sentences = plain.split(/(?<=\.)\s+|\n/);
+  // A paid filter ("{2}: Add one mana of any color", Foraging Wickermaw's "{1}: ...") turns mana into mana, it adds none.
+  // Also with a sacrifice in the cost (Omni-Cheese Pizza "{1}, {T}, Sacrifice this artifact: Add one mana") or X for X (Wizard's Rockets).
+  const isFilter = (sentence) => /\{\d+\}[^:]*: adds? one mana\b|\{x\}[^:]*: add x mana\b/.test(sentence);
+  return sentences.some((sentence, i) => RAMP_WORDING.test(sentence) && !isFilter(sentence)
+    && !sentence.includes(RESTRICTED_MANA_CLAUSE) && !(sentences[i + 1] || "").includes(RESTRICTED_MANA_CLAUSE));
+}
+
 function cardMatchesRole(card, role, isTribalDeck = false) {
   if (!isTribalDeck && isFlexibleTribalPayoff(card)) return false;
 
-  const text = role === "draw" ? getCardText(card).replace(FALSE_DRAW_REMINDER, " ") : getCardText(card);
+  const raw = role === "draw" ? getCardText(card).replace(FALSE_DRAW_REMINDER, " ") : getCardText(card);
+  // A target in your own graveyard (recursion: Golgari Findbroker; Practiced Scrollsmith's "exile target noncreature, nonland card
+  // from your graveyard") or your own creature (Rile pings it, Personify flickers it) answers nothing (2026-12-21).
+  const text = role === "removal"
+    ? raw.replace(/\b(?:return|exile|put) (?:up to \w+ )?(?:another )?target (?:(?!then\b|and\b)[a-z-]+,? ){0,4}cards? (?:from|in) (?:your|a|an opponent's) graveyard\b[^.]*/g, " ").replace(/\btarget (creature|permanent|artifact|creature or artifact)s? you control\b/g, "your $1")
+    : raw;
   if (role === "removal" && removalNeedsCreatureType(text)) return false;
   if (role === "removal" && removalOnlyHitsItsBlocker(text)) return false;
 
   if (matchesRoleWording(role, text)) return true;
+  if (role === "ramp" && rampByWording(text)) return true;
 
   return (ROLE_TEXT_PATTERNS[role] || []).some((pattern) => {
-    if (role === "ramp" && pattern === "search your library for") {
+    if (role === "ramp" && (pattern === "search your library for" || pattern === "searches their library for")) {
       return searchesLibraryForLand(text, pattern);
     }
     if (role === "ramp" && pattern === "add {") {
@@ -668,7 +714,7 @@ function cardMatchesRole(card, role, isTribalDeck = false) {
     if (role === "ramp" && pattern === "less to cast") {
       return costReductionIsGeneral(text, pattern);
     }
-    if (role === "ramp" && (pattern === "create a treasure" || pattern === "create treasure")) {
+    if (role === "ramp" && (pattern === "create a treasure" || pattern === "create treasure" || pattern === "create a tapped treasure" || pattern === "or a treasure token")) {
       return text.includes(pattern) && treasureIsRamp(text, pattern, card);
     }
     // Threaten effects (Act of Treason) borrow the creature for a turn; that
@@ -686,6 +732,8 @@ function cardMatchesRole(card, role, isTribalDeck = false) {
     if (role === "draw" && pattern === "whenever you draw") {
       return wheneverYouDrawIsRealDraw(text, pattern);
     }
+    // "draw a card" inside a trigger condition ("whenever you draw a card, ...") is not a draw (pcDrawQuality strips it too).
+    if (role === "draw" && /^draw /.test(pattern)) return text.replace(/(?:whenever|when|if) you(?: would)? draw (?:a|your \w+) card/g, " ").includes(pattern);
     if (role === "wipe" && pattern === "damage to each creature") {
       return hasLethalMassDamage(text);
     }
