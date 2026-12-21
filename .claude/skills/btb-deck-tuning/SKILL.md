@@ -34,6 +34,9 @@ different ways (cases C1, C2). Tuning is judgment, so it is learned from graded 
    a creature answer in a creature-count deck, a cantrip in a spells deck. A job card that starves the engine is a bad swap
    even when the job count goes up.
 6. **Write each swap** as: `OUT card -> IN card | feeds: ... | costs: ... | trade: ...`. Read both cards' full text first.
+   **Test one group of swaps at a time from the working build** (Seth 2026-12-20: Sisay batch 2 changed 37 cards, won 1/8 and
+   0/8 vs the live 6/12, and could not tell the mana gain from the lost early bodies). The builder's list is the baseline to
+   beat; keep a group only if it holds its stop rule, then add the next.
 7. **Predict Seth's grade** for each swap (yes / no / unsure) and write it down BEFORE showing him.
 8. **Record** his grade and reason in the casebook, with your prediction. Never argue a grade away: if you disagree, say why
    with evidence once (see memory `argue-with-evidence`), then record his call.
