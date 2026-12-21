@@ -9,6 +9,14 @@ description: Use when you want to play built decks against each other to see whe
 > **Known bug:** `parse.js` prints "commander cast in 0/N games" when a deck was renamed; check the log.
 > **STOP here unless** you are running a batch, changing `dev/tools/forge-sim/`, or reading its results.
 
+## Standard recipe and what to report (2026-12-21; use this unless Seth says otherwise)
+
+- **Image:** `btb-forge` = 2.0.17-SNAPSHOT-12.20. Results from `btb-forge:2.0.16` or from runs without `-mc` are a different AI: never compare across them.
+- **Strongest AI, one pod:** `FORGE_XMX=2560m FORGE_STALL=900 FORGE_OPTS="-a Hardest Hardest Hardest Hardest -mc max -c 1800" bash dev/tools/forge-sim/run_sim.sh 8 <log> <deck> Friend_Picard.dck Friend_Tellah.dck Friend_Squirrels.dck` (one deck per friend, no TMNT). About 4 minutes a game; run at most 2 pods at once (the search is time-budgeted, so a busy CPU weakens the AI). Start long runs with `setsid nohup`.
+- **Seth's own deck** is `work/decks/Seth_Inspirit.dck` ("Counter Intelligence" on ManaBox), not the stock precon.
+- **Report the plan, not the win count:** per deck, spells per own turn, commander cast turn, commander triggers per game, plan-card cast rates, cards drawn by effects, attacks made, opponents' life when the deck died. Wins go last, as a coarse check (see memory `forge-win-rate-not-the-yardstick`). Never report seat order or placement.
+- **Check that the card works in Forge first:** Inspirit's STATION 1+ combat trigger never appears in 32 pod games (2026-12-21); a plan that depends on a card Forge drops cannot be judged by those games.
+
 ## Where things are
 
 - `dev/tools/forge-sim/duel/duel.sh` (2026-12-17): play a seat yourself in a real duel against the AI (`setup`, `start`, `say`, `save`, replay from a file). Use it to learn how a deck plays and what removal is worth; one game is not evidence for a cut. Seth likes sports-announcer commentary while a game is played.
