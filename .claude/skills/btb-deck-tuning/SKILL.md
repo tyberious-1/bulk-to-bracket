@@ -22,16 +22,20 @@ different ways (cases C1, C2). Tuning is judgment, so it is learned from graded 
 
 1. **State the machine.** The commander's engine in one line: what it consumes (fuel), what it pays out, how often it fires
    on a typical turn (put a number on it). Then what the 99's web already makes: mana, cards, answers.
-2. **Find the deck's real shortfall,** in plan terms: runs dry by turn N, no answer to a flier or a wipe, fuel too thin to
+2. **Read the whole commander card, then watch the deck play before proposing swaps** (Seth 2026-12-20, Sisay: batch 1 was
+   written from the list with 0 games and missed that her fetch is instant-speed, repeatable and capped by power). Forge pods
+   against the friend decks (`btb-forge-sim`), `dead_cards.js` on the logs; note what was cast, what sat dead, what the
+   commander actually did each game.
+3. **Find the deck's real shortfall,** in plan terms: runs dry by turn N, no answer to a flier or a wipe, fuel too thin to
    fire the engine, a dead card (`dead_cards.js` on game logs, `deck_lint.js` over many decks).
-3. **Set this deck's compromise.** Ramp + draw + interaction gate every deck, but the right mix depends on the web: an
+4. **Set this deck's compromise.** Ramp + draw + interaction gate every deck, but the right mix depends on the web: an
    artifact deck whose web makes mana and draw can give some up (C1); a deck that runs dry cannot.
-4. **Prefer a card that does two jobs,** one of them feeding the commander: enchantment removal in a constellation deck (C2),
+5. **Prefer a card that does two jobs,** one of them feeding the commander: enchantment removal in a constellation deck (C2),
    a creature answer in a creature-count deck, a cantrip in a spells deck. A job card that starves the engine is a bad swap
    even when the job count goes up.
-5. **Write each swap** as: `OUT card -> IN card | feeds: ... | costs: ... | trade: ...`. Read both cards' full text first.
-6. **Predict Seth's grade** for each swap (yes / no / unsure) and write it down BEFORE showing him.
-7. **Record** his grade and reason in the casebook, with your prediction. Never argue a grade away: if you disagree, say why
+6. **Write each swap** as: `OUT card -> IN card | feeds: ... | costs: ... | trade: ...`. Read both cards' full text first.
+7. **Predict Seth's grade** for each swap (yes / no / unsure) and write it down BEFORE showing him.
+8. **Record** his grade and reason in the casebook, with your prediction. Never argue a grade away: if you disagree, say why
    with evidence once (see memory `argue-with-evidence`), then record his call.
 
 ## Casebook and learning score
