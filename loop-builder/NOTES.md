@@ -38,3 +38,5 @@ Tellah seat, trigger = Tellah's own "whenever you cast a noncreature spell":
 Single builds: g5 11.1 / 5 of 8 died; g6 8.0 / 6 of 8; g7 8.7 / 6 of 8. Real: 10.5 / 3 of 6, then 7.5 / 6 of 8.
 Goldfish in Forge (8 games each vs lands): real and builder both kill at median turn 10.
 Verdict so far: Tellah builder now matches the real deck within noise on the plan measures. Saheeli pods (q_*.txt) running.
+Saheeli seat (Measured, same pod type; 8 games each, same run): real list triggers/game 2.8, died 6/8, spells/game 13.8; builder (LB_Saheeli_n) triggers/game 2.8, died 7/8, spells/game 13.9. Earlier real run (6 games): 4.1 / 3 of 6 / 14.0. Parity within noise.
+STATE: the builder reproduces both benchmark decks in Forge on plan measures. Limit: it only reads cards I hand-wrote (about 190); a new commander needs the Haiku labelling run (Seth has not answered the cost question). Nothing pushed.
