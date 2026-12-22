@@ -28,12 +28,13 @@ const refLands = rd(refFile).length; // not used
 const size = Number(process.env.SIZE || 62);
 const t0 = Date.now();
 const landsFn = process.env.COLORS === "0" ? null : (spells) => Lands.chooseLands(spells, cmdr, landPool, 99 - spells.length, basicRec);
-const r = Build.build(pool, { landsFn, games: Number(process.env.GAMES || 80), rounds: Number(process.env.ROUNDS || 3), size, land, support, commander: cmdr, seed: Number(process.env.SEED || 5) });
+const weights = process.env.W_CTRIG ? { dmg: Number(process.env.W_DMG || 1), ctrig: Number(process.env.W_CTRIG) } : null;
+const r = Build.build(pool, { weights, landsFn, games: Number(process.env.GAMES || 80), rounds: Number(process.env.ROUNDS || 3), size, land, support, commander: cmdr, seed: Number(process.env.SEED || 5) });
 const chosen = r.deck.map((c) => c.name);
 console.log("pool", pool.length, "support", support.length, "| search s", ((Date.now() - t0) / 1000).toFixed(0), "| swaps", r.log.length - 1);
 console.log("overlap with the reference deck:", chosen.filter((n) => refSet.has(n)).length, "of", refNon.length);
 const d99 = r.deck.concat(landsFn ? landsFn(r.deck) : Array.from({ length: 99 - r.deck.length }, () => land));
-const ev = (d) => { const e = Sim.evaluate(d, 1000, 3, { turns: 8, commander: cmdr, colors: !!landsFn }); return `T6 dmg ${e[5].dmg} | T8 dmg ${e[7].dmg} drawn ${e[7].drawn} cast ${e[7].cast} tokens ${e[7].tokens} free ${e[7].free}`; };
+const ev = (d) => { const e = Sim.evaluate(d, 1000, 3, { turns: 8, commander: cmdr, colors: !!landsFn }); return `T6 dmg ${e[5].dmg} | T8 dmg ${e[7].dmg} drawn ${e[7].drawn} cast ${e[7].cast} tokens ${e[7].tokens} free ${e[7].free} commander-triggers ${e[7].ctrig} all-triggers ${e[7].trig} nc-casts ${e[7].nc} commander-cast-by-T8 ${e[7].cmdr}`; };
 console.log("search deck:", ev(d99));
 const refDeck = []; { let sec = ""; for (const l of fs.readFileSync(refFile, "utf8").split("\n")) { const s = l.match(/^\[(.*)\]/); if (s) { sec = s[1].toLowerCase(); continue; } const m = l.match(/^(\d+) ([^|]*)/); if (!m || sec === "commander" || sec === "metadata") continue; const n = m[2].trim(); for (let i = 0; i < +m[1]; i++) { const bc = { Island: "U", Mountain: "R", Plains: "W", Swamp: "B", Forest: "G" }[n]; if (bc) refDeck.push(basicRec(bc)); else { const lr = landPool.find((x) => x.name === n); refDeck.push(lr || rec(n) || land); } } } }
 console.log("reference  :", ev(refDeck));

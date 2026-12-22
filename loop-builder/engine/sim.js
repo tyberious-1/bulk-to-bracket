@@ -33,7 +33,7 @@
       else if (key === "act") { const k = val.indexOf(":"); rec.act = rec.act || []; rec.act.push({ cost: Number(val.slice(0, k)), outs: parseOuts(val.slice(k + 1)) }); }
       else if (key === "stay") rec.stay = true;
       else if (key === "cost") rec.cost = Number(val);
-      else if (key === "dbl") { if (val === "art") rec.dblArt = true; else if (val === "enter") rec.dblEnter = true; }
+      else if (key === "dbl") { if (val === "art") rec.dblArt = true; else if (val === "enter") rec.dblEnter = true; else if (val === "cast.is") rec.dblCastIs = true; else if (val === "cast.cre") rec.dblCastCre = true; }
       else if (key === "pa") rec.pa = Number(val);
       else if (key === "anth") rec.anth = Number(val);
       else if (key === "anthT") rec.anthT = Number(val);
@@ -86,7 +86,7 @@
     const lib = shuffle(deck.slice(), R);
     const hand = lib.splice(0, 7);
     const bf = []; // permanents: { rec, power, sick, token }
-    const landRecs = []; let lands = 0, oppLife = 40, drawn = 0, cast = 0, tokensMade = 0, dmgTotal = 0, freeCasts = 0;
+    let turnNow = 0; const landRecs = []; let cmdTrigs = 0, trigs = 0, ncCast = 0, cmdrTurn = 0, lands = 0, oppLife = 40, drawn = 0, cast = 0, tokensMade = 0, dmgTotal = 0, freeCasts = 0;
     const cmdr = opts.commander || null; let cmdrOut = false;
     const byTurn = [];
     let castIsThisTurn = false, drawsThisTurn = 0;
@@ -178,13 +178,16 @@
       for (const p of bf.slice()) {
         for (const t of p.rec.on) {
           const ok = t.ev === "cast.any" || (t.ev === "cast.nc" && nc) || (t.ev === "cast.is" && is) || (t.ev === "cast.art" && art);
-          if (ok) run(t.outs, Object.assign({ src: p }, ctx0));
+          if (ok) {
+            const times = 1 + (is && bf.some((q) => q.rec.dblCastIs) ? 1 : 0) + (p.rec.types.has("creature") && bf.some((q) => q.rec.dblCastCre) ? 1 : 0);
+            for (let k = 0; k < times; k++) { trigs++; if (p.rec === cmdr) cmdTrigs++; run(t.outs, Object.assign({ src: p }, ctx0)); }
+          }
         }
       }
     }
 
     function castSpell(r, spent, pool, depth) {
-      cast++;
+      cast++; if (!r.types.has("creature")) ncCast++; if (r === cmdr && !cmdrTurn) cmdrTurn = turnNow;
       fireCast(r, spent, pool, depth);
       const ctx = { spent, mv: r.mv, pool, depth, src: null };
       if (r.types.has("creature") || r.types.has("artifact") || r.types.has("enchantment") || r.types.has("planeswalker") || r.stay) {
@@ -199,7 +202,7 @@
       }
     }
 
-    for (let turn = 1; turn <= TURNS; turn++) {
+    for (let turn = 1; turn <= TURNS; turn++) { turnNow = turn;
       teamPump = 0; castIsThisTurn = false; drawsThisTurn = 0;
       // upkeep
       const pool = { mana: 0 };
@@ -256,14 +259,14 @@
       }
       // end of turn
       for (let i = bf.length - 1; i >= 0; i--) { if (bf[i].temp) bf.splice(i, 1); else { bf[i].sick = false; bf[i].tmp = 0; } }
-      byTurn.push({ turn, dmg: dmgTotal, drawn, cast, tokens: tokensMade, lands, free: freeCasts, board: bf.filter((p) => p.token || p.rec.types.has("creature")).length });
+      byTurn.push({ turn, dmg: dmgTotal, drawn, cast, tokens: tokensMade, lands, free: freeCasts, trig: trigs, ctrig: cmdTrigs, nc: ncCast, cmdr: cmdrTurn ? 1 : 0, board: bf.filter((p) => p.token || p.rec.types.has("creature")).length });
     }
     return byTurn;
   }
 
   function evaluate(deck, games, seed0, opts) {
     const turns = (opts && opts.turns) || 8;
-    const sum = Array.from({ length: turns }, () => ({ dmg: 0, drawn: 0, cast: 0, tokens: 0, free: 0, board: 0 }));
+    const sum = Array.from({ length: turns }, () => ({ dmg: 0, drawn: 0, cast: 0, tokens: 0, free: 0, board: 0, trig: 0, ctrig: 0, nc: 0, cmdr: 0 }));
     for (let g = 0; g < games; g++) {
       const t = playGame(deck, (seed0 || 1) * 1000003 + g, opts);
       t.forEach((x, i) => { for (const k of Object.keys(sum[i])) sum[i][k] += x[k]; });

@@ -11,7 +11,8 @@
   function score(deck, games, opts) {
     const ev = Sim.evaluate(deck, games, opts.seed || 11, { turns: 8, commander: opts.commander, colors: !!opts.landsFn });
     const t6 = ev[5], t8 = ev[7];
-    return t8.dmg + 0.5 * t6.dmg + 1.5 * t8.cast + 1.0 * t8.drawn;
+    const W = opts.weights || { dmg: 1, ctrig: 0 };
+    return W.dmg * (t8.dmg + 0.5 * t6.dmg) + 1.5 * t8.cast + 1.0 * t8.drawn + W.ctrig * t8.ctrig;
   }
 
   // pool: array of records (nonland). lands: record used for every land. size: nonland count wanted.
@@ -35,10 +36,18 @@
       let improved = false;
       // try each unused candidate against the weakest-looking card to swap out: judge by the sim, not by a rule
       const outs = picked.slice();
+      const blank = Sim.plainRecord("blank", 3, "Sorcery", 0);
+      // value of each deck card = what the score drops when it is replaced by a blank spell; the weakest are the ones worth swapping out
+      let weakest = [];
+      const refreshWeakest = () => {
+        const vals = outs.map((o) => ({ o, v: best - score(mk(cur.map((c) => (c === o ? blank : c))), games, opts) }));
+        weakest = vals.sort((a, b) => a.v - b.v).slice(0, opts.weak || 10).map((x) => x.o);
+      };
+      refreshWeakest();
       for (const cand of rest.slice()) {
         let bestSwap = null, bestScore = best;
         // sample a few cards to drop (the sim is the judge; sampling keeps this fast)
-        const tries = outs.slice().sort(() => rnd() - 0.5).slice(0, 6);
+        const tries = weakest.slice();
         for (const out of tries) {
           const trial = cur.map((c) => (c === out ? cand : c));
           const s = score(mk(trial), games, opts);
@@ -49,6 +58,7 @@
           picked[picked.indexOf(bestSwap)] = cand; rest[rest.indexOf(cand)] = bestSwap; outs[outs.indexOf(bestSwap)] = cand;
           best = bestScore; improved = true;
           log.push({ step: "swap", in: cand.name, out: bestSwap.name, score: +best.toFixed(1) });
+          refreshWeakest();
         }
       }
       if (!improved) break;

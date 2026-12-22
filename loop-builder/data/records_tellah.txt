@@ -92,3 +92,7 @@ Wizard's Staff|2|A|
 Zaffai and the Tempests|7|C|p:5
 Golem Foundry|3|A|
 Animation Module|1|A|
+Veyran, Voice of Duality|3|C|p:2;dbl:cast.is;on:cast.is>selfpump:1
+Harmonic Prodigy|2|C|p:1;dbl:cast.cre;on:cast.nc>selfpump:1
+Furygale Flocking|10|S|cost:6;res:tok:2:3:h
+Astrologian's Planisphere|2|A|on:cast.nc>selfpump:1
