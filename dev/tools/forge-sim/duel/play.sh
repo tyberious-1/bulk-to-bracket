@@ -12,9 +12,14 @@ cd "$HERE/../work/duel" || exit 1
 OUT=${PLAY_OUT:-io/out.txt}
 show() {
   echo "$1" | grep -E "^-- T" | tail -1
-  echo "$1" | grep -oE "^   [A-Za-z0-9_]+: life -?[0-9]+, hand [0-9]+, lands [0-9]+/[0-9]+" | tr '\n' '|'; echo
-  echo "$1" | grep -E "^     board:" | head -1 | cut -c1-300
-  echo "$1" | grep "MY HAND" | tail -1 | cut -c1-300
+  # one player per line; "up [..]" lists that player's UNTAPPED lands (a land missing from it is tapped)
+  echo "$1" | grep -E "^   [A-Za-z0-9_]+: life -?[0-9]+, hand [0-9]+, lands" | tail -4 | sed -E 's/^   //; s/lands ([0-9]+)\/([0-9]+) up \[(.*)\]/lands untapped \1 of \2: \3/; s/, *$//' | cut -c1-200
+  echo
+  echo "MY BOARD (not lands):"
+  echo "$1" | grep -E "^     board:" | head -1 | sed -E 's/^ *board: *//' | tr ';' '\n' | sed -E '/^ *$/d; s/^ */   /'
+  echo "MY HAND:"
+  echo "$1" | grep "MY HAND" | tail -1 | sed -E 's/^ *MY HAND: *//' | tr ';' '\n' | sed -E '/^ *$/d; s/^ */   /'
+  echo
   echo "$1" | grep -E "^(\?\?|!!|@@OVER)" | tail -1 | cut -c1-220
   echo "$1" | awk '/^\?\?/{f=1;next} f&&/^   /{print} f&&!/^   /{f=0}' | tail -16 | cut -c1-110
 }
