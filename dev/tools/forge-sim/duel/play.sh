@@ -52,6 +52,15 @@ show() {
 }
 a="$1"
 case "$a" in read\ *|Read\ *) a="r ${a#* }";; esac
+# t<N> at the attack prompt: every Thopter attacks defender N (e.g. t3 = all Thopters at the third defender)
+if [[ "$a" =~ ^t([0-9])$ ]]; then
+  d="${BASH_REMATCH[1]}"; last=$(awk '/^\?\?/{p=NR} END{print p}' "$OUT"); prompt=$(sed -n "${last}p" "$OUT")
+  case "$prompt" in *ATTACK*) ;; *) echo "t<N> only works at the attack prompt"; exit 1;; esac
+  list=$(tail -n +"$last" "$OUT" | grep -E "^   [0-9]+\) Thopter" | sed -E 's/^   ([0-9]+)\).*/\1>'"$d"'/' | paste -sd,)
+  [ -z "$list" ] && { echo "no Thopters can attack"; exit 1; }
+  a="$list"; echo "attacking with: $a"
+  [ -n "$PLAY_DRY" ] && exit 0
+fi
 if [ "$a" = "next" ] || [ "$a" = "next!" ]; then
   [ -f "$OUT" ] || { echo "no game output at $PWD/$OUT"; exit 1; }
   last=$(awk '/^\?\?/{p=NR} END{print p}' "$OUT")
