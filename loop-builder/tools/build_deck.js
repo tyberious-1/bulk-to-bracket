@@ -37,6 +37,7 @@ const ev = (d) => { const e = Sim.evaluate(d, 1000, 3, { turns: 8, commander: cm
 console.log("search deck:", ev(d99));
 const refDeck = []; { let sec = ""; for (const l of fs.readFileSync(refFile, "utf8").split("\n")) { const s = l.match(/^\[(.*)\]/); if (s) { sec = s[1].toLowerCase(); continue; } const m = l.match(/^(\d+) ([^|]*)/); if (!m || sec === "commander" || sec === "metadata") continue; const n = m[2].trim(); for (let i = 0; i < +m[1]; i++) { const bc = { Island: "U", Mountain: "R", Plains: "W", Swamp: "B", Forest: "G" }[n]; if (bc) refDeck.push(basicRec(bc)); else { const lr = landPool.find((x) => x.name === n); refDeck.push(lr || rec(n) || land); } } } }
 console.log("reference  :", ev(refDeck));
-fs.writeFileSync(outFile, `[metadata]\nName=${commander} S\n[Commander]\n1 ${commander}\n[Main]\n${chosen.map((n) => "1 " + n).join("\n")}\n${99 - chosen.length} Island\n`);
+const landNames = {}; for (const l of d99.slice(r.deck.length)) { const nm = /^Basic /.test(l.name) ? ({ U: "Island", R: "Mountain", W: "Plains", B: "Swamp", G: "Forest", C: "Wastes" })[l.name.slice(6)] : l.name; landNames[nm] = (landNames[nm] || 0) + 1; }
+fs.writeFileSync(outFile, `[metadata]\nName=${commander} S\n[Commander]\n1 ${commander}\n[Main]\n${chosen.map((n) => "1 " + n).join("\n")}\n${Object.entries(landNames).map(([n, c]) => c + " " + n).join("\n")}\n`);
 console.log("kept:", chosen.filter((n) => recs.has(n)).join("; "));
 console.log("support:", support.map((r) => r.name).join("; "));

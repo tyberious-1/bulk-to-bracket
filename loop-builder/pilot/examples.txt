@@ -1,0 +1,68 @@
+Tellah, Great Sage | mv 5 | Legendary Creature — Human Wizard | power 3 | Whenever you cast a noncreature spell, create a 1/1 colorless Hero creature token. If four or more mana was spent to cast that spell, draw two cards. If eight or more mana was spent to cast that spell, sacrifice Tellah and it deals that much damage to each opponent.
+  => Tellah, Great Sage|5|C|p:3;on:cast.nc>tok:1:1:,draw:2@s4
+Curiosity Crafter | mv 4 | Creature — Bird Wizard | power 3 | Flying / You have no maximum hand size. / Whenever a creature token you control deals combat damage to a player, draw a card.
+  => Curiosity Crafter|4|C|p:3;hit:tok>draw:1
+Deep Analysis | mv 4 | Sorcery |  | Target player draws two cards. / Flashback—{1}{U}, Pay 3 life. 
+  => Deep Analysis|4|S|res:draw:2
+Galazeth Prismari | mv 4 | Legendary Creature — Elder Dragon | power 3 | Flying / When Galazeth Prismari enters, create a Treasure token. / Artifacts you control have "{T}: Add one mana of any color. Spend this mana only to cast an instant or sorcery spell."
+  => Galazeth Prismari|4|C|p:3;etb:mana:1
+Memories Returning | mv 4 | Sorcery |  | Reveal the top five cards of your library. Put one of them into your hand. Then choose an opponent. They put one on the bottom of your library. Then you put one into your hand. Then they put one on the bottom of your library. Put the other into your hand. / Flashback {7}{U}{U}
+  => Memories Returning|4|S|res:draw:2
+Prismari Pianist | mv 3 | Creature — Djinn Bard | power 2 | Whenever you cast an instant or sorcery spell, create a 1/1 blue and red Elemental creature token. If that spell's mana value is 5 or greater, create three of those tokens instead.
+  => Prismari Pianist|3|C|p:2;on:cast.is>tok:1:1:,tok:2:1:@m5
+Shantotto, Tactician Magician | mv 3 | Legendary Creature — Dwarf Wizard | power 0 | Whenever you cast a noncreature spell, Shantotto gets +X/+0 until end of turn, where X is the amount of mana spent to cast that spell. If X is 4 or more, draw a card.
+  => Shantotto, Tactician Magician|3|C|p:0;on:cast.nc>selfpump:X,draw:1@s4
+Throes of Chaos | mv 4 | Sorcery |  | Cascade  / Retrace 
+  => Throes of Chaos|4|S|res:free:1:3
+Uncover the Moon-Letters | mv 4 | Enchantment |  | Whenever you cast a noncreature spell, you may draw X cards, where X is the amount of mana spent to cast that spell. If you do, discard two cards.
+  => Uncover the Moon-Letters|4|E|on:cast.nc>drawnet:X:2
+Command the Stage | mv 3 | Sorcery |  | Create a 2/2 colorless Wizard Soldier creature token named Cadet, then put a +1/+1 counter on each other Wizard token you control. / At the beginning of each upkeep, if an opponent was dealt noncombat damage last turn, return this card from your graveyard to your hand.
+  => Command the Stage|3|S|res:tok:1:2:
+Efficient Construction | mv 4 | Enchantment |  | Whenever you cast an artifact spell, create a 1/1 colorless Thopter artifact creature token with flying.
+  => Efficient Construction|4|E|on:cast.art>tok:1:1:a
+Into the Fae Court | mv 5 | Sorcery |  | Draw three cards. Create a 1/1 blue Faerie creature token with flying and "This token can block only creatures with flying."
+  => Into the Fae Court|5|S|res:draw:3,tok:1:1:
+Otterball Antics | mv 2 | Sorcery |  | Create a 1/1 blue and red Otter creature token with prowess. If this spell was cast from anywhere other than your hand, put a +1/+1 counter on that creature.  / Flashback {3}{U} 
+  => Otterball Antics|2|S|res:tok:1:1:
+Serpentine Curve | mv 4 | Sorcery |  | Create a 0/0 green and blue Fractal creature token. Put X +1/+1 counters on it, where X is one plus the total number of instant and sorcery cards you own in exile and in your graveyard.
+  => Serpentine Curve|4|S|res:tok:1:3:
+Sweep the Skies | mv 2 | Sorcery |  | Converge — Create a 1/1 colorless Thopter artifact creature token with flying for each color of mana spent to cast this spell.
+  => Sweep the Skies|2|S|res:tok:2:1:a
+Wiccan, Rising Magician | mv 5 | Legendary Creature — Mutant Warlock Hero | power 4 | Flying / Whenever you cast a noncreature spell, exile another target nonland, nontoken permanent. Return that card to the battlefield under its owner's control at the beginning of the next end step.
+  => Wiccan, Rising Magician|5|C|p:4
+Lost in the Spirit World | mv 3 | Sorcery |  | Return up to one target creature to its owner's hand. Create a 1/1 colorless Spirit creature token with "This token can't block or be blocked by non-Spirit creatures."
+  => Lost in the Spirit World|3|S|res:tok:1:1:
+Rise from the Tides | mv 6 | Sorcery |  | Create a tapped 2/2 black Zombie creature token for each instant and sorcery card in your graveyard.
+  => Rise from the Tides|6|S|res:tok:3:2:
+Speed, Young Avenger | mv 2 | Legendary Creature — Mutant Hero | power 2 | Haste / Whenever you cast a noncreature spell, you may pay {1}. When you do, target creature with haste can't be blocked this turn except by creatures with haste.
+  => Speed, Young Avenger|2|C|p:2
+Volcanic Torrent | mv 5 | Sorcery |  | Cascade  / Volcanic Torrent deals X damage to each creature and planeswalker your opponents control, where X is the number of spells you've cast this turn.
+  => Volcanic Torrent|5|S|res:free:1:4
+Wizard's Staff | mv 2 | Artifact — Equipment |  | Equipped creature has prowess.  / If a triggered ability of equipped creature triggers, that ability triggers an additional time. / Equip Wizard {1} / Equip {3}
+  => Wizard's Staff|2|A|
+Saheeli, Jewel of Avishkar | mv 4 | Legendary Creature — Human Artificer | power 2 | Thopters you control have haste. / Whenever you cast a noncreature spell, create a 1/1 colorless Thopter artifact creature token with flying.
+  => Saheeli, Jewel of Avishkar|4|C|p:2;haste:all;on:cast.nc>tok:1:1:a
+Pia and Kiran Nalaar | mv 4 | Legendary Creature — Human Artificer | power 2 | When Pia and Kiran Nalaar enters, create two 1/1 colorless Thopter artifact creature tokens with flying. / {2}{R}, Sacrifice an artifact: Pia and Kiran Nalaar deals 2 damage to any target.
+  => Pia and Kiran Nalaar|4|C|p:2;etb:tok:2:1:a
+Camera Launcher | mv 3 | Artifact Creature — Construct | power 2 | Exhaust — {3}: Put a +1/+1 counter on this creature. Create a 1/1 colorless Thopter artifact creature token with flying. 
+  => Camera Launcher|3|CA|p:2;etb:tok:1:1:a
+Chief of the Foundry | mv 3 | Artifact Creature — Construct | power 2 | Other artifact creatures you control get +1/+1.
+  => Chief of the Foundry|3|CA|p:2;anthT:1
+Iron Man, Master of Machines | mv 4 | Legendary Artifact Creature — Human Hero | power 1 | Flying, vigilance / Iron Man gets +1/+0 for each other artifact you control. / Whenever Iron Man attacks, if an artifact entered the battlefield under your control this turn, draw a card.
+  => Iron Man, Master of Machines|4|CA|p:1;pa:1
+Mister Fantastic, Reed Richards | mv 4 | Legendary Creature — Human Scientist Hero | power 2 | Reach / Whenever one or more tokens you control enter, you may draw a card.
+  => Mister Fantastic, Reed Richards|4|C|p:2;on:enter.tok>draw:1
+Bident of Thassa | mv 4 | Legendary Enchantment Artifact |  | Whenever a creature you control deals combat damage to a player, you may draw a card. / {1}{U}, {T}: Creatures your opponents control attack this turn if able.
+  => Bident of Thassa|4|EA|hit:cre>draw:1
+Murmuring Volume | mv 3 | Artifact — Book |  | {T}: Add one mana of any color. / {2}, {T}, Discard a card: Draw a card.
+  => Murmuring Volume|3|A|tap:mana:1
+Resonating Lute | mv 4 | Artifact |  | Lands you control have "{T}: Add two mana of any one color. Spend this mana only to cast instant and sorcery spells." / {T}: Draw a card. Activate only if you have seven or more cards in your hand.
+  => Resonating Lute|4|A|tap:mana:1
+Replicator | mv 2 | Artifact |  | When this artifact enters, create a Food token.  / {2}, {T}: Create a tapped token that's a copy of target token you control.
+  => Replicator|2|A|act:2:tok:1:1:a
+Sanar, Unfinished Genius // Wild Idea | mv 2 | Legendary Creature — Goblin Sorcerer // Sorcery | power 0 | Sanar enters prepared.  / {T}: Create a Treasure token. Activate only if you've cast an instant or sorcery spell this turn. // Search your library for an instant or sorcery card, reveal it, put it into your hand, then shuffle.
+  => Sanar, Unfinished Genius // Wild Idea|2|C|p:0;on:cast.is>mana:1
+Artifist Acumen | mv 1 | Sorcery |  | Creatures you control gain first strike until end of turn. / Draw a card.
+  => Artifist Acumen|1|S|res:draw:1
+Burn, Burn, Tree and Fern | mv 4 | Enchantment — Saga |  |  / I — This Saga deals 6 damage to target creature an opponent controls. / II — Destroy target artifact an opponent controls. / III, IV — Add {R}.
+  => Burn, Burn, Tree and Fern|4|E|res:mana:1

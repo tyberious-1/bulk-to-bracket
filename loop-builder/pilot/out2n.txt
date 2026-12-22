@@ -1,0 +1,101 @@
+Abstract Performance|6|S|res:free:1:99,draw:4
+Archmage Emeritus|4|C|p:2;on:cast.is>draw:1
+Brudiclad, Telchor Engineer|6|CA|p:4;cmb:tok:1:2:a
+Cursed Mirror|3|A|tap:mana:1
+Creative Technique|5|S|res:free:1:99
+Dance with Calamity|8|S|res:free:2:13
+Dig Through Time|8|I|res:draw:2
+Faerie Mastermind|2|C|p:2;act:3:draw:1
+Fellwar Stone|2|A|tap:mana:1
+Improvisation Capstone|7|S|res:free:2:99
+Magma Opus|8|I|res:tok:1:4:,draw:2
+Manaform Hellkite|4|C|p:4;on:cast.nc>tok:1:X:eh
+Plargg and Nassari|5|C|p:5;upk:free:2:99
+Prismari Charm|2|I|res:draw:1
+Prismari Command|3|I|res:dmg:2,mana:1
+Renegade Bull|5|C|p:0;on:cast.is>selfpump:M
+Rootha, Mastering the Moment|4|C|p:3;cmb:tok:1:X:h@is
+Rousing Refrain|5|S|
+Sol Ring|1|A|tap:mana:2
+Surge to Victory|6|S|res:team:X;hit:cre>free:1:99
+The Fire Crystal|4|A|haste:all
+Thunderclap Drake|2|C|p:2;red:is:1
+Treasure Cruise|8|S|res:draw:3
+Triple Triad|6|E|upk:free:1:99
+Vivi Ornitier|3|C|p:0;act:0:mana:X;on:cast.nc>grow:1,dmg:1
+Big Score|4|I|res:draw:2,mana:2
+Pirate's Prize|4|S|res:draw:2,mana:1
+Contentious Plan|2|S|res:draw:1
+Death to Our Enemies|3|E|on:cast.nc>mana:1
+Dragoon's Wyvern|3|C|p:2;etb:tok:1:1:
+Ember Island Production|5|S|
+Embereth Veteran|1|C|p:2
+Gadwick, the Wizened|3|C|p:3;etb:draw:X
+Intrude on the Mind|5|I|res:draw:2,tok:1:2:a
+Longshot, Rebel Bowman|4|C|p:3;red:nc:1;on:cast.nc>dmg:2
+Molten-Core Maestro|2|C|p:2;on:cast.is>grow:1;on:cast.is>mana:3@s5
+Retrieve the Esper|4|S|res:tok:1:3:a
+Retrofitter Foundry|1|A|act:2:tok:1:1:a
+Saheeli, Sublime Artificer|3|W|on:cast.nc>tok:1:1:a
+Shark Typhoon|6|E|on:cast.nc>tok:1:M:
+Splitting the Powerstone|3|S|
+Startle|2|I|res:tok:1:2:,draw:1
+Third Path Iconoclast|2|C|p:2;on:cast.nc>tok:1:1:a
+Thopter Spy Network|4|E|upk:tok:1:1:a@art;hit:art>draw:1
+Thrumming Hivepool|6|A|upk:tok:2:1:
+Flip the Switch|3|I|res:tok:1:2:
+Goblin Gathering|3|S|res:tok:2:1:
+Hire a Crew|3|I|res:tok:1:2:,team:1
+Molten Birth|3|S|res:tok:2:1:
+Ral's Reinforcements|2|S|res:tok:2:1:
+Revenge of the Drowned|4|I|res:tok:1:2:
+Satyr's Cunning|1|S|res:tok:1:1:
+Survey the Wreckage|5|S|res:tok:1:1:
+You See a Pair of Goblins|3|I|res:tok:2:1:
+Tempest Angler|3|C|p:2;on:cast.nc>grow:1
+Gnawing Crescendo|3|I|res:team:2
+Volt Charge|3|I|
+Chandra, Torch of Defiance|4|W|act:0:dmg:2
+Nadir Kraken|3|C|p:2
+Chandra, Chill of Compliance|3|W|act:0:mana:1
+Zaffai and the Tempests|7|C|p:5;act:0:free:1:99
+Golem Foundry|3|A|
+Animation Module|1|A|
+Sai, Master Thopterist|3|C|p:1;on:cast.art>tok:1:1:a
+Replicating Ring|3|A|tap:mana:1
+Pia Nalaar|3|C|p:2;etb:tok:1:1:a
+Pia, Determined Rebuilder|3|C|p:2;etb:tok:1:1:a
+Whirler Rogue|4|C|p:2;etb:tok:2:1:a
+Breya's Apprentice|3|CA|p:2;etb:tok:1:1:a
+Whirlermaker|3|A|act:4:tok:1:1:a
+Loyal Apprentice|2|C|p:2;haste:self;cmb:tok:1:1:ah
+Stridehangar Automaton|3|CA|p:1;anthT:1;dbl:art
+Etherium Sculptor|2|CA|p:1;red:art:1
+Etherium Spinner|3|CA|p:2
+Geist of Saint Thalia|2|C|p:1;red:nc:1
+Junk Winder|7|C|p:5
+Kappa Cannoneer|6|CA|p:4;on:enter.art>grow:1
+Craterclaw Colossus|7|CA|p:5;haste:self;etb:team:X
+Pinnacle Emissary|3|CA|p:3;on:cast.art>tok:1:1:a
+Winter, Team Player|5|C|p:3;on:cast.nc>team:1
+Mm'menon, Uthros Exile|3|C|p:1;on:enter.art>grow:1
+Bottomless Pool // Locker Room|6|E|hit:cre>draw:1
+Armor Wars|4|E|res:draw:2;red:art:1
+Springleaf Drum|1|A|tap:mana:1
+Firdoch Core|3|A|tap:mana:1
+Hedron Archive|4|A|tap:mana:2
+Midnight Clock|3|A|tap:mana:1
+Unstable Obelisk|3|A|tap:mana:1
+Liquimetal Torque|2|A|tap:mana:1
+Panharmonicon|4|A|dbl:enter
+S.H.I.E.L.D. Helicarrier|4|A|etb:tok:2:1:
+Sarcophagus, Ship of the Dead|3|A|anth:1
+Saheeli, the Sun's Brilliance|2|C|p:2
+Scour for Scrap|4|I|res:draw:2
+Opt|1|I|res:draw:1
+Consider|1|I|res:draw:1
+Seize the Spoils|3|S|res:draw:2,mana:1
+Izzet Charm|2|I|
+Demand Answers|2|I|res:draw:2
+Mishra's Onslaught|4|I|res:tok:2:1:a
+Chimil, the Inner Sun|6|A|
