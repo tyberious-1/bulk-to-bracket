@@ -30,6 +30,7 @@ show() {
   fi
   events "$1"
   echo "$1" | grep -E "^-- T" | tail -1
+  if echo "$1" | grep -qE "^-- incoming"; then echo; echo "!!! ATTACKERS COMING AT YOU !!!"; echo "$1" | grep -E "^   attacker [0-9]+\)" | sed -E 's/^   //; s/\([0-9]+\)//' | cut -c1-200; echo; fi
   # one player per line; "up [..]" lists that player's UNTAPPED lands (a land missing from it is tapped)
   echo "$1" | grep -E "^   [A-Za-z0-9_]+: life -?[0-9]+, hand [0-9]+, lands" | tail -4 | sed -E 's/^   //; s/lands ([0-9]+)\/([0-9]+) up \[(.*)\]/lands untapped \1 of \2: \3/; s/, *$//' | cut -c1-200
   echo
