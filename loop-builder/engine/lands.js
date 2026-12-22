@@ -9,8 +9,8 @@
     const fixes = (l) => l.produces.filter((c) => cols.includes(c)).length;
     const pool = landPool.filter((l) => fixes(l) >= 2).sort((a, b) => (a.tappedLand - b.tappedLand) || (fixes(b) - fixes(a)));
     const chosen = [];
-    const maxFixers = Math.min(14, Math.floor(n * 0.4));
-    for (const l of pool) { if (chosen.length >= maxFixers) break; if (!l.tappedLand || chosen.filter((x) => x.tappedLand).length < 5) chosen.push(l); }
+    const maxFixers = Math.min(22, Math.floor(n * 0.6));
+    for (const l of pool) { if (chosen.length >= maxFixers) break; if (!l.tappedLand || chosen.filter((x) => x.tappedLand).length < 6) chosen.push(l); }
     // basics by pip share, counting what the fixers already make
     const made = {}; chosen.forEach((l) => l.produces.forEach((c) => { if (cols.includes(c)) made[c] = (made[c] || 0) + 1; }));
     const rest = n - chosen.length, want = {}; let given = 0;

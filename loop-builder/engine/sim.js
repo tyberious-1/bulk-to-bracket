@@ -69,8 +69,21 @@
     const oracle = String(extra.oracle || "").replace(/\([^)]*\)/g, "");
     const rec = { name, mv: Number(mv) || 0, types, power: types.has("creature") ? Number(power) || 0 : 0, on: [], upk: [], cmb: [], etb: [], res: [], hit: [], tapMana: 0, red: {}, hasteAll: false, stay: false, cost: null, listed: false, pips: pipsOf(extra.mana_cost) };
     if (types.has("land")) {
-      rec.produces = (extra.produced_mana && extra.produced_mana.length ? extra.produced_mana : ["C"]).filter((c) => /^[WUBRGC]$/.test(c));
-      rec.tappedLand = /enters (?:the battlefield )?tapped/i.test(oracle) && !/unless|if you control|you may pay|if you have/i.test(oracle);
+      // read the land's own mana lines: only an ability whose whole cost is {T} (or {T} plus life) counts; filter lands ({1},{T}) and energy lands make no new colour
+      const got = new Set(); let any = false;
+      for (const line of oracle.split("\n")) {
+        const m = line.match(/^(.*?):\s*Add (.*)$/); if (!m) continue;
+        if (!/^\{T\}(?:, Pay \d+ life)?$/i.test(m[1].trim()) || /Activate only|Spend this mana only|among/i.test(m[2])) continue;
+        const add = m[2].split(/\.\s/)[0];
+        if (/any (?:one )?(?:color|type)|commander's color identity|could produce/i.test(add)) any = true;
+        for (const x of add.matchAll(/\{([WUBRGC])\}/g)) got.add(x[1]);
+      }
+      const fromScry = (extra.produced_mana && extra.produced_mana.length ? extra.produced_mana : ["C"]).filter((c) => /^[WUBRGC]$/.test(c));
+      const parsed = any ? ["W", "U", "B", "R", "G"] : [...got];
+      const fetch = /Search your library for (?:a|up to one) (?:basic land|land card)/i.test(oracle);
+      rec.produces = parsed.length ? parsed : (/:\s*Add /.test(oracle) ? ["C"] : fetch ? ["W", "U", "B", "R", "G"] : fromScry);
+      const condTapped = /enters (?:the battlefield )?tapped/i.test(oracle) && !/unless|if you control|you may pay|if you have/i.test(oracle);
+      rec.tappedLand = condTapped || (fetch && !/four or more/i.test(oracle));
     }
     return rec;
   }
