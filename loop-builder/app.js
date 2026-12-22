@@ -49,7 +49,7 @@
       const basicRec = (col) => Sim.plainRecord("Basic " + col, 0, "Basic Land", 0, { produced_mana: [col] });
       const landsFn = (spells) => window.LoopLands.chooseLands(spells, cmdr, landPool, 99 - spells.length, basicRec);
       const t0 = Date.now();
-      const res = Build.build(pool, { weights: { dmg: 0.3, ctrig: 6 }, landsFn, games: Number($("games").value), rounds: Number($("rounds").value), size: 62, land, support, commander: cmdr, seed: 5 });
+      const res = Build.build(pool, { weights: { dmg: 0.3, ctrig: 6 }, minCreatures: 21, landsFn, games: Number($("games").value), rounds: Number($("rounds").value), size: 62, land, support, commander: cmdr, seed: 5 });
       const refDeck = p.reference.map((n) => pool.find((r) => r.name === n)).filter(Boolean);
       const myLands = landsFn(res.deck), refLandNames = p.referenceLands || [];
       const refSpells = refDeck, refL = landsFn(refSpells);

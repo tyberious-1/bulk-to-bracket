@@ -30,6 +30,14 @@
     const picked = sorted.slice(0, Math.max(0, size - support.length));
     const rest = sorted.slice(picked.length);
     const mk = (spells) => spells.concat(opts.landsFn ? opts.landsFn(spells) : Array.from({ length: 99 - spells.length }, () => landRec));
+    // body floor: a deck with too few creatures cannot block or carry anything, whatever the loop says
+    if (minCre) {
+      while (creCount(picked.concat(support)) < minCre) {
+        const ci = rest.findIndex((r) => r.types.has("creature")); if (ci < 0) break;
+        let oi = -1; for (let i = picked.length - 1; i >= 0; i--) if (!picked[i].types.has("creature")) { oi = i; break; } if (oi < 0) break;
+        const out = picked[oi]; picked[oi] = rest[ci]; rest[ci] = out;
+      }
+    }
     let cur = picked.concat(support);
     let best = score(mk(cur), games, opts);
     const log = [{ step: "start", score: +best.toFixed(1) }];
@@ -51,7 +59,7 @@
         const tries = weakest.slice();
         for (const out of tries) {
           const trial = cur.map((c) => (c === out ? cand : c));
-          if (minCre && creCount(trial) < minCre && creCount(trial) < creCount(cur)) continue;
+          if (minCre && creCount(trial) < minCre) continue;
           const s = score(mk(trial), games, opts);
           if (s > bestScore + 0.05) { bestScore = s; bestSwap = out; }
         }
