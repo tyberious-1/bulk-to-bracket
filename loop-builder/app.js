@@ -5,7 +5,7 @@
   for (const p of pools) { const o = document.createElement("option"); o.textContent = p.commander; $("cmd").appendChild(o); }
   const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-  function recFor(recs, c) { return recs.get(c.name) || Sim.plainRecord(c.name, c.mv, c.type, c.power); }
+  function recFor(recs, c) { const r = recs.get(c.name); if (r) { r.pips = Sim.pipsOf(c.mc); return r; } return Sim.plainRecord(c.name, c.mv, c.type, c.power, { mana_cost: c.mc }); }
 
   // the loop in words, from the commander's own record
   function loopSentence(rec) {
@@ -44,12 +44,17 @@
       const pool = p.cards.map((c) => recFor(recs, c)).filter((r) => !r.types.has("land") && r.name !== p.commander);
       const support = p.support.map((n) => pool.find((r) => r.name === n)).filter(Boolean);
       const land = Sim.plainRecord("Land", 0, "Basic Land", 0);
+      cmdr.pips = Sim.pipsOf(p.commanderCost);
+      const landPool = p.lands.map((l) => Sim.plainRecord(l.name, 0, l.type, 0, { produced_mana: l.produced, oracle: l.oracle })).filter((l) => l.produces.length);
+      const basicRec = (col) => Sim.plainRecord("Basic " + col, 0, "Basic Land", 0, { produced_mana: [col] });
+      const landsFn = (spells) => window.LoopLands.chooseLands(spells, cmdr, landPool, 99 - spells.length, basicRec);
       const t0 = Date.now();
-      const res = Build.build(pool, { games: Number($("games").value), rounds: Number($("rounds").value), size: 62, land, support, commander: cmdr, seed: 5 });
+      const res = Build.build(pool, { landsFn, games: Number($("games").value), rounds: Number($("rounds").value), size: 62, land, support, commander: cmdr, seed: 5 });
       const refDeck = p.reference.map((n) => pool.find((r) => r.name === n)).filter(Boolean);
-      const deck99 = (spells) => spells.concat(Array.from({ length: 99 - spells.length }, () => land));
-      const mine = Sim.evaluate(deck99(res.deck), 600, 3, { turns: 8, commander: cmdr }), ref = Sim.evaluate(deck99(refDeck), 600, 3, { turns: 8, commander: cmdr });
-      const groups = {};
+      const myLands = landsFn(res.deck), refLandNames = p.referenceLands || [];
+      const refSpells = refDeck, refL = landsFn(refSpells);
+      const mine = Sim.evaluate(res.deck.concat(myLands), 600, 3, { turns: 8, commander: cmdr, colors: true }), ref = Sim.evaluate(refSpells.concat(refL), 600, 3, { turns: 8, commander: cmdr, colors: true });
+      const groups = {}; const lc = {}; for (const l of myLands) lc[l.name.replace(/^Basic /, "Basic ")] = (lc[l.name] || 0) + 1;
       for (const r of res.deck) (groups[job(r)] = groups[job(r)] || []).push(r.name);
       const refSet = new Set(p.reference), shared = res.deck.filter((r) => refSet.has(r.name)).length;
       const maxD = Math.max(...mine.map((x) => x.dmg), ...ref.map((x) => x.dmg));
@@ -57,6 +62,7 @@
       let html = "<h2>The loop</h2><p>" + esc(loopSentence(cmdr)) + "</p>";
       html += "<div class='grid'><div><h2>Deck (" + res.deck.length + " spells + lands)</h2>";
       for (const g of Object.keys(groups).sort()) html += "<div class='grp'>" + esc(g) + " (" + groups[g].length + ")</div><div class='cards'>" + groups[g].map(esc).join("; ") + "</div>";
+      html += "<div class='grp'>Lands (" + myLands.length + ")</div><div class='cards'>" + Object.entries(lc).map(([n, c]) => (c > 1 ? c + " " : "") + esc(n.replace(/^Basic U$/, "Island").replace(/^Basic R$/, "Mountain").replace(/^Basic W$/, "Plains").replace(/^Basic B$/, "Swamp").replace(/^Basic G$/, "Forest"))).join("; ") + "</div>";
       html += "</div><div><h2>Played alone, 600 games</h2>" + table(mine.filter((x) => x.turn >= 4).map((x, i) => {
         const rr = ref.find((y) => y.turn === x.turn);
         return ["T" + x.turn, bar(x.dmg), bar(rr.dmg, "ref"), x.drawn, x.cast];

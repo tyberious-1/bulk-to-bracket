@@ -11,9 +11,11 @@ function pool(commander, owned, recFile, refDeck, others, support) {
   for (const n of names) {
     const c = by.get(n) || cards.find((x) => x.name.startsWith(n + " //")); if (!c) continue;
     const f = c.card_faces && c.card_faces[0];
-    list.push({ name: n, mv: c.cmc, type: c.type_line || (f && f.type_line) || "", power: c.power ?? (f && f.power) ?? 0 });
+    list.push({ name: n, mv: c.cmc, type: c.type_line || (f && f.type_line) || "", power: c.power ?? (f && f.power) ?? 0, mc: c.mana_cost || (f && f.mana_cost) || "" });
   }
-  return { commander, records: fs.readFileSync(__dirname + "/../data/" + recFile, "utf8"), cards: list, support, reference: rd(W + refDeck).filter((n) => !basic.test(n)) };
+  const lands = [], seen = new Set();
+  for (const c of cards) { if (seen.has(c.name) || !/Land/.test(c.type_line || "") || /Creature|Basic/.test(c.type_line || "")) continue; seen.add(c.name); const fc = c.card_faces || []; lands.push({ name: c.name, type: c.type_line, produced: c.produced_mana || [], oracle: c.oracle_text || fc.map((x) => x.oracle_text).join(" ") }); }
+  return { commander, records: fs.readFileSync(__dirname + "/../data/" + recFile, "utf8"), cards: list, lands, commanderCost: (by.get(commander) || {}).mana_cost || "", support, reference: rd(W + refDeck).filter((n) => !basic.test(n)) };
 }
 const pools = [
   pool("Tellah, Great Sage", "owned_tellah_clean.json", "records_tellah.txt", "decks/Friend_Tellah.dck", ["builder_eval/cardreader_base/tellah_on.dck", "builder_eval/cardreader_base/tellah_off.dck", "saheeli_ai/app/Tellah_app.dck"],
