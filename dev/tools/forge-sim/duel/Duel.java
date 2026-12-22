@@ -55,6 +55,7 @@ public class Duel {
       return p.getName()+": life "+p.getLife()+", hand "+p.getCardsIn(ZoneType.Hand).size()+", lands "+up+"/"+n+" up ["+l+"]\n     board: "+o; }
     void state(){ say("-- "+(g.getPhaseHandler().getPhase()==null?"pregame":"T"+g.getPhaseHandler().getTurn()+" "+g.getPhaseHandler().getPlayerTurn().getName()+" "+g.getPhaseHandler().getPhase()));
       for(Player p:g.getPlayers()) say("   "+board(p));
+      for(Player p:g.getPlayers()) for(Card c:p.getCardsIn(ZoneType.Command)) if(c.isCommander()){ int n=p.getCommanderCast(c); say("   COMMAND ZONE "+p.getName()+": "+c.getName()+" "+c.getManaCost()+" - cast "+n+"x so far, commander tax +"+(2*n)+" generic, so it costs "+c.getManaCost()+" + {"+(2*n)+"}"); }
       StringBuilder h=new StringBuilder("   MY HAND: "); for(Card c:me.getCardsIn(ZoneType.Hand)) h.append(c.getName()).append(c.isLand()?" (L)":" "+c.getManaCost()).append("; ");
       say(h.toString()); for(SpellAbilityStackInstance s:g.getStack()) say("   STACK: "+nm(s.getSourceCard())+" | "+s.getStackDescription()); }
     boolean meta(String a){ if(a.equals("s")){state();return true;}
