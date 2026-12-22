@@ -1,0 +1,221 @@
+// Goldfish simulator over hand-read card records (loop-builder, 2026-12-21).
+// Plays one deck alone (no opponent board) turn by turn and counts what its loop does: spells cast, cards drawn, tokens made, damage dealt.
+// Records come from records.js (parse of data/records_*.txt). Nothing here knows card names; every effect is data.
+(function (root) {
+  "use strict";
+
+  // ---- records ----
+  const TYPE_LETTERS = { C: "creature", A: "artifact", E: "enchantment", W: "planeswalker", I: "instant", S: "sorcery" };
+
+  function parseOut(s) {
+    const [body, cond] = s.split("@");
+    const p = body.split(":");
+    const o = { kind: p[0], args: p.slice(1), cond: cond || "" };
+    return o;
+  }
+  function parseOuts(s) { return s.split(",").filter(Boolean).map(parseOut); }
+
+  function parseLine(line) {
+    const parts = line.split("|");
+    if (parts.length < 3) return null;
+    const rec = { name: parts[0].trim(), mv: Number(parts[1]), types: new Set([...(parts[2] || "")].map((c) => TYPE_LETTERS[c]).filter(Boolean)),
+      power: 0, on: [], upk: [], cmb: [], etb: [], res: [], hit: [], tapMana: 0, red: {}, hasteAll: false, stay: false, cost: null, listed: true };
+    for (const item of (parts[3] || "").split(";").map((x) => x.trim()).filter(Boolean)) {
+      const i = item.indexOf(":");
+      const key = i < 0 ? item : item.slice(0, i), val = i < 0 ? "" : item.slice(i + 1);
+      if (key === "p") rec.power = Number(val);
+      else if (key === "on") { const [ev, outs] = val.split(">"); rec.on.push({ ev, outs: parseOuts(outs) }); }
+      else if (key === "upk" || key === "cmb" || key === "etb" || key === "res") rec[key].push(...parseOuts(val));
+      else if (key === "hit") { const [kind, outs] = val.split(">"); rec.hit.push({ kind, outs: parseOuts(outs) }); }
+      else if (key === "tap") rec.tapMana = Number(val.split(":")[1]);
+      else if (key === "red") { const [kind, n] = val.split(":"); rec.red[kind] = Number(n); }
+      else if (key === "haste") rec.hasteAll = true;
+      else if (key === "stay") rec.stay = true;
+      else if (key === "cost") rec.cost = Number(val);
+    }
+    return rec;
+  }
+
+  function parseRecords(text) {
+    const out = new Map();
+    for (const line of text.split("\n")) {
+      if (!line.trim() || line.startsWith("#")) continue;
+      const r = parseLine(line);
+      if (r) out.set(r.name, r);
+    }
+    return out;
+  }
+
+  // a plain record for a card nobody has read: its type and mana value only
+  function plainRecord(name, mv, typeLine, power) {
+    const t = String(typeLine || "");
+    const types = new Set();
+    for (const [w, n] of [["Creature", "creature"], ["Artifact", "artifact"], ["Enchantment", "enchantment"], ["Planeswalker", "planeswalker"], ["Instant", "instant"], ["Sorcery", "sorcery"], ["Land", "land"]]) if (t.split("—")[0].includes(w)) types.add(n);
+    return { name, mv: Number(mv) || 0, types, power: types.has("creature") ? Number(power) || 0 : 0, on: [], upk: [], cmb: [], etb: [], res: [], hit: [], tapMana: 0, red: {}, hasteAll: false, stay: false, cost: null, listed: false };
+  }
+
+  // ---- random numbers (seeded, so two decks can be compared on the same shuffles) ----
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ---- one game ----
+  // deck: array of records, lands included as { types: Set(["land"]) }. Returns per-turn stats.
+  function playGame(deck, seed, opts = {}) {
+    const R = rng(seed), TURNS = opts.turns || 8;
+    const lib = shuffle(deck.slice(), R);
+    const hand = lib.splice(0, 7);
+    const bf = []; // permanents: { rec, power, sick, token }
+    let lands = 0, oppLife = 40, drawn = 0, cast = 0, tokensMade = 0, dmgTotal = 0, freeCasts = 0;
+    const cmdr = opts.commander || null; let cmdrOut = false;
+    const byTurn = [];
+    let castIsThisTurn = false, drawsThisTurn = 0;
+
+    const draw = (n) => { for (let i = 0; i < n; i++) { if (lib.length) { hand.push(lib.shift()); drawn++; drawsThisTurn++; } } };
+    const isLand = (r) => r.types.has("land");
+    const controlsArtifact = () => bf.some((p) => p.rec.types.has("artifact") || p.art);
+    const manaRocks = () => bf.reduce((s, p) => s + (p.rec.tapMana ? (p.rec.name === "Vivi Ornitier" ? Math.max(1, p.power) : p.rec.tapMana) : 0), 0);
+    const reduce = (r, kind) => bf.reduce((s, p) => s + (p.rec.red[kind] || 0), 0);
+    const costOf = (r) => {
+      let c = r.cost != null ? r.cost : r.mv;
+      if (c <= 0) return c;
+      if (r.types.has("instant") || r.types.has("sorcery")) c -= reduce(r, "is");
+      if (!r.types.has("creature")) c -= reduce(r, "nc");
+      return Math.max(1, c);
+    };
+
+    const condOk = (cond, ctx) => {
+      if (!cond) return true;
+      if (cond === "art") return controlsArtifact();
+      if (cond === "is") return castIsThisTurn;
+      const m = /^([sm])(\d+)$/.exec(cond);
+      if (m) return (m[1] === "s" ? ctx.spent : ctx.mv) >= Number(m[2]);
+      return true;
+    };
+    const num = (v, ctx) => (v === "X" ? ctx.spent : v === "M" ? ctx.mv : Number(v));
+
+    function run(outs, ctx) {
+      for (const o of outs) {
+        if (!condOk(o.cond, ctx)) continue;
+        const a = o.args;
+        switch (o.kind) {
+          case "tok": {
+            const n = num(a[0], ctx), pw = num(a[1], ctx), fl = a[2] || "";
+            for (let i = 0; i < n; i++) bf.push({ rec: TOKEN, power: pw, sick: !(fl.includes("h") || bf.some((p) => p.rec.hasteAll)), token: true, art: fl.includes("a"), temp: fl.includes("e") });
+            tokensMade += n; break;
+          }
+          case "draw": draw(num(a[0], ctx)); break;
+          case "drawnet": draw(Math.max(0, num(a[0], ctx) - Number(a[1]))); break;
+          case "mana": ctx.pool.mana += num(a[0], ctx); break;
+          case "dmg": oppLife -= num(a[0], ctx); dmgTotal += num(a[0], ctx); break;
+          case "grow": if (ctx.src) ctx.src.power += num(a[0], ctx); break;
+          case "selfpump": if (ctx.src) ctx.src.tmp = (ctx.src.tmp || 0) + num(a[0], ctx); break;
+          case "team": teamPump += num(a[0], ctx); break;
+          case "free": {
+            // cast n random nonland cards from the top of the library for free (cascade, Capstone, Plargg)
+            const n = Number(a[0]), max = Number(a[1]);
+            for (let k = 0; k < n && ctx.depth < 3; k++) {
+              const i = lib.findIndex((c) => !isLand(c) && c.mv <= max);
+              if (i < 0) break;
+              const [c] = lib.splice(i, 1);
+              freeCasts++;
+              castSpell(c, 0, ctx.pool, ctx.depth + 1);
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    let teamPump = 0;
+    const TOKEN = { name: "token", mv: 0, types: new Set(["creature"]), on: [], upk: [], cmb: [], etb: [], res: [], hit: [], tapMana: 0, red: {}, hasteAll: false };
+
+    function fireCast(r, spent, pool, depth) {
+      const nc = !r.types.has("creature"), is = r.types.has("instant") || r.types.has("sorcery"), art = r.types.has("artifact");
+      if (is) castIsThisTurn = true;
+      const ctx0 = { spent, mv: r.mv, pool, depth };
+      for (const p of bf.slice()) {
+        for (const t of p.rec.on) {
+          const ok = t.ev === "cast.any" || (t.ev === "cast.nc" && nc) || (t.ev === "cast.is" && is) || (t.ev === "cast.art" && art);
+          if (ok) run(t.outs, Object.assign({ src: p }, ctx0));
+        }
+      }
+    }
+
+    function castSpell(r, spent, pool, depth) {
+      cast++;
+      fireCast(r, spent, pool, depth);
+      const ctx = { spent, mv: r.mv, pool, depth, src: null };
+      if (r.types.has("creature") || r.types.has("artifact") || r.types.has("enchantment") || r.types.has("planeswalker") || r.stay) {
+        const perm = { rec: r, power: r.power, sick: !r.hasteAll && !bf.some((p) => p.rec.hasteAll), token: false };
+        bf.push(perm);
+        ctx.src = perm;
+        run(r.etb, ctx);
+        run(r.res, ctx);
+      } else {
+        run(r.res, ctx);
+      }
+    }
+
+    for (let turn = 1; turn <= TURNS; turn++) {
+      teamPump = 0; castIsThisTurn = false; drawsThisTurn = 0;
+      // upkeep
+      const pool = { mana: 0 };
+      for (const p of bf.slice()) if (p.rec.upk.length) run(p.rec.upk, { spent: 0, mv: 0, pool, depth: 0, src: p });
+      draw(1);
+      const li = hand.findIndex(isLand);
+      if (li >= 0) { hand.splice(li, 1); lands++; }
+      pool.mana += lands + manaRocks();
+      // main phase: rocks first, then engines, then draw and free spells, then the rest by cost
+      const prio = (r) => (r.tapMana ? 0 : r.on.length || r.upk.length || r.cmb.length || r.hasteAll ? 1 : r.res.some((o) => o.kind === "draw" || o.kind === "free" || o.kind === "mana") ? 2 : 3);
+      let progress = true;
+      while (progress) {
+        progress = false;
+        const options = [...hand.filter((c) => !isLand(c)), ...(cmdr && !cmdrOut ? [cmdr] : [])].filter((c) => costOf(c) <= pool.mana).sort((x, y) => prio(x) - prio(y) || costOf(x) - costOf(y));
+        if (options.length) {
+          const c = options[0];
+          if (c === cmdr) cmdrOut = true; else hand.splice(hand.indexOf(c), 1);
+          const cost = costOf(c);
+          pool.mana -= cost;
+          castSpell(c, cost, pool, 0);
+          progress = true;
+        }
+      }
+      // combat
+      for (const p of bf.slice()) if (p.rec.cmb.length) run(p.rec.cmb, { spent: 0, mv: 0, pool, depth: 0, src: p });
+      let dmg = 0, hitTok = 0, hitArt = 0;
+      for (const p of bf) {
+        if (p.sick || (p.rec.types && !p.rec.types.has("creature") && !p.token)) continue;
+        if (p.rec !== TOKEN && !p.rec.types.has("creature")) continue;
+        const d = Math.max(0, p.power + (p.tmp || 0) + teamPump);
+        if (d <= 0) continue;
+        dmg += d;
+        if (p.token) hitTok++;
+        if (p.token ? p.art : p.rec.types.has("artifact")) hitArt++;
+      }
+      oppLife -= dmg; dmgTotal += dmg;
+      for (const p of bf.slice()) {
+        for (const h of p.rec.hit) {
+          const times = h.kind === "tok" ? hitTok : (hitArt > 0 ? 1 : 0);
+          for (let k = 0; k < times; k++) run(h.outs, { spent: 0, mv: 0, pool, depth: 0, src: p });
+        }
+      }
+      // end of turn
+      for (let i = bf.length - 1; i >= 0; i--) { if (bf[i].temp) bf.splice(i, 1); else { bf[i].sick = false; bf[i].tmp = 0; } }
+      byTurn.push({ turn, dmg: dmgTotal, drawn, cast, tokens: tokensMade, lands, free: freeCasts, board: bf.filter((p) => p.token || p.rec.types.has("creature")).length });
+    }
+    return byTurn;
+  }
+
+  function evaluate(deck, games, seed0, opts) {
+    const turns = (opts && opts.turns) || 8;
+    const sum = Array.from({ length: turns }, () => ({ dmg: 0, drawn: 0, cast: 0, tokens: 0, free: 0, board: 0 }));
+    for (let g = 0; g < games; g++) {
+      const t = playGame(deck, (seed0 || 1) * 1000003 + g, opts);
+      t.forEach((x, i) => { for (const k of Object.keys(sum[i])) sum[i][k] += x[k]; });
+    }
+    return sum.map((s, i) => { const o = { turn: i + 1 }; for (const k of Object.keys(s)) o[k] = +(s[k] / games).toFixed(2); return o; });
+  }
+
+  const api = { parseRecords, plainRecord, playGame, evaluate };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LoopSim = api;
+})(typeof window !== "undefined" ? window : globalThis);
