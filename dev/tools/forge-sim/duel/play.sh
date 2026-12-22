@@ -40,6 +40,8 @@ show() {
     echo "    You may respond with a numbered option below (a counterspell or instant), or p = let it resolve."; echo
   fi
   echo "$1" | grep -E "^(\?\?|!!|@@OVER)" | tail -1 | cut -c1-220
+  if echo "$1" | grep -qE "^\?\? ATTACK"; then echo "   >>> n = NO ATTACKS     a = attack with everything     number = attack with that creature (1>2 = creature 1 at defender 2)"; fi
+  if echo "$1" | grep -qE "^\?\? BLOCK"; then echo "   >>> n = NO BLOCKS     2>1 = your blocker 2 blocks attacker 1"; fi
   echo "$1" | awk '/^\?\?/{f=1;next} f&&/^   /{print} f&&!/^   /{f=0}' | tail -16 | cut -c1-110
 }
 a="$1"
