@@ -42,10 +42,15 @@ public class Duel {
     String owners(String m){ java.util.regex.Matcher x=java.util.regex.Pattern.compile("\\((\\d+)\\)").matcher(m); StringBuffer sb=new StringBuffer();
       while(x.find()){ String r=x.group(); try{ Card c=g.findById(Integer.parseInt(x.group(1))); if(c!=null&&c.getOwner()!=null) r="["+c.getOwner().getName()+"'s"+(c.isToken()?" token":"")+"]"; }catch(Throwable e){} x.appendReplacement(sb,java.util.regex.Matcher.quoteReplacement(r)); }
       x.appendTail(sb); return sb.toString(); }
+    // keywords that decide attacks and blocks, shown next to each creature: "Hemmer 2/3 {REACH}"
+    String kws(Card k){ StringBuilder b=new StringBuilder(); for(String w:new String[]{"Flying","Reach","Defender","Deathtouch","First Strike","Double Strike","Vigilance","Trample","Menace","Indestructible","Hexproof"}) if(k.hasKeyword(w)) b.append(b.length()>0?" ":"").append(w.toUpperCase()); return b.length()==0?"":" {"+b+"}"; }
+    // who could block a flier / a ground creature among a player's untapped creatures
+    String blockersOf(Player d){ StringBuilder f=new StringBuilder(), gr=new StringBuilder(); for(Card k:d.getCreaturesInPlay()){ if(k.isTapped()) continue; String n=k.getName()+" "+k.getNetPower()+"/"+k.getNetToughness(); gr.append(gr.length()>0?", ":"").append(n); if(k.hasKeyword("Flying")||k.hasKeyword("Reach")) f.append(f.length()>0?", ":"").append(n); }
+      return d.getName()+": fliers can be blocked by "+(f.length()==0?"NOTHING":f)+" | ground blocked by "+(gr.length()==0?"nothing":gr); }
     String board(Player p){ StringBuilder l=new StringBuilder(), c=new StringBuilder(), o=new StringBuilder(); Map<String,Integer> cs=new LinkedHashMap<>();
       int up=0,n=0; for(Card k:p.getCardsIn(ZoneType.Battlefield)){ String ctr=k.getCounters().isEmpty()?"":" "+k.getCounters();
         if(k.isLand()&&!k.isCreature()){ n++; if(!k.isTapped())up++; l.append(k.getName()).append(k.isTapped()?"(T), ":", "); }
-        else { String s=k.getName()+(k.isCreature()?" "+k.getNetPower()+"/"+k.getNetToughness():"")+ctr+(k.getAttachedTo()!=null?" on "+k.getAttachedTo().getName():"")+(k.isTapped()?" T":"")+(k.isCreature()&&k.isSick()?" sick":""); cs.merge(s,1,Integer::sum);} }
+        else { String s=k.getName()+(k.isCreature()?" "+k.getNetPower()+"/"+k.getNetToughness()+kws(k):"")+ctr+(k.getAttachedTo()!=null?" on "+k.getAttachedTo().getName():"")+(k.isTapped()?" T":"")+(k.isCreature()&&k.isSick()?" sick":""); cs.merge(s,1,Integer::sum);} }
       cs.forEach((k,v)->o.append(v>1?v+"x ":"").append(k).append("; "));
       return p.getName()+": life "+p.getLife()+", hand "+p.getCardsIn(ZoneType.Hand).size()+", lands "+up+"/"+n+" up ["+l+"]\n     board: "+o; }
     void state(){ say("-- "+(g.getPhaseHandler().getPhase()==null?"pregame":"T"+g.getPhaseHandler().getTurn()+" "+g.getPhaseHandler().getPlayerTurn().getName()+" "+g.getPhaseHandler().getPhase()));
@@ -132,7 +137,7 @@ public class Duel {
     @Override public SpellAbility chooseSingleSpellForEffect(List<SpellAbility> l,SpellAbility sa,String t,Map<String,Object> p){ List<SpellAbility> r=pick(d(sa)+": "+t,l,1,1); return r==null?super.chooseSingleSpellForEffect(l,sa,t,p):r.get(0); }
     @Override public String chooseSomeType(String k,SpellAbility sa,Collection<String> v,boolean o){ log(); say("?? name a "+k+" for "+d(sa)); while(true){ String a=read(); if(meta(a)) continue; if(a.equals("ai")) return super.chooseSomeType(k,sa,v,o); if(v.contains(a)) return a; say("!! not valid"); q.clear(); } }
     @Override public void declareAttackers(Player atk,Combat c){ if(atk!=me){ super.declareAttackers(atk,c); return; } List<Card> can=new ArrayList<>(CombatUtil.getPossibleAttackers(me)); if(can.isEmpty()) return; List<GameEntity> df=new ArrayList<>(); for(GameEntity e:c.getDefenders()) df.add(e);
-      log(); state(); say("?? ATTACK (numbers, all, - none; a>d picks the defender)"); for(int i=0;i<can.size();i++) say("   "+(i+1)+") "+nm(can.get(i))); for(int i=0;i<df.size();i++) say("   defender "+(i+1)+") "+nm(df.get(i)));
+      log(); state(); say("?? ATTACK (numbers, all, - none; a>d picks the defender)"); for(int i=0;i<can.size();i++) say("   "+(i+1)+") "+nm(can.get(i))); for(int i=0;i<df.size();i++) say("   defender "+(i+1)+") "+nm(df.get(i))); for(GameEntity d:df) if(d instanceof Player) say("   BLOCKERS "+blockersOf((Player)d));
       while(true){ String a=read(); if(meta(a)) continue; if(a.equals("-")) return; if(a.equals("ai")){ super.declareAttackers(atk,c); return; }
         try{ for(Card k:new ArrayList<>(c.getAttackers())) c.removeFromCombat(k); if(a.equals("all")) for(Card k:can) c.addAttacker(k,df.get(0)); else for(String s:a.split("[, ]+")){ String[] t=s.split(">"); c.addAttacker(can.get(Integer.parseInt(t[0])-1),df.get(t.length>1?Integer.parseInt(t[1])-1:0)); }
           if(CombatUtil.validateAttackers(c)) return; say("!! illegal attack"); }catch(Exception e){ say("!! bad "+a); } q.clear(); } }

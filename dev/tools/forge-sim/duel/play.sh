@@ -29,8 +29,8 @@ show() {
   # one player per line; "up [..]" lists that player's UNTAPPED lands (a land missing from it is tapped)
   echo "$1" | grep -E "^   [A-Za-z0-9_]+: life -?[0-9]+, hand [0-9]+, lands" | tail -4 | sed -E 's/^   //; s/lands ([0-9]+)\/([0-9]+) up \[(.*)\]/lands untapped \1 of \2: \3/; s/, *$//' | cut -c1-200
   echo
-  echo "MY BOARD (not lands):"
-  echo "$1" | grep -E "^     board:" | head -1 | sed -E 's/^ *board: *//' | tr ';' '\n' | sed -E '/^ *$/d; s/^ */   /'
+  echo "BOARDS (creatures and other permanents, lands are above):"
+  echo "$1" | awk '/^   [A-Za-z0-9_]+: life/{split($1,a,":"); who=a[1]} /^     board:/{sub(/^ *board: */,""); printf "  %s:\n", who; n=split($0,c,";"); k=0; for(i=1;i<=n;i++){gsub(/^ +| +$/,"",c[i]); if(c[i]!=""){printf "      %s\n", c[i]; k++}} if(k==0) print "      (nothing)"}' | tail -40
   echo "MY HAND:"
   echo "$1" | grep "MY HAND" | tail -1 | sed -E 's/^ *MY HAND: *//' | tr ';' '\n' | sed -E '/^ *$/d; s/^ */   /'
   echo
@@ -40,6 +40,7 @@ show() {
     echo "    You may respond with a numbered option below (a counterspell or instant), or p = let it resolve."; echo
   fi
   echo "$1" | grep -E "^(\?\?|!!|@@OVER)" | tail -1 | cut -c1-220
+  echo "$1" | grep -E "^   BLOCKERS" | sed -E 's/^   BLOCKERS /   can block: /'
   if echo "$1" | grep -qE "^\?\? ATTACK"; then echo "   >>> n = NO ATTACKS     a = attack with everything     number = attack with that creature (1>2 = creature 1 at defender 2)"; fi
   if echo "$1" | grep -qE "^\?\? BLOCK"; then echo "   >>> n = NO BLOCKS     2>1 = your blocker 2 blocks attacker 1"; fi
   echo "$1" | awk '/^\?\?/{f=1;next} f&&/^   /{print} f&&!/^   /{f=0}' | tail -16 | cut -c1-110
