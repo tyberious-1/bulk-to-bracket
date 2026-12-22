@@ -12,7 +12,8 @@
     const ev = Sim.evaluate(deck, games, opts.seed || 11, { turns: opts.horizon || 8, commander: opts.commander, colors: !!opts.landsFn });
     const t6 = ev[5], t8 = ev[ev.length - 1];
     const W = opts.weights || { dmg: 1, ctrig: 0 };
-    return W.dmg * (t8.dmg + 0.5 * t6.dmg) + 1.5 * t8.cast + 1.0 * t8.drawn + W.ctrig * t8.ctrig;
+    const cap = opts.dmgCap || Infinity;
+    return W.dmg * (Math.min(t8.dmg, cap) + 0.5 * Math.min(t6.dmg, cap * 0.55)) + 1.5 * t8.cast + 1.0 * t8.drawn + W.ctrig * t8.ctrig;
   }
 
   // pool: array of records (nonland). lands: record used for every land. size: nonland count wanted.

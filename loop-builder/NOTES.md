@@ -40,3 +40,6 @@ Goldfish in Forge (8 games each vs lands): real and builder both kill at median 
 Verdict so far: Tellah builder now matches the real deck within noise on the plan measures. Saheeli pods (q_*.txt) running.
 Saheeli seat (Measured, same pod type; 8 games each, same run): real list triggers/game 2.8, died 6/8, spells/game 13.8; builder (LB_Saheeli_n) triggers/game 2.8, died 7/8, spells/game 13.9. Earlier real run (6 games): 4.1 / 3 of 6 / 14.0. Parity within noise.
 STATE: the builder reproduces both benchmark decks in Forge on plan measures. Limit: it only reads cards I hand-wrote (about 190); a new commander needs the Haiku labelling run (Seth has not answered the cost question). Nothing pushed.
+
+## 2026-12-22 Seth's decisions (answered): full Haiku labelling (pattern-match, all cards); third test deck = Camellia/Squirrels (friend's list Friend_Squirrels.dck); done = also usable on the web page (collection import); keep on exp/saheeli-web.
+Labelling: tools/make_label_batches.js made 53 batches of 100 (5,256 cards, friend's pool owned_tellah_clean.json) in work/labels/in_NNN.txt (git-ignored: it lists a collection). Haiku agents write out_NNN.txt. Test wave = batches 0-3; then check with tools/check_labels.js and score, then the rest in waves. Merged labels go to work/labels/all_records.txt (not committed).

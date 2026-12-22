@@ -29,7 +29,7 @@ const size = Number(process.env.SIZE || 62);
 const t0 = Date.now();
 const landsFn = process.env.COLORS === "0" ? null : (spells) => Lands.chooseLands(spells, cmdr, landPool, 99 - spells.length, basicRec);
 const weights = process.env.W_CTRIG ? { dmg: Number(process.env.W_DMG || 1), ctrig: Number(process.env.W_CTRIG) } : null;
-const r = Build.build(pool, { horizon: Number(process.env.HORIZON || 8), minCreatures: Number(process.env.MIN_CRE || 0), weights, landsFn, games: Number(process.env.GAMES || 80), rounds: Number(process.env.ROUNDS || 3), size, land, support, commander: cmdr, seed: Number(process.env.SEED || 5) });
+const r = Build.build(pool, { dmgCap: Number(process.env.DMG_CAP || 0) || undefined, horizon: Number(process.env.HORIZON || 8), minCreatures: Number(process.env.MIN_CRE || 0), weights, landsFn, games: Number(process.env.GAMES || 80), rounds: Number(process.env.ROUNDS || 3), size, land, support, commander: cmdr, seed: Number(process.env.SEED || 5) });
 const chosen = r.deck.map((c) => c.name);
 console.log("pool", pool.length, "support", support.length, "| search s", ((Date.now() - t0) / 1000).toFixed(0), "| swaps", r.log.length - 1);
 console.log("overlap with the reference deck:", chosen.filter((n) => refSet.has(n)).length, "of", refNon.length);
