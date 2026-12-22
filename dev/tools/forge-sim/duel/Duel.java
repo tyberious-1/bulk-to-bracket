@@ -37,7 +37,11 @@ public class Duel {
       for(int i=seen;i<all.size();i++){ GameLogEntry e=all.get(i); String t=e.type().name(), m=e.message();
         if(t.equals("MANA")||t.equals("PHASE")) continue;
         if(t.equals("ZONE_CHANGE")&&(m.contains("from Library")||m.contains("to Hand")||m.contains("to Library"))&&!m.contains("Battlefield")) continue;
-        say("  ["+t.toLowerCase()+"] "+m.replace("\n"," / ")); } seen=all.size(); }
+        say("  ["+t.toLowerCase()+"] "+owners(m.replace("\n"," / "))); } seen=all.size(); }
+    // "Sai, Master Thopterist (534)" -> "Sai, Master Thopterist [Friend_Tellah's token]": the log gives only a card id, so say whose it is
+    String owners(String m){ java.util.regex.Matcher x=java.util.regex.Pattern.compile("\\((\\d+)\\)").matcher(m); StringBuffer sb=new StringBuffer();
+      while(x.find()){ String r=x.group(); try{ Card c=g.findById(Integer.parseInt(x.group(1))); if(c!=null&&c.getOwner()!=null) r="["+c.getOwner().getName()+"'s"+(c.isToken()?" token":"")+"]"; }catch(Throwable e){} x.appendReplacement(sb,java.util.regex.Matcher.quoteReplacement(r)); }
+      x.appendTail(sb); return sb.toString(); }
     String board(Player p){ StringBuilder l=new StringBuilder(), c=new StringBuilder(), o=new StringBuilder(); Map<String,Integer> cs=new LinkedHashMap<>();
       int up=0,n=0; for(Card k:p.getCardsIn(ZoneType.Battlefield)){ String ctr=k.getCounters().isEmpty()?"":" "+k.getCounters();
         if(k.isLand()&&!k.isCreature()){ n++; if(!k.isTapped())up++; l.append(k.getName()).append(k.isTapped()?"(T), ":", "); }
