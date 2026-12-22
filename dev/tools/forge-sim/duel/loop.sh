@@ -1,5 +1,5 @@
 #!/bin/bash
-# loop.sh: YOU play Seth_Inspirit ("Counter Intelligence") against Picard, Tellah and Squirrels (Forge AI, Hardest), game after
+# loop.sh [deck]: YOU play Seth_Saheeli (or the deck named, e.g. Seth_Inspirit) against Picard, Tellah and Squirrels (Forge AI, Hardest), game after
 # game, in a terminal. Run it in a real terminal (it reads your keyboard), from the repo root:
 #   bash dev/tools/forge-sim/duel/loop.sh            play until you type quit
 #   LOOP_ANSWERS=file bash .../loop.sh               read answers from a file instead of the keyboard (tests)
@@ -8,7 +8,7 @@
 # Each finished game is saved for me to read: dev/tools/forge-sim/work/duel/games/loop_<time>.log and .replay.txt, plus one
 # line in work/duel/games/loop_results.txt (game, winner, seed).
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; DUEL="$HERE/duel.sh"; PLAY="$HERE/play.sh"; G="$HERE/../work/duel/games"
-OPPS=${LOOP_OPPS:-Friend_Picard,Friend_Tellah,Friend_Squirrels}; MINE=${LOOP_DECK:-Seth_Inspirit}
+OPPS=${LOOP_OPPS:-Friend_Picard,Friend_Tellah,Friend_Squirrels}; MINE=${1:-${LOOP_DECK:-Seth_Saheeli}}
 IO="$HERE/../work/duel/io"; mkdir -p "$G"; n=0
 menu() { echo "  [number] pick that option   p pass priority   P pass even with a castable card   e end turn   a attack with all"
          echo "  n none / no   y yes   r <card> read a card   s state   g graveyards   ai let Forge choose   quit"; }
