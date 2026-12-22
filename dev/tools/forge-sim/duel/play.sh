@@ -39,7 +39,7 @@ show() {
   echo "$1" | grep -E "^   BLOCKERS" | sed -E 's/^   BLOCKERS /   can block: /'
   if echo "$1" | grep -qE "^\?\? ATTACK"; then echo "   >>> n = NO ATTACKS     a = attack with everything     number = attack with that creature (1>2 = creature 1 at defender 2)"; fi
   if echo "$1" | grep -qE "^\?\? BLOCK"; then echo "   >>> n = NO BLOCKS     2>1 = your blocker 2 blocks attacker 1"; fi
-  echo "$1" | awk '/^\?\?/{f=1;next} f&&/^   /{print} f&&!/^   /{f=0}' | tail -16 | cut -c1-110
+  echo "$1" | awk '/^\?\?/{f=1;next} f&&/^   /{print} f&&!/^   /{f=0}' | node "$HERE/options.js"
 }
 a="$1"
 case "$a" in read\ *|Read\ *) a="r ${a#* }";; esac
