@@ -1,0 +1,61 @@
+// Deck search for loop-builder (2026-12-21): pick the 99 by what the simulated loop does, not by a list of needs.
+// Idea: start from a legal deck of the right shape (lands, a few plain support spells), then swap a card for an unused one whenever the
+// goldfish result gets better (hill climb on the same shuffles, so a swap is judged on identical games). Pool cards come from records.js
+// (hand-read) plus plain cards; the search cannot tell two plain cards apart, so plain spells only fill the support slots.
+(function (root) {
+  "use strict";
+  const Sim = typeof require !== "undefined" ? require("./sim.js") : root.LoopSim;
+
+  // How good a deck's loop is: damage by turn 8 carries most, cards drawn and spells cast show the loop running.
+  // Turn 6 counts too, so a deck that does nothing until turn 8 does not win.
+  function score(deck, games, opts) {
+    const ev = Sim.evaluate(deck, games, opts.seed || 11, { turns: 8, commander: opts.commander });
+    const t6 = ev[5], t8 = ev[7];
+    return t8.dmg + 0.5 * t6.dmg + 1.5 * t8.cast + 1.0 * t8.drawn;
+  }
+
+  // pool: array of records (nonland). lands: record used for every land. size: nonland count wanted.
+  // fixed: records that must stay (commander helpers, role minimums handled by `support`).
+  // support: { min, pool } plain spells that fill interaction slots; the search never swaps those out.
+  function build(pool, opts) {
+    const games = opts.games || 120, rounds = opts.rounds || 3, size = opts.size, landRec = opts.land;
+    const rnd = (() => { let s = opts.seed || 5; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })();
+    const support = opts.support || [];
+    const free = pool.filter((r) => !support.includes(r));
+    // start: the best-connected unread-free cards by a quick static look: cards with triggers or outputs first
+    const weight = (r) => r.on.length * 3 + r.upk.length * 2 + r.cmb.length * 2 + r.res.length + r.etb.length + (r.tapMana ? 2 : 0) + (r.hasteAll ? 1 : 0);
+    const sorted = free.slice().sort((a, b) => weight(b) - weight(a) || a.mv - b.mv);
+    const picked = sorted.slice(0, Math.max(0, size - support.length));
+    const rest = sorted.slice(picked.length);
+    const mk = (spells) => spells.concat(Array.from({ length: 99 - spells.length }, () => landRec));
+    let cur = picked.concat(support);
+    let best = score(mk(cur), games, opts);
+    const log = [{ step: "start", score: +best.toFixed(1) }];
+    for (let round = 0; round < rounds; round++) {
+      let improved = false;
+      // try each unused candidate against the weakest-looking card to swap out: judge by the sim, not by a rule
+      const outs = picked.slice();
+      for (const cand of rest.slice()) {
+        let bestSwap = null, bestScore = best;
+        // sample a few cards to drop (the sim is the judge; sampling keeps this fast)
+        const tries = outs.slice().sort(() => rnd() - 0.5).slice(0, 6);
+        for (const out of tries) {
+          const trial = cur.map((c) => (c === out ? cand : c));
+          const s = score(mk(trial), games, opts);
+          if (s > bestScore + 0.05) { bestScore = s; bestSwap = out; }
+        }
+        if (bestSwap) {
+          cur = cur.map((c) => (c === bestSwap ? cand : c));
+          picked[picked.indexOf(bestSwap)] = cand; rest[rest.indexOf(cand)] = bestSwap; outs[outs.indexOf(bestSwap)] = cand;
+          best = bestScore; improved = true;
+          log.push({ step: "swap", in: cand.name, out: bestSwap.name, score: +best.toFixed(1) });
+        }
+      }
+      if (!improved) break;
+    }
+    return { deck: cur, score: best, log };
+  }
+
+  const api = { build, score };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LoopBuild = api;
+})(typeof window !== "undefined" ? window : globalThis);

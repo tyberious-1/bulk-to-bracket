@@ -29,9 +29,14 @@
       else if (key === "hit") { const [kind, outs] = val.split(">"); rec.hit.push({ kind, outs: parseOuts(outs) }); }
       else if (key === "tap") rec.tapMana = Number(val.split(":")[1]);
       else if (key === "red") { const [kind, n] = val.split(":"); rec.red[kind] = Number(n); }
-      else if (key === "haste") rec.hasteAll = true;
+      else if (key === "haste") { if (val === "self") rec.hasteSelf = true; else rec.hasteAll = true; }
+      else if (key === "act") { const k = val.indexOf(":"); rec.act = rec.act || []; rec.act.push({ cost: Number(val.slice(0, k)), outs: parseOuts(val.slice(k + 1)) }); }
       else if (key === "stay") rec.stay = true;
       else if (key === "cost") rec.cost = Number(val);
+      else if (key === "dbl") { if (val === "art") rec.dblArt = true; else if (val === "enter") rec.dblEnter = true; }
+      else if (key === "pa") rec.pa = Number(val);
+      else if (key === "anth") rec.anth = Number(val);
+      else if (key === "anthT") rec.anthT = Number(val);
     }
     return rec;
   }
@@ -80,6 +85,7 @@
       if (c <= 0) return c;
       if (r.types.has("instant") || r.types.has("sorcery")) c -= reduce(r, "is");
       if (!r.types.has("creature")) c -= reduce(r, "nc");
+      if (r.types.has("artifact")) c -= reduce(r, "art");
       return Math.max(1, c);
     };
 
@@ -91,7 +97,11 @@
       if (m) return (m[1] === "s" ? ctx.spent : ctx.mv) >= Number(m[2]);
       return true;
     };
-    const num = (v, ctx) => (v === "X" ? ctx.spent : v === "M" ? ctx.mv : Number(v));
+    const artCount = () => bf.filter((p) => p.art || p.rec.types.has("artifact")).length;
+    const num = (v, ctx) => (v === "X" ? ctx.spent : v === "M" ? ctx.mv : v === "A" ? artCount() : Number(v));
+    const fireEnter = (kind, n, pool, depth) => {
+      for (const p of bf.slice()) for (const tr of p.rec.on) if (tr.ev === "enter." + kind) for (let k = 0; k < n; k++) run(tr.outs, { src: p, spent: 0, mv: 0, pool, depth });
+    };
 
     function run(outs, ctx) {
       for (const o of outs) {
@@ -100,8 +110,14 @@
         switch (o.kind) {
           case "tok": {
             const n = num(a[0], ctx), pw = num(a[1], ctx), fl = a[2] || "";
-            for (let i = 0; i < n; i++) bf.push({ rec: TOKEN, power: pw, sick: !(fl.includes("h") || bf.some((p) => p.rec.hasteAll)), token: true, art: fl.includes("a"), temp: fl.includes("e") });
-            tokensMade += n; break;
+            const mkTok = () => bf.push({ rec: TOKEN, power: pw, sick: !(fl.includes("h") || bf.some((p) => p.rec.hasteAll)), token: true, art: fl.includes("a"), temp: fl.includes("e") });
+            for (let i = 0; i < n; i++) mkTok();
+            let made = n;
+            if (fl.includes("a") && n > 0 && bf.some((p) => p.rec.dblArt)) { mkTok(); made++; }
+            tokensMade += made;
+            if (made > 0) fireEnter("tok", 1, ctx.pool, ctx.depth);
+            if (fl.includes("a")) fireEnter("art", made, ctx.pool, ctx.depth);
+            break;
           }
           case "draw": draw(num(a[0], ctx)); break;
           case "drawnet": draw(Math.max(0, num(a[0], ctx) - Number(a[1]))); break;
@@ -146,10 +162,11 @@
       fireCast(r, spent, pool, depth);
       const ctx = { spent, mv: r.mv, pool, depth, src: null };
       if (r.types.has("creature") || r.types.has("artifact") || r.types.has("enchantment") || r.types.has("planeswalker") || r.stay) {
-        const perm = { rec: r, power: r.power, sick: !r.hasteAll && !bf.some((p) => p.rec.hasteAll), token: false };
+        const perm = { rec: r, power: r.power, sick: !r.hasteAll && !r.hasteSelf && !bf.some((p) => p.rec.hasteAll), token: false };
         bf.push(perm);
         ctx.src = perm;
-        run(r.etb, ctx);
+        for (let k = 0, times = bf.some((p) => p.rec.dblEnter) && (r.types.has("artifact") || r.types.has("creature")) ? 2 : 1; k < times; k++) run(r.etb, ctx);
+        if (r.types.has("artifact")) fireEnter("art", 1, pool, depth);
         run(r.res, ctx);
       } else {
         run(r.res, ctx);
@@ -180,22 +197,26 @@
           progress = true;
         }
       }
+      // activated abilities that cost mana (Foundry, Whirlermaker): once each, with what is left
+      for (const p of bf.slice()) for (const a of p.rec.act || []) if (pool.mana >= a.cost) { pool.mana -= a.cost; run(a.outs, { spent: a.cost, mv: 0, pool, depth: 0, src: p }); }
       // combat
       for (const p of bf.slice()) if (p.rec.cmb.length) run(p.rec.cmb, { spent: 0, mv: 0, pool, depth: 0, src: p });
-      let dmg = 0, hitTok = 0, hitArt = 0;
+      let dmg = 0, hitTok = 0, hitArt = 0, hitCre = 0;
       for (const p of bf) {
         if (p.sick || (p.rec.types && !p.rec.types.has("creature") && !p.token)) continue;
         if (p.rec !== TOKEN && !p.rec.types.has("creature")) continue;
-        const d = Math.max(0, p.power + (p.tmp || 0) + teamPump);
+        const others = bf.filter((q) => q !== p);
+        const bonus = others.reduce((s, q) => s + (q.rec.anth || 0) + (p.token && p.art ? q.rec.anthT || 0 : 0), 0) + (p.rec.pa ? p.rec.pa * others.filter((q) => q.art || q.rec.types.has("artifact")).length : 0);
+        const d = Math.max(0, p.power + (p.tmp || 0) + teamPump + bonus);
         if (d <= 0) continue;
-        dmg += d;
+        dmg += d; hitCre++;
         if (p.token) hitTok++;
         if (p.token ? p.art : p.rec.types.has("artifact")) hitArt++;
       }
       oppLife -= dmg; dmgTotal += dmg;
       for (const p of bf.slice()) {
         for (const h of p.rec.hit) {
-          const times = h.kind === "tok" ? hitTok : (hitArt > 0 ? 1 : 0);
+          const times = h.kind === "tok" ? hitTok : h.kind === "cre" ? hitCre : (hitArt > 0 ? 1 : 0);
           for (let k = 0; k < times; k++) run(h.outs, { spent: 0, mv: 0, pool, depth: 0, src: p });
         }
       }
