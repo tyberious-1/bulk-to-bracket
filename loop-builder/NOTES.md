@@ -22,3 +22,10 @@ Builder decks (no EDHREC, colours + real lands, creature floor 21, objective 0.3
  decks alive at game end: Tellah real 3/6 vs builder 1/6; Saheeli real 3/6 vs builder 1/6  <- remaining gap: builder decks die more
 Tried and dropped: scoring on 10 turns (overlap fell 36 -> 32).
 n=6 is noise-sized for triggers (22..52 across near-identical decks). Next: more games per deck (duels are faster), model opponent pressure in the sim, full Haiku labelling with tools/check_labels.js second pass, pauper rarity filter, export tables.
+
+## 2026-12-22 day session (Seth: "continue working on the new builder until it performs as expected")
+Found (Measured): the builder's mana base was wrong. Scryfall produced_mana made filter/energy/conditional utility lands (Aether Hub, Baxter Building, Castle Doom...) look like five-colour fixers, so the builder took 12 of them and no UR duals; the friend's real list has ~25 real duals. Fixed in plainRecord (read each land's own `{T}: Add` lines; filter, energy and "Activate only" lands count as colourless) and lands.js (up to 22 fixers, 6 tapped).
+ overlap with hand lists after fix: Tellah 35-36/62 (two seeds, no change), Saheeli 42/60 (was 35)
+ sim T8 damage Tellah: builder 53-72 (seed noise), real 47. Search result varies a lot with the seed.
+Forge goldfish (Measured, 8 games vs 3 land-only decks, Hardest AI): real Tellah 1st kill median turn 10, last kill 12, 8/8 full kills; builder (g5) 1st kill 10, last 11, 7/8. So with nobody interacting the two run at the same speed. The survival gap is not speed; it is how they hold up against other decks.
+Pods running: lb_pods/p_LB_Tellah_g5.txt, p_LB_Tellah_g6.txt (new lands, vs Picard, Squirrels, Seth Saheeli), baseline lb_pods/t_real.txt (real, 6 games).
