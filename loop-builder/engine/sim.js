@@ -30,7 +30,7 @@
       else if (key === "tap") rec.tapMana = Number(val.split(":")[1]);
       else if (key === "red") { const [kind, n] = val.split(":"); rec.red[kind] = Number(n); }
       else if (key === "haste") { if (val === "self") rec.hasteSelf = true; else rec.hasteAll = true; }
-      else if (key === "act") { const k = val.indexOf(":"); rec.act = rec.act || []; rec.act.push({ cost: Number(val.slice(0, k)), outs: parseOuts(val.slice(k + 1)) }); }
+      else if (key === "act") { const k = val.indexOf(":"); rec.act = rec.act || []; rec.act.push({ cost: Number(val.slice(0, k).replace(/f/g, "")), food: /f/.test(val.slice(0, k)), outs: parseOuts(val.slice(k + 1)) }); }
       else if (key === "stay") rec.stay = true;
       else if (key === "cost") rec.cost = Number(val);
       else if (key === "dbl") { if (val === "art") rec.dblArt = true; else if (val === "enter") rec.dblEnter = true; else if (val === "cast.is") rec.dblCastIs = true; else if (val === "cast.cre") rec.dblCastCre = true; }
@@ -142,6 +142,9 @@
       for (const p of bf.slice()) for (const tr of p.rec.on) if (tr.ev === "enter." + kind) for (let k = 0; k < n; k++) run(tr.outs, { src: p, spent: 0, mv: 0, pool, depth });
     };
 
+    const fireSac = (n, pool, depth) => {
+      for (const p of bf.slice()) for (const tr of p.rec.on) if (tr.ev === "sac.food") for (let k = 0; k < n; k++) { trigs++; if (p.rec === cmdr) cmdTrigs++; run(tr.outs, { src: p, spent: 0, mv: 0, pool, depth }); }
+    };
     function run(outs, ctx) {
       for (const o of outs) {
         if (!condOk(o.cond, ctx)) continue;
@@ -158,6 +161,7 @@
             if (fl.includes("a")) fireEnter("art", made, ctx.pool, ctx.depth);
             break;
           }
+          case "food": { const n = num(a[0], ctx); foods += n; if (n > 0) { fireEnter("tok", 1, ctx.pool, ctx.depth); fireEnter("art", n, ctx.pool, ctx.depth); } break; }
           case "draw": draw(num(a[0], ctx)); break;
           case "drawnet": draw(Math.max(0, num(a[0], ctx) - Number(a[1]))); break;
           case "mana": ctx.pool.mana += num(a[0], ctx); break;
@@ -181,7 +185,7 @@
       }
     }
 
-    let teamPump = 0;
+    let teamPump = 0, foods = 0;
     const TOKEN = { name: "token", mv: 0, types: new Set(["creature"]), on: [], upk: [], cmb: [], etb: [], res: [], hit: [], tapMana: 0, red: {}, hasteAll: false };
 
     function fireCast(r, spent, pool, depth) {
@@ -248,7 +252,9 @@
         }
       }
       // activated abilities that cost mana (Foundry, Whirlermaker): once each, with what is left
-      for (const p of bf.slice()) for (const a of p.rec.act || []) if (pool.mana >= a.cost) { pool.mana -= a.cost; run(a.outs, { spent: a.cost, mv: 0, pool, depth: 0, src: p }); }
+      for (const p of bf.slice()) for (const a of p.rec.act || []) if (pool.mana >= a.cost && (!a.food || foods > 0)) { pool.mana -= a.cost; if (a.food) { foods--; fireSac(1, pool, 0); } run(a.outs, { spent: a.cost, mv: 0, pool, depth: 0, src: p }); }
+      // every Food can be sacrificed for {2}: do it with leftover mana when a permanent cares
+      if (bf.some((p) => p.rec.on.some((t) => t.ev === "sac.food"))) while (foods > 0 && pool.mana >= 2) { pool.mana -= 2; foods--; fireSac(1, pool, 0); }
       // combat
       for (const p of bf.slice()) if (p.rec.cmb.length) run(p.rec.cmb, { spent: 0, mv: 0, pool, depth: 0, src: p });
       let dmg = 0, hitTok = 0, hitArt = 0, hitCre = 0;

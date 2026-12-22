@@ -58,11 +58,15 @@ Murmuring Volume | mv 3 | Artifact — Book |  | {T}: Add one mana of any color.
   => Murmuring Volume|3|A|tap:mana:1
 Resonating Lute | mv 4 | Artifact |  | Lands you control have "{T}: Add two mana of any one color. Spend this mana only to cast instant and sorcery spells." / {T}: Draw a card. Activate only if you have seven or more cards in your hand.
   => Resonating Lute|4|A|tap:mana:1
-Replicator | mv 2 | Artifact |  | When this artifact enters, create a Food token.  / {2}, {T}: Create a tapped token that's a copy of target token you control.
-  => Replicator|2|A|act:2:tok:1:1:a
 Sanar, Unfinished Genius // Wild Idea | mv 2 | Legendary Creature — Goblin Sorcerer // Sorcery | power 0 | Sanar enters prepared.  / {T}: Create a Treasure token. Activate only if you've cast an instant or sorcery spell this turn. // Search your library for an instant or sorcery card, reveal it, put it into your hand, then shuffle.
   => Sanar, Unfinished Genius // Wild Idea|2|C|p:0;on:cast.is>mana:1
 Artifist Acumen | mv 1 | Sorcery |  | Creatures you control gain first strike until end of turn. / Draw a card.
   => Artifist Acumen|1|S|res:draw:1
 Burn, Burn, Tree and Fern | mv 4 | Enchantment — Saga |  |  / I — This Saga deals 6 damage to target creature an opponent controls. / II — Destroy target artifact an opponent controls. / III, IV — Add {R}.
   => Burn, Burn, Tree and Fern|4|E|res:mana:1
+Ant-Man's Army | mv 3 | Creature — Insect | power 3 | When this creature enters, create a Food token or a Treasure token.
+  => Ant-Man's Army|3|C|p:3;etb:food:1
+Replicator | mv 2 | Artifact |  | When this artifact enters, create a Food token. / {2}, {T}: Create a tapped token that's a copy of target token you control.
+  => Replicator|2|A|etb:food:1;act:2:tok:1:1:a
+Camellia, the Seedmiser | mv 3 | Legendary Creature — Squirrel Warlock | power 3 | Menace / Other Squirrels you control have menace. / Whenever you sacrifice one or more Foods, create a 1/1 green Squirrel creature token. / {2}, Forage: Put a +1/+1 counter on each other Squirrel you control.
+  => Camellia, the Seedmiser|3|C|p:3;on:sac.food>tok:1:1:
