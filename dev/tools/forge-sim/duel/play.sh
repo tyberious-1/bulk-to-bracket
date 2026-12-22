@@ -10,7 +10,21 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; DUEL="$HERE/duel.sh"
 cd "$HERE/../work/duel" || exit 1
 OUT=${PLAY_OUT:-io/out.txt}
+events() { # the game log since your last answer, in plain words (newest last)
+  echo "$1" | grep -E "^  \[(turn|land|stack_add|stack_resolve|zone_change|damage|life|combat|attack|block|mulligan|trigger|game)[a-z_]*\]" | sed -E '
+    s/^  \[turn\] Turn ([0-9]+) \((.*)\)/\n== Turn \1: \2 ==/
+    s/^  \[land\] (.*) played (.*) \([0-9]+\)/  \1 played the land \2/
+    s/^  \[stack_add\] (.*) cast (.*) targeting \[(.*)\]/  \1 CAST \2, aiming at \3/
+    s/^  \[stack_add\] (.*) cast (.*)/  \1 CAST \2/
+    s/^  \[stack_resolve\] (.*)/      resolves: \1/
+    s/^  \[zone_change\] Send countered spell to Graveyard/      -> the spell was COUNTERED/
+    s/^  \[zone_change\] (.*) \([0-9]+\) was put into Graveyard from Battlefield\./  \1 died or was destroyed/
+    s/^  \[zone_change\] /  /
+    s/^  \[([a-z_]+)\] /  (\1) /' | sed -E 's/\([0-9]{2,3}\)//g' | cut -c1-170 | tail -30
+  echo
+}
 show() {
+  events "$1"
   echo "$1" | grep -E "^-- T" | tail -1
   # one player per line; "up [..]" lists that player's UNTAPPED lands (a land missing from it is tapped)
   echo "$1" | grep -E "^   [A-Za-z0-9_]+: life -?[0-9]+, hand [0-9]+, lands" | tail -4 | sed -E 's/^   //; s/lands ([0-9]+)\/([0-9]+) up \[(.*)\]/lands untapped \1 of \2: \3/; s/, *$//' | cut -c1-200
