@@ -24,6 +24,10 @@ events() { # the game log since your last answer, in plain words (newest last)
   echo
 }
 show() {
+  if ! echo "$1" | grep -qE "^-- T"; then  # a reply with no board: card text from "r <card>", or an error
+    echo "$1" | grep -vE "^(@@WAIT|  \[)" | sed -E '/^ *$/d' | fold -s -w 110 | sed -E 's/^([^ ])/   \1/'
+    echo "   (type s to see the board again)"; return
+  fi
   events "$1"
   echo "$1" | grep -E "^-- T" | tail -1
   # one player per line; "up [..]" lists that player's UNTAPPED lands (a land missing from it is tapped)
@@ -46,6 +50,7 @@ show() {
   echo "$1" | awk '/^\?\?/{f=1;next} f&&/^   /{print} f&&!/^   /{f=0}' | tail -16 | cut -c1-110
 }
 a="$1"
+case "$a" in read\ *|Read\ *) a="r ${a#* }";; esac
 if [ "$a" = "next" ] || [ "$a" = "next!" ]; then
   [ -f "$OUT" ] || { echo "no game output at $PWD/$OUT"; exit 1; }
   last=$(awk '/^\?\?/{p=NR} END{print p}' "$OUT")
