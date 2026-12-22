@@ -19,6 +19,7 @@
   // fixed: records that must stay (commander helpers, role minimums handled by `support`).
   // support: { min, pool } plain spells that fill interaction slots; the search never swaps those out.
   function build(pool, opts) {
+    const minCre = opts.minCreatures || 0, creCount = (spells) => spells.filter((r) => r.types.has("creature")).length;
     const games = opts.games || 120, rounds = opts.rounds || 3, size = opts.size, landRec = opts.land;
     const rnd = (() => { let s = opts.seed || 5; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })();
     const support = opts.support || [];
@@ -50,6 +51,7 @@
         const tries = weakest.slice();
         for (const out of tries) {
           const trial = cur.map((c) => (c === out ? cand : c));
+          if (minCre && creCount(trial) < minCre && creCount(trial) < creCount(cur)) continue;
           const s = score(mk(trial), games, opts);
           if (s > bestScore + 0.05) { bestScore = s; bestSwap = out; }
         }
