@@ -32,6 +32,7 @@ const INJECT = `
   window.addEventListener("unhandledrejection", (e) => errors.push("rejection: " + String(e.reason && e.reason.message || e.reason)));
   const realFetch = window.fetch.bind(window);
   if (${JSON.stringify(process.env.APP_LOOP === "0")}) window.BTB_LOOP = false;
+  if (${JSON.stringify(process.env.APP_TRACE === "1")}) window.__btbTrace = [];
   const done = (obj) => { realFetch("/__result", { method: "POST", body: JSON.stringify(obj) }); };
   try {
     const owned = await (await realFetch(${JSON.stringify("/" + ownedRel)})).json();
@@ -39,6 +40,8 @@ const INJECT = `
     for (const r of owned) byName.set(r.name.toLowerCase(), r);
     window.fetch = function (url, opts) {
       const u = String(url);
+      // APP_NO_EDHREC=1: every EDHREC request fails, so the build runs on its collection fallback (what a build without EDHREC data does)
+      if (${JSON.stringify(process.env.APP_NO_EDHREC === "1")} && u.includes("edhrec.com")) return Promise.resolve({ ok: false, status: 404, json: () => Promise.reject(new Error("no edhrec")), text: () => Promise.resolve("") });
       if (u.includes("api.scryfall.com/cards/named")) {
         const name = decodeURIComponent((u.split(/[?&](?:fuzzy|exact)=/)[1] || "").split("&")[0]).replace(/\\+/g, " ").toLowerCase();
         const hit = byName.get(name);
@@ -119,7 +122,7 @@ const INJECT = `
       for (let i = 0; i < 400 && !document.getElementById("moxfieldExport").value.trim(); i++) await new Promise((r) => setTimeout(r, 1000));
       await new Promise((r) => setTimeout(r, 1500));
     }
-    done({ ok: true, errors, chosen, loop: window.__btbLoopReport || null, exportText: document.getElementById("moxfieldExport").value,
+    done({ ok: true, errors, chosen, loop: window.__btbLoopReport || null, trace: window.__btbTrace || null, exportText: document.getElementById("moxfieldExport").value,
       focus: typeof getCurrentThemeFocus === "function" ? getCurrentThemeFocus() : null,
       plans: (currentRunContext && currentRunContext.planOptions || []).map((p) => p.label + " (" + p.owned + ")") });
   } catch (e) { done({ ok: false, error: String(e && e.stack || e), errors }); }
@@ -183,6 +186,7 @@ function finish(d) {
   const count = main.reduce((s, l) => s + Number(l.split(" ")[0]), 0);
   fs.writeFileSync(out, `[metadata]\nName=${commander}\n[commander]\n1 ${commander}\n${partner ? `1 ${partner}\n` : ""}[main]\n${main.join("\n")}\n`);
   console.log(`wrote ${out}: ${count} cards + commander${partner ? " + " + partner : ""} | default plan: ${d.focus} | plans: ${JSON.stringify(d.plans)} | JS errors: ${JSON.stringify(d.errors)}`);
+  if (d.trace && process.env.APP_TRACE_OUT) fs.writeFileSync(process.env.APP_TRACE_OUT, JSON.stringify(d.trace));
   if (d.loop) for (const r of d.loop) console.log(`  loop ${r.short ? "SHORT" : "ok   "} ${r.part}: ${r.fed} / ${r.target}`);
   process.exit(0);
 }
