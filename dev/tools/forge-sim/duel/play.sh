@@ -20,6 +20,11 @@ show() {
   echo "MY HAND:"
   echo "$1" | grep "MY HAND" | tail -1 | sed -E 's/^ *MY HAND: *//' | tr ';' '\n' | sed -E '/^ *$/d; s/^ */   /'
   echo
+  stack=$(echo "$1" | grep -E "^   STACK:" | sed -E 's/^   STACK: //; s/\([0-9]+\)//')
+  if [ -n "$stack" ]; then
+    echo ">>> ON THE STACK (not resolved yet) <<<"; echo "$stack" | sed 's/^/   /'
+    echo "    You may respond with a numbered option below (a counterspell or instant), or p = let it resolve."; echo
+  fi
   echo "$1" | grep -E "^(\?\?|!!|@@OVER)" | tail -1 | cut -c1-220
   echo "$1" | awk '/^\?\?/{f=1;next} f&&/^   /{print} f&&!/^   /{f=0}' | tail -16 | cut -c1-110
 }
