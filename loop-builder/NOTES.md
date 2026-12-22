@@ -29,3 +29,12 @@ Found (Measured): the builder's mana base was wrong. Scryfall produced_mana made
  sim T8 damage Tellah: builder 53-72 (seed noise), real 47. Search result varies a lot with the seed.
 Forge goldfish (Measured, 8 games vs 3 land-only decks, Hardest AI): real Tellah 1st kill median turn 10, last kill 12, 8/8 full kills; builder (g5) 1st kill 10, last 11, 7/8. So with nobody interacting the two run at the same speed. The survival gap is not speed; it is how they hold up against other decks.
 Pods running: lb_pods/p_LB_Tellah_g5.txt, p_LB_Tellah_g6.txt (new lands, vs Picard, Squirrels, Seth Saheeli), baseline lb_pods/t_real.txt (real, 6 games).
+
+## 2026-12-22 Forge result after the land fix (Measured; pods vs Picard, Squirrels, Seth Saheeli; Hardest AI)
+Tellah seat, trigger = Tellah's own "whenever you cast a noncreature spell":
+ real deck, 14 games (2 runs)      triggers/game 8.8   died 9/14 (64%)   spells/game 17.5
+ builder, 24 games (3 seeds)       triggers/game 9.3   died 17/24 (71%)  spells/game 19.6
+ old builder (bad lands), 6 games  triggers/game 5.0   died 5/6
+Single builds: g5 11.1 / 5 of 8 died; g6 8.0 / 6 of 8; g7 8.7 / 6 of 8. Real: 10.5 / 3 of 6, then 7.5 / 6 of 8.
+Goldfish in Forge (8 games each vs lands): real and builder both kill at median turn 10.
+Verdict so far: Tellah builder now matches the real deck within noise on the plan measures. Saheeli pods (q_*.txt) running.
