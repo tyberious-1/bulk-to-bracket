@@ -19,7 +19,7 @@
     const parts = line.split("|");
     if (parts.length < 3) return null;
     const rec = { name: parts[0].trim(), mv: Number(parts[1]), types: new Set([...(parts[2] || "")].map((c) => TYPE_LETTERS[c]).filter(Boolean)),
-      power: 0, on: [], upk: [], cmb: [], etb: [], res: [], hit: [], tapMana: 0, red: {}, hasteAll: false, stay: false, cost: null, listed: true };
+      power: 0, on: [], upk: [], cmb: [], etb: [], res: [], hit: [], tapMana: 0, red: {}, hasteAll: false, stay: false, cost: null, listed: true, pips: {} };
     for (const item of (parts[3] || "").split(";").map((x) => x.trim()).filter(Boolean)) {
       const i = item.indexOf(":");
       const key = i < 0 ? item : item.slice(0, i), val = i < 0 ? "" : item.slice(i + 1);
@@ -52,11 +52,27 @@
   }
 
   // a plain record for a card nobody has read: its type and mana value only
-  function plainRecord(name, mv, typeLine, power) {
+  function pipsOf(manaCost) {
+    const p = {};
+    for (const m of String(manaCost || "").matchAll(/\{([^}]+)\}/g)) {
+      const s = m[1];
+      if (/^[WUBRG]$/.test(s)) p[s] = (p[s] || 0) + 1;
+      else if (/^[WUBRG]\/[WUBRG]$/.test(s)) { const k = "h" + s; p[k] = (p[k] || 0) + 1; }
+    }
+    return p;
+  }
+  function plainRecord(name, mv, typeLine, power, extra) {
+    extra = extra || {};
     const t = String(typeLine || "");
     const types = new Set();
     for (const [w, n] of [["Creature", "creature"], ["Artifact", "artifact"], ["Enchantment", "enchantment"], ["Planeswalker", "planeswalker"], ["Instant", "instant"], ["Sorcery", "sorcery"], ["Land", "land"]]) if (t.split("—")[0].includes(w)) types.add(n);
-    return { name, mv: Number(mv) || 0, types, power: types.has("creature") ? Number(power) || 0 : 0, on: [], upk: [], cmb: [], etb: [], res: [], hit: [], tapMana: 0, red: {}, hasteAll: false, stay: false, cost: null, listed: false };
+    const oracle = String(extra.oracle || "").replace(/\([^)]*\)/g, "");
+    const rec = { name, mv: Number(mv) || 0, types, power: types.has("creature") ? Number(power) || 0 : 0, on: [], upk: [], cmb: [], etb: [], res: [], hit: [], tapMana: 0, red: {}, hasteAll: false, stay: false, cost: null, listed: false, pips: pipsOf(extra.mana_cost) };
+    if (types.has("land")) {
+      rec.produces = (extra.produced_mana && extra.produced_mana.length ? extra.produced_mana : ["C"]).filter((c) => /^[WUBRGC]$/.test(c));
+      rec.tappedLand = /enters (?:the battlefield )?tapped/i.test(oracle) && !/unless|if you control|you may pay|if you have/i.test(oracle);
+    }
+    return rec;
   }
 
   // ---- random numbers (seeded, so two decks can be compared on the same shuffles) ----
@@ -70,7 +86,7 @@
     const lib = shuffle(deck.slice(), R);
     const hand = lib.splice(0, 7);
     const bf = []; // permanents: { rec, power, sick, token }
-    let lands = 0, oppLife = 40, drawn = 0, cast = 0, tokensMade = 0, dmgTotal = 0, freeCasts = 0;
+    const landRecs = []; let lands = 0, oppLife = 40, drawn = 0, cast = 0, tokensMade = 0, dmgTotal = 0, freeCasts = 0;
     const cmdr = opts.commander || null; let cmdrOut = false;
     const byTurn = [];
     let castIsThisTurn = false, drawsThisTurn = 0;
@@ -80,6 +96,16 @@
     const controlsArtifact = () => bf.some((p) => p.rec.types.has("artifact") || p.art);
     const manaRocks = () => bf.reduce((s, p) => s + (p.rec.tapMana ? (p.rec.name === "Vivi Ornitier" ? Math.max(1, p.power) : p.rec.tapMana) : 0), 0);
     const reduce = (r, kind) => bf.reduce((s, p) => s + (p.rec.red[kind] || 0), 0);
+    // can the coloured sources pay each pip? greedy match, scarce colours first (a land makes one colour)
+    const colorOk = (r, pool) => {
+      if (!pool.srcs) return true;
+      const need = []; for (const k in r.pips || {}) { if (k.length === 1) for (let i = 0; i < r.pips[k]; i++) need.push([k]); else { const [a, b] = k.slice(1).split("/"); for (let i = 0; i < r.pips[k]; i++) need.push([a, b]); } }
+      if (!need.length) return true;
+      const used = new Array(pool.srcs.length).fill(false);
+      need.sort((x, y) => x.length - y.length);
+      for (const opt of need) { let ok = false; for (let i = 0; i < pool.srcs.length && !ok; i++) if (!used[i] && opt.some((k) => pool.srcs[i].includes(k))) { used[i] = true; ok = true; } if (!ok) return false; }
+      return true;
+    };
     const costOf = (r) => {
       let c = r.cost != null ? r.cost : r.mv;
       if (c <= 0) return c;
@@ -179,15 +205,23 @@
       const pool = { mana: 0 };
       for (const p of bf.slice()) if (p.rec.upk.length) run(p.rec.upk, { spent: 0, mv: 0, pool, depth: 0, src: p });
       draw(1);
-      const li = hand.findIndex(isLand);
-      if (li >= 0) { hand.splice(li, 1); lands++; }
-      pool.mana += lands + manaRocks();
+      // land drop: with colours on, play the land that fixes a colour the hand needs, else an untapped one; tapped lands add no mana this turn
+      let li = -1, newTapped = 0;
+      if (opts.colors) {
+        const need = {}; for (const c of hand) for (const k in c.pips || {}) need[k] = Math.max(need[k] || 0, c.pips[k]);
+        const have = (k) => landRecs.filter((l) => l.produces.includes(k)).length;
+        let best = -Infinity;
+        hand.forEach((c, i) => { if (!isLand(c)) return; const gap = Object.keys(need).filter((k) => c.produces.includes(k) && have(k) < need[k]).length; const s = gap * 10 + (c.tappedLand ? -4 : 0) + c.produces.length; if (s > best) { best = s; li = i; } });
+      } else li = hand.findIndex(isLand);
+      if (li >= 0) { const l = hand.splice(li, 1)[0]; lands++; if (opts.colors) { landRecs.push(l); if (l.tappedLand) newTapped = 1; } }
+      pool.mana += lands - newTapped + manaRocks();
+      pool.srcs = opts.colors ? landRecs.filter((l, i) => !(newTapped && i === landRecs.length - 1)).map((l) => l.produces).concat(Array.from({ length: bf.filter((p) => p.rec.tapMana).length }, () => ["W", "U", "B", "R", "G"])) : null;
       // main phase: rocks first, then engines, then draw and free spells, then the rest by cost
       const prio = (r) => (r.tapMana ? 0 : r.on.length || r.upk.length || r.cmb.length || r.hasteAll ? 1 : r.res.some((o) => o.kind === "draw" || o.kind === "free" || o.kind === "mana") ? 2 : 3);
       let progress = true;
       while (progress) {
         progress = false;
-        const options = [...hand.filter((c) => !isLand(c)), ...(cmdr && !cmdrOut ? [cmdr] : [])].filter((c) => costOf(c) <= pool.mana).sort((x, y) => prio(x) - prio(y) || costOf(x) - costOf(y));
+        const options = [...hand.filter((c) => !isLand(c)), ...(cmdr && !cmdrOut ? [cmdr] : [])].filter((c) => costOf(c) <= pool.mana && colorOk(c, pool)).sort((x, y) => prio(x) - prio(y) || costOf(x) - costOf(y));
         if (options.length) {
           const c = options[0];
           if (c === cmdr) cmdrOut = true; else hand.splice(hand.indexOf(c), 1);
@@ -237,6 +271,6 @@
     return sum.map((s, i) => { const o = { turn: i + 1 }; for (const k of Object.keys(s)) o[k] = +(s[k] / games).toFixed(2); return o; });
   }
 
-  const api = { parseRecords, plainRecord, playGame, evaluate };
+  const api = { parseRecords, plainRecord, pipsOf, playGame, evaluate };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LoopSim = api;
 })(typeof window !== "undefined" ? window : globalThis);

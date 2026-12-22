@@ -9,7 +9,7 @@
   // How good a deck's loop is: damage by turn 8 carries most, cards drawn and spells cast show the loop running.
   // Turn 6 counts too, so a deck that does nothing until turn 8 does not win.
   function score(deck, games, opts) {
-    const ev = Sim.evaluate(deck, games, opts.seed || 11, { turns: 8, commander: opts.commander });
+    const ev = Sim.evaluate(deck, games, opts.seed || 11, { turns: 8, commander: opts.commander, colors: !!opts.landsFn });
     const t6 = ev[5], t8 = ev[7];
     return t8.dmg + 0.5 * t6.dmg + 1.5 * t8.cast + 1.0 * t8.drawn;
   }
@@ -27,7 +27,7 @@
     const sorted = free.slice().sort((a, b) => weight(b) - weight(a) || a.mv - b.mv);
     const picked = sorted.slice(0, Math.max(0, size - support.length));
     const rest = sorted.slice(picked.length);
-    const mk = (spells) => spells.concat(Array.from({ length: 99 - spells.length }, () => landRec));
+    const mk = (spells) => spells.concat(opts.landsFn ? opts.landsFn(spells) : Array.from({ length: 99 - spells.length }, () => landRec));
     let cur = picked.concat(support);
     let best = score(mk(cur), games, opts);
     const log = [{ step: "start", score: +best.toFixed(1) }];

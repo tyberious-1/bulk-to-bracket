@@ -1,0 +1,5 @@
+# Overnight state (2026-12-21) - read this first after any context reset
+Goal (Seth): by morning a working new builder that reproduces decks like the friend's Tellah, or an honest "not possible". Haiku is approved for labelling (pilot first, 150 cards, scored against hand records). No questions to Seth while he sleeps. No 3-fix stop rule.
+Done: sim (engine/sim.js, colours+lands via opts.colors), search (engine/build.js, opts.landsFn), lands.js, records_tellah/saheeli, tools/build_deck.js (Tellah+Saheeli build with colours on), page (index.html, app.js, data/pools.js).
+Measured so far (colours OFF): sim ranks real Tellah 48 dmg T8 above old builder 30-41; search deck 69 (beats real on sim's own score). Forge pods: work/lb_pods/t_search.txt vs t_real.txt (judge plan, not wins).
+Next: (1) read colour-on build results (task byabkiihp output); (2) read Forge pods; (3) fix what Forge shows; (4) Haiku pilot labelling; (5) page: add lands to deck + colours; (6) morning report with numbers + run commands.
