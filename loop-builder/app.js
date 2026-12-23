@@ -218,7 +218,7 @@
       charts.push(new Chart($("typeBreakdownChart"), { type: "doughnut", data: { labels: tk, datasets: [{ data: tk.map((k) => r.typeCount[k]), backgroundColor: ["#3b82f6", "#22c55e", "#f59e0b", "#ef4444", "#a855f7", "#14b8a6", "#eab308", "#94a3b8", "#f472b6"] }] }, options: { animation: false, plugins: { legend: { labels: { color: "#d1d5db" } } } } }));
     }
     $("deckSummary").innerHTML = "<strong>The plan.</strong> " + esc(m.loop) + (m.notes.fun && m.notes.fun.length ? "<br>Fun picks kept: " + m.notes.fun.map(esc).join(", ") + "." : "") + (m.notes.funRejected && m.notes.funRejected.length ? "<br>Fun picks not used (not owned, not legal or outside the colours): " + m.notes.funRejected.map(esc).join(", ") + "." : "");
-    const jobs = {}; for (const row of r.rows) jobs[row.job] = (jobs[row.job] || 0) + 1;
+    const jobs = {}; for (const row of r.rows) if (row.job !== "Lands") jobs[row.job] = (jobs[row.job] || 0) + 1;
     $("buildBreakdown").innerHTML = '<div class="build-breakdown-grid">' + Object.keys(jobs).sort().map((j) => '<div class="build-breakdown-item"><span>' + esc(j) + "</span><strong>" + jobs[j] + "</strong></div>").join("") + '<div class="build-breakdown-item"><span>Lands</span><strong>' + r.typeCount.Land + "</strong></div></div>";
     $("warningsPanel").innerHTML = r.warnings.length ? r.warnings.map((w) => '<div class="warning-line">' + esc(w) + "</div>").join("") : '<div class="warn-ok">Checked against the commander\'s text: creature types, themes, removal, ramp and creature count all look covered.</div>';
     const mx = Math.max(1, ...m.stats.map((x) => x.dmg));

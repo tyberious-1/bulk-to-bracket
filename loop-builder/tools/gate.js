@@ -31,7 +31,7 @@ for (const entry of entries) {
     for (const [n, name] of main) { if (basics.test(name)) continue; if (n > 1 || seen.has(name)) fails.push("duplicate: " + name); seen.add(name); const c = cache[name]; if (!c) fails.push("unknown card " + name); else cards.push(c); }
     for (const c of cards) { if (!c.color_identity.every((k) => ident.includes(k))) fails.push("outside colours: " + c.name); if (!c.legal) fails.push("not legal: " + c.name); }
     const landN = main.filter(([, nm]) => basics.test(nm) || (cache[nm] && isLand(cache[nm]))).reduce((s, e) => s + e[0], 0); if (landN < 34 || landN > 40) fails.push("lands " + landN);
-    const a = Pipe.audit(c0, cards.filter((c) => !isLand(c)), all, { commander2Card: c2 });
+    const a = Pipe.audit(c0, cards.filter((c) => !isLand(c)), all, { commander2Card: c2, format: process.env.FORMAT || "" });
     for (const f of a.flags) fails.push(f);
   }
   console.log((fails.length ? "FAIL " : "PASS ") + entry + (fails.length ? "  | " + fails.slice(0, 6).join("; ") : ""));

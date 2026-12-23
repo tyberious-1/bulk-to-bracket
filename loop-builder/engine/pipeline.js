@@ -182,7 +182,7 @@
   function audit(cmdrCard, spells, allCards, opts) {
     opts = opts || {};
     const cm2 = opts.commander2Card || null, flags = [], ident = cm2 ? [...new Set(cmdrCard.color_identity.concat(cm2.color_identity))] : cmdrCard.color_identity, types = creatureTypes(allCards);
-    const pool = allCards.filter((c) => c.legal && c.name !== cmdrCard.name && (!cm2 || c.name !== cm2.name) && !isLandCard(c) && subset(c.color_identity, ident));
+    const pool = allCards.filter((c) => c.legal && c.name !== cmdrCard.name && (!cm2 || c.name !== cm2.name) && !isLandCard(c) && subset(c.color_identity, ident) && (opts.format !== "pauper" || c.rarity === "common"));
     const T = (c) => text(c);
     const roles = { removal: spells.filter((c) => !/Creature/.test(c.type_line) && ROLE_RE.removal.test(T(c))).length, ramp: spells.filter((c) => c.cmc <= 4 && ROLE_RE.ramp.test(T(c))).length, draw: spells.filter((c) => ROLE_RE.draw.test(T(c))).length, creatures: spells.filter((c) => /Creature/.test(c.type_line)).length };
     const typal = [...new Set(typalOf(cmdrCard, types).concat(cm2 ? typalOf(cm2, types) : []))].filter((t) => !(opts.typalOff || []).includes(t));
@@ -197,14 +197,14 @@
     const by = new Map(); for (const c of cards) if (!by.has(c.name)) by.set(c.name, c);
     const spells = built.names.map((n) => by.get(n)).filter(Boolean);
     const curve = Array(8).fill(0), typeCount = {};
-    for (const c of spells) { curve[Math.min(7, Math.floor(c.cmc))]++; const t = firstType(c); typeCount[t] = (typeCount[t] || 0) + 1; }
-    typeCount.Land = built.lands.length;
+    for (const c of spells) { if (/Land/.test(c.type_line || "")) continue; curve[Math.min(7, Math.floor(c.cmc))]++; const t = firstType(c); typeCount[t] = (typeCount[t] || 0) + 1; }
+    typeCount.Land = built.lands.length + spells.filter((c) => /Land/.test(c.type_line || "")).length; delete typeCount.Land_; 
     const typalTypes = [...new Set(typalOf(prep.commanderCard, creatureTypes(cards)).concat(prep.commander2Card ? typalOf(prep.commander2Card, creatureTypes(cards)) : []))].filter((t) => !(opts.typalOff || []).includes(t));
     const themes = Themes.themesOf(prep.commanderCard).concat(prep.commander2Card ? Themes.themesOf(prep.commander2Card) : []).filter((t, i, a) => a.findIndex((u) => u.name === t.name) === i).filter((t) => !(opts.themesOff || []).includes(t.name));
     const rows = built.spells.map((r) => { const c = by.get(r.name) || {}; const tags = []; for (const t of typalTypes) if (isTypal(c, t) || mentionsTypal(c, t)) tags.push(t); for (const th of themes) if (th.uses(c)) tags.push(th.name); let job = jobOf(r); if (/^Plain|^Other/.test(job)) { const tx = c.oracle_text ? text(c) : ""; job = /Creature/.test(c.type_line || "") ? "Creatures (bodies)" : ROLE_RE.removal.test(tx) ? "Removal & interaction" : ROLE_RE.ramp.test(tx) ? "Mana" : ROLE_RE.draw.test(tx) ? "Card flow" : /Aura|Equipment/.test(c.type_line || "") ? "Auras & equipment" : "Other"; }
       return { name: r.name, cmc: c.cmc || 0, type: firstType(c), job, tags, support: prep.support.some((s) => s.name === r.name), fun: (prep.notes.fun || []).includes(r.name) }; });
     const a = audit(prep.commanderCard, spells, cards, Object.assign({}, opts, { commander2Card: prep.commander2Card }));
-    const avg = spells.length ? spells.reduce((s, c) => s + c.cmc, 0) / spells.length : 0;
+    const nl = spells.filter((c) => !/Land/.test(c.type_line || "")); const avg = nl.length ? nl.reduce((s, c) => s + c.cmc, 0) / nl.length : 0;
     return { rows, curve, typeCount, roles: a.roles, warnings: a.flags, avgMv: Math.round(avg * 100) / 100, typal: typalTypes, themes: themes.map((t) => t.name) };
   }
 
@@ -268,7 +268,7 @@
     if (report.typal.length) bits.push("the creature types " + report.typal.join(", "));
     if (report.themes.length) bits.push("the themes " + report.themes.join(", "));
     const names = [prep.commanderCard.name].concat(prep.commander2Card ? [prep.commander2Card.name] : []).join(" and ");
-    const around = bits.length ? "Built around " + bits.join(" and ") + " that " + names + " talks about, with ramp, removal and a mana base chosen for the colours." : "Nothing in the commander's text names a creature type or theme the builder knows, so it is built around the commander's body and the cards that do something on their own.";
+    const around = bits.length ? "Built around " + bits.join(" and ") + " that " + names + (prep.commander2Card ? " talk" : " talks") + " about, with ramp, removal and a mana base chosen for the colours." : "Nothing in the commander's text names a creature type or theme the builder knows, so it is built around the commander's body and the cards that do something on their own.";
     return (simulated ? loopSentence(prep.commander) + " " : "The commander's own trigger is not simulated. ") + around;
   }
   function loopSentence(rec) {
