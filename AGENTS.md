@@ -52,16 +52,20 @@ here:
 
 ## Model and effort
 
-Spending is watched, so match the model to the task:
+Cost here means Seth's weekly usage allowance, not dollars (Seth, 2026-12-21; his later instruction wins over any older "keep spending down" note). Match the model to the task, and do not stop work to ask about tokens:
 
 - **Higher effort, main model:** reader logic (`engines.js`, `abilities.js`), scoring weights, builder phases and anything
   that needs a card read in full. Mistakes here are quiet and hit many builds.
 - **Cheaper model (Haiku) for mechanical work:** renames, fixture or baseline regeneration, running the 13-build diff and
   summarizing it, doc moves, file listings. If a subagent only reports counts or diffs, use Haiku.
 - **Judgment stays on the main model:** reading the diff for what it means, deciding if a change helps or hurts a build.
-- Flag a token-heavy action (a full 13-build dump, a wide fan-out) before running it.
+- Haiku subagents are approved for bounded read-only sweeps and reviews (Seth, 2026-12-23): give each an exact task, exact output format and a stop-if-blocked line, then judge their findings yourself on the main model. Never set a pricier model override on a subagent without asking. Mention a very large run in one line; do not wait for an answer.
 - **Experiments you may drop** (reader or weight tuning, scoring trials) go in a git worktree on a throwaway branch, so
   main stays clean and abandoning is a delete. Merge what works only after the user's review; remove the worktree either way.
+
+## The Loop Builder app (branch `exp/saheeli-web`, worktree `/home/banjobulba/xpwd/btb-saheeli-web/loop-builder/`)
+
+A separate JavaScript app with no EDHREC. The JXA suites and the 13-build diff above do NOT test it. Its own checks: `tools/gate.js` (builds commanders and checks the deck against the commander's text), `tools/ui_test.js` (real clicks in headless Chromium), `tools/make_packets.js` + a model review of built decks. The gate only checks what the reader already understands, so a reader gap passes it: review built decks card by card against the commander's text before calling anything done. Read `loop-builder/NOTES.md` first.
 
 ## Project overview
 
