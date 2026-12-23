@@ -28,7 +28,7 @@
       else if (key === "upk" || key === "cmb" || key === "etb" || key === "res") rec[key].push(...parseOuts(val));
       else if (key === "hit") { const [kind, outs] = val.split(">"); rec.hit.push({ kind, outs: parseOuts(outs) }); }
       else if (key === "tap") rec.tapMana = Number(val.split(":")[1]);
-      else if (key === "red") { const [kind, n] = val.split(":"); rec.red[kind] = Number(n); }
+      else if (key === "red") { const [kind, n] = val.split(":"); rec.red[kind] = Number(n); rec.hasRed = true; }
       else if (key === "haste") { if (val === "self") rec.hasteSelf = true; else rec.hasteAll = true; }
       else if (key === "act") { const k = val.indexOf(":"); rec.act = rec.act || []; rec.act.push({ cost: Number(val.slice(0, k).replace(/f/g, "")), food: /f/.test(val.slice(0, k)), outs: parseOuts(val.slice(k + 1)) }); }
       else if (key === "stay") rec.stay = true;
@@ -102,13 +102,14 @@
     let turnNow = 0; const landRecs = []; let cmdTrigs = 0, trigs = 0, ncCast = 0, cmdrTurn = 0, lands = 0, oppLife = 40, drawn = 0, cast = 0, tokensMade = 0, dmgTotal = 0, freeCasts = 0;
     const cmdr = opts.commander || null; let cmdrOut = false;
     const byTurn = [];
-    let castIsThisTurn = false, drawsThisTurn = 0;
+    let castIsThisTurn = false, drawsThisTurn = 0, freeThisTurn = 0;
 
-    const draw = (n) => { for (let i = 0; i < n; i++) { if (lib.length) { hand.push(lib.shift()); drawn++; drawsThisTurn++; } } };
+    const draw = (n) => { for (let i = 0; i < n; i++) { if (lib.length && drawsThisTurn < 10) { /* no real turn draws more than about ten */ hand.push(lib.shift()); drawn++; drawsThisTurn++; } } };
     const isLand = (r) => r.types.has("land");
     const controlsArtifact = () => bf.some((p) => p.rec.types.has("artifact") || p.art);
     const manaRocks = () => bf.reduce((s, p) => s + (p.rec.tapMana ? (p.rec.name === "Vivi Ornitier" ? Math.max(1, p.power) : p.rec.tapMana) : 0), 0);
-    const reduce = (r, kind) => bf.reduce((s, p) => s + (p.rec.red[kind] || 0), 0);
+    const redList = [];   // permanents that cut costs (tokens never do), so the sum never walks a board of hundreds of tokens
+    const reduce = (r, kind) => { let v = 0; for (const p of redList) v += p.rec.red[kind] || 0; return v; };
     // can the coloured sources pay each pip? greedy match, scarce colours first (a land makes one colour)
     const colorOk = (r, pool) => {
       if (!pool.srcs) return true;
@@ -139,10 +140,12 @@
     const artCount = () => bf.filter((p) => p.art || p.rec.types.has("artifact")).length;
     const num = (v, ctx) => (v === "X" ? ctx.spent : v === "M" ? ctx.mv : v === "A" ? artCount() : Number(v));
     const fireEnter = (kind, n, pool, depth) => {
+      depth = (depth || 0) + 1; if (depth > 4) return;   // a trigger that makes what it triggers on would never stop
       for (const p of bf.slice()) for (const tr of p.rec.on) if (tr.ev === "enter." + kind) for (let k = 0; k < n; k++) run(tr.outs, { src: p, spent: 0, mv: 0, pool, depth });
     };
 
     const fireSac = (n, pool, depth) => {
+      depth = (depth || 0) + 1; if (depth > 4) return;
       for (const p of bf.slice()) for (const tr of p.rec.on) if (tr.ev === "sac.food") for (let k = 0; k < n; k++) { trigs++; if (p.rec === cmdr) cmdTrigs++; run(tr.outs, { src: p, spent: 0, mv: 0, pool, depth }); }
     };
     function run(outs, ctx) {
@@ -151,7 +154,8 @@
         const a = o.args;
         switch (o.kind) {
           case "tok": {
-            const n = num(a[0], ctx), pw = num(a[1], ctx), fl = a[2] || "";
+            const n = Math.max(0, Math.min(num(a[0], ctx), 160 - bf.length)), pw = num(a[1], ctx), fl = a[2] || "";   // a board has limits: 160 permanents
+
             const mkTok = () => bf.push({ rec: TOKEN, power: pw, sick: !(fl.includes("h") || bf.some((p) => p.rec.hasteAll)), token: true, art: fl.includes("a"), temp: fl.includes("e") });
             for (let i = 0; i < n; i++) mkTok();
             let made = n;
@@ -172,7 +176,7 @@
           case "free": {
             // cast n random nonland cards from the top of the library for free (cascade, Capstone, Plargg)
             const n = Number(a[0]), max = Number(a[1]);
-            for (let k = 0; k < n && ctx.depth < 3; k++) {
+            for (let k = 0; k < n && ctx.depth < 3 && freeThisTurn < 6; k++) { freeThisTurn++;
               const i = lib.findIndex((c) => !isLand(c) && c.mv <= max);
               if (i < 0) break;
               const [c] = lib.splice(i, 1);
@@ -209,7 +213,7 @@
       const ctx = { spent, mv: r.mv, pool, depth, src: null };
       if (r.types.has("creature") || r.types.has("artifact") || r.types.has("enchantment") || r.types.has("planeswalker") || r.stay) {
         const perm = { rec: r, power: r.power, sick: !r.hasteAll && !r.hasteSelf && !bf.some((p) => p.rec.hasteAll), token: false };
-        bf.push(perm);
+        bf.push(perm); if (r.hasRed) redList.push(perm);
         ctx.src = perm;
         for (let k = 0, times = bf.some((p) => p.rec.dblEnter) && (r.types.has("artifact") || r.types.has("creature")) ? 2 : 1; k < times; k++) run(r.etb, ctx);
         if (r.types.has("artifact")) fireEnter("art", 1, pool, depth);
@@ -220,7 +224,7 @@
     }
 
     for (let turn = 1; turn <= TURNS; turn++) { turnNow = turn;
-      teamPump = 0; castIsThisTurn = false; drawsThisTurn = 0;
+      teamPump = 0; castIsThisTurn = false; drawsThisTurn = 0; freeThisTurn = 0;
       // upkeep
       const pool = { mana: 0 };
       for (const p of bf.slice()) if (p.rec.upk.length) run(p.rec.upk, { spent: 0, mv: 0, pool, depth: 0, src: p });

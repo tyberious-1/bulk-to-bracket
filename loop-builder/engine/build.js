@@ -13,7 +13,7 @@
     const t6 = ev[5], t8 = ev[ev.length - 1];
     const W = opts.weights || { dmg: 1, ctrig: 0 };
     const cap = opts.dmgCap || Infinity;
-    return W.dmg * (Math.min(t8.dmg, cap) + 0.5 * Math.min(t6.dmg, cap * 0.55)) + 1.5 * t8.cast + 1.0 * t8.drawn + W.ctrig * t8.ctrig;
+    return W.dmg * (Math.min(t8.dmg, cap) + 0.5 * Math.min(t6.dmg, cap * 0.55)) + 1.5 * Math.min(t8.cast, opts.castCap || Infinity) + 1.0 * Math.min(t8.drawn, opts.drawCap || Infinity) + W.ctrig * Math.min(t8.ctrig, opts.ctrigCap || Infinity) + (W.prior || 0) * deck.reduce((s, r) => s + (r.prior || 0), 0);   // each term capped at what a real game can reach
   }
 
   // pool: array of records (nonland). lands: record used for every land. size: nonland count wanted.
@@ -54,7 +54,16 @@
         weakest = vals.sort((a, b) => a.v - b.v).slice(0, opts.weak || 10).map((x) => x.o);
       };
       refreshWeakest();
+      // screening: a candidate that cannot beat even the weakest card, on a short run of the same games, is dropped without the full test
+      const screenGames = opts.screenGames || Math.max(16, Math.round(games / 4)), tol = opts.screenTol == null ? 2 : opts.screenTol;
+      let baseScreen = score(mk(cur), screenGames, opts), screenedOut = 0;
+      let ci = 0; const restN = rest.length;
       for (const cand of rest.slice()) {
+        if (opts.onProgress && ci++ % 8 === 0) opts.onProgress({ round: round + 1, rounds, done: ci, total: restN, swaps: log.length - 1 });
+        if (opts.screen !== false && weakest.length) {
+          const t0 = cur.map((c) => (c === weakest[0] ? cand : c));
+          if (!(minCre && creCount(t0) < minCre) && score(mk(t0), screenGames, opts) < baseScreen - tol) { screenedOut++; continue; }
+        }
         let bestSwap = null, bestScore = best;
         // sample a few cards to drop (the sim is the judge; sampling keeps this fast)
         const tries = weakest.slice();
@@ -69,7 +78,7 @@
           picked[picked.indexOf(bestSwap)] = cand; rest[rest.indexOf(cand)] = bestSwap; outs[outs.indexOf(bestSwap)] = cand;
           best = bestScore; improved = true;
           log.push({ step: "swap", in: cand.name, out: bestSwap.name, score: +best.toFixed(1) });
-          refreshWeakest();
+          refreshWeakest(); baseScreen = score(mk(cur), screenGames, opts);
         }
       }
       if (!improved) break;

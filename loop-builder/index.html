@@ -1,28 +1,38 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Loop Builder (prototype)</title>
+<html lang="en"><head><meta charset="utf-8"><title>Loop Builder</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  body { font: 15px/1.45 system-ui, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 16px; color: #1c1c1c; }
-  h1 { font-size: 22px; margin: 0 0 4px; } .sub { color: #555; margin: 0 0 18px; }
-  label { margin-right: 12px; } select, input, button { font: inherit; padding: 4px 8px; }
-  button { cursor: pointer; } #status { margin: 10px 0; color: #555; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  h2 { font-size: 16px; margin: 18px 0 6px; border-bottom: 1px solid #ddd; padding-bottom: 3px; }
-  table { border-collapse: collapse; width: 100%; } td, th { padding: 2px 10px 2px 0; text-align: left; vertical-align: top; } td.num { white-space: nowrap; }
-  th { font-weight: 600; color: #444; } .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .bar { display: inline-block; height: 10px; background: #3b6fb6; vertical-align: middle; } .bar.ref { background: #aaa; }
-  .grp { margin: 8px 0 2px; font-weight: 600; } .cards { margin: 0 0 6px; color: #333; } code { background: #f2f2f2; padding: 1px 4px; }
-  .note { color: #6a4b00; background: #fff6df; padding: 8px 10px; border-radius: 4px; }
+ body { font: 15px/1.45 system-ui, sans-serif; max-width: 1000px; margin: 1.5em auto; padding: 0 1em; color: #222; }
+ h1 { margin-bottom: .1em } .sub { color: #666; margin-top: 0 }
+ fieldset { border: 1px solid #ccd; border-radius: 6px; margin: 1em 0; padding: .6em 1em }
+ legend { font-weight: 600 }
+ button { font: inherit; padding: .4em .9em; cursor: pointer } button:disabled { opacity: .5; cursor: default }
+ select, input[type=text] { font: inherit; padding: .25em } #cmd { min-width: 22em }
+ .bar { display: inline-block; height: .8em; background: #3b6fb6; vertical-align: middle } .ref { background: #aaa }
+ .grp { font-weight: 600; margin-top: .8em } .cards { color: #333 } .note { color: #666; font-size: 90% }
+ table { border-collapse: collapse } td, th { padding: 2px 8px; text-align: left } td.num { text-align: right }
+ #prog { width: 100%; height: 1em } .err { color: #a00 } code { background: #f2f2f6; padding: 0 .3em }
 </style></head><body>
-<h1>Loop Builder <small style="font-weight:400;color:#777">prototype</small></h1>
-<p class="sub">Builds the 99 by playing the deck alone, over and over, and keeping the cards that make the commander's loop run harder.
-It reads only the cards a person has read by hand so far, so it picks from those (Tellah and Saheeli pools).</p>
-<div>
-  <label>Commander <select id="cmd"></select></label>
-  <label>Games per test <input id="games" type="number" value="40" min="10" max="400" style="width:70px"></label>
-  <label>Search rounds <input id="rounds" type="number" value="3" min="1" max="6" style="width:50px"></label>
-  <button id="go">Build deck</button>
-</div>
-<div id="status"></div><div id="out"></div>
-<script src="engine/sim.js"></script><script src="engine/build.js"></script><script src="engine/lands.js"></script><script src="data/pools.js"></script><script src="app.js"></script>
+<h1>Loop Builder</h1>
+<p class="sub">Pick a commander from your own cards. The builder reads what each card does, plays the deck alone thousands of times, and keeps the cards that make the commander's plan run. No EDHREC, so it works for Pauper too.</p>
+
+<fieldset><legend>1. Your collection</legend>
+ <input type="file" id="csv" accept=".csv"> &nbsp;
+ <label><input type="checkbox" id="decks"> also count cards that sit in my ManaBox decks</label> &nbsp;
+ <label>Format <select id="fmt"><option value="">Commander</option><option value="pauper">Pauper Commander</option></select></label>
+ <div id="loadstat" class="note"></div><progress id="lprog" max="1" value="0" style="display:none;width:100%"></progress>
+</fieldset>
+
+<fieldset><legend>2. Commander</legend>
+ <input type="text" id="filter" placeholder="type to filter"> <select id="cmd" size="1"></select>
+ <div class="note">Cards marked ● have a trigger the builder has read. Others still build, around their body and the cards that do something on their own.</div>
+</fieldset>
+
+<fieldset><legend>3. Build</legend>
+ <label>Search <select id="effort"><option value="30,2">Quick (about 1 minute)</option><option value="60,3" selected>Normal (a few minutes)</option><option value="100,3">Thorough (several minutes)</option></select></label>
+ <button id="go" disabled>Build the deck</button> <span id="status" class="note"></span>
+ <progress id="prog" max="1" value="0" style="display:none"></progress>
+</fieldset>
+<div id="out"></div>
+<script src="engine/sim.js"></script><script src="engine/build.js"></script><script src="engine/lands.js"></script><script src="engine/pipeline.js"></script><script src="engine/collection.js"></script><script src="app.js"></script>
 </body></html>
