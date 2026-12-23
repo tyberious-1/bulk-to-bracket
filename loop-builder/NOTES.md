@@ -1,3 +1,5 @@
+# CURRENT GOAL (2026-12-23 ~04:00): sweep built decks with Haiku reviewers, fix reader gaps by category, rebuild to verify, re-run tools/gate.js. Seth found Fumulus (type list ignored) and The Great Goblin (no Goblin option) first: that must not happen again. Details: memory goal-2026-12-23-app-ready-by-morning.md. Packets: tools/make_packets.js.
+
 # STATE 2026-12-22 night (read this first after any context reset; the older notes below are history)
 Goal (Seth): the app is done by AM 2026-12-23 Eastern; his 7-point definition of done is in GOAL.md. "No breaks tonight." He found the Shelob failure (no Spiders) himself: never say done without `tools/gate.js` and `tools/ui_test.js` passing.
 Run: `cd loop-builder && node tools/serve.js` then http://127.0.0.1:8765/ (server sends no-store; hard refresh if the page misbehaves).
