@@ -77,12 +77,17 @@
       const noTok = t.replace(/create[^.]*?token/gi, " ");   // a type it only makes is not a type it cares about
       if (re.test(noTok)) out.push(T);
     }
+    // a list of types: "Insect, Leech, Slug, or Worm you control attacks" names every one of them
+    const listRe = /\b((?:[A-Z][a-z-]+(?:, or |,? or |,? and\/or |, and |,? and |, ))+[A-Z][a-z-]+)\b[^.,;:]{0,14}?(?:you control|you controlled|an opponent controls|spells?|cards?|enters|attacks|dies|in your graveyard)/g;
+    const noTok2 = t.replace(/create[^.]*?token/gi, " "); let m;
+    while ((m = listRe.exec(noTok2))) for (const w of m[1].split(/, or |,? or |,? and\/or |, and |,? and |, /)) { for (const T of [w, w.replace(/es$/, ""), w.replace(/s$/, "")]) if (types.has(T) && !out.includes(T)) { out.push(T); break; } }
     return out;
   }
   // how much a commander cares about a type: strong when it is that type itself, or its text has a lord or a trigger on it (other/another/each T, whenever a T ...); weak when it only grants something ("Thopters you control have haste")
   function typalStrong(cm, T) {
     if (isReal(cm, T)) return true;
     const t = text(cm).replace(/create[^.]*?token/gi, " "), P = plural(T);
+    if (new RegExp("(?:, | or | and |, or )" + P + "\\b|\\b" + P + "(?:, | or )[A-Z]").test(t)) return true;   // named in a list ("Insect, Leech, Slug, or Worm you control attacks"): the list is the plan
     return new RegExp("\\b(?:other|another|each other|each|all|every|whenever (?:a|an|one or more|another)(?: nontoken)?)\\s+" + P + "\\b").test(t) || new RegExp("\\b" + P + "\\b[^.]{0,30}?get [+-]\\d").test(t);
   }
   const isChangeling = (c) => /Creature/.test(c.type_line.split("//")[0]) && /\bChangeling\b/.test(c.oracle_text);

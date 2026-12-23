@@ -4,15 +4,15 @@
 (function (root) {
   const T = (c) => c.oracle_text.replace(/\([^)]*\)/g, "");
   const TOPICS = [
-    ["tokens", /\btokens?\b/i, (x) => /\btokens?\b/i.test(T(x))],
+    ["tokens", /\b(?:creature )?tokens?\b/i, (x) => /create[^.]*creature tokens?|creature tokens? you control|token creatures?|\bpopulate\b|(?:another|other|each) (?:creature )?tokens?|for each (?:creature )?token|tokens? you control|if (?:one or more )?tokens? would be created|(?:twice|double) that many[^.]*tokens?/i.test(T(x))],
     ["+1/+1 counters", /\+1\/\+1 counter|\bcounter on\b/i, (x) => /\+1\/\+1 counter|proliferate|put a counter|bolster|adapt|evolve|outlast|support \d/i.test(T(x))],
     ["energy / other counters", /\b(?:charge|loyalty|-1\/-1|oil|time|stun|shield|poison|experience) counter|\benergy\b/i, (x) => /\b(?:charge|loyalty|-1\/-1|oil|time|stun|shield|poison|experience) counter|\benergy\b/i.test(T(x))],
     ["Food", /sacrifice[^.]*\bFood|\bFoods? (?:you control|tokens?)|create (?:a|an|two|three|x|that many) Foods?\b|for each Food|\bFood spell/, (x) => /\bFood\b/.test(T(x))],
     ["Treasure", /\bTreasure\b/, (x) => /\bTreasure\b/.test(T(x))],
     ["Clue", /\bClues?\b|investigate/i, (x) => /\bClue\b|investigate/i.test(T(x))],
-    ["sacrifice", /whenever you sacrifice|sacrifice (?:another|a|an|one|two|three|x) |sacrificed|you may sacrifice/i, (x) => /sacrifice/i.test(T(x))],
+    ["sacrifice", /whenever (?:you|a player|an opponent|another player|one or more players?) sacrifices?|sacrifices? (?:another|a|an|one|two|three|x|each|target|that) |sacrificed|you may sacrifice/i, (x) => /sacrifice/i.test(T(x))],
     ["dies / graveyard", /\bdies\b|graveyard|\bmill\b/i, (x) => /\bdies\b|graveyard|\bmill/i.test(T(x))],
-    ["life gain/loss", /gain[^.]* life|lose[^.]* life|\blifelink\b/i, (x) => /gain[^.]* life|lose[^.]* life|lifelink|drain/i.test(T(x))],
+    ["life gain/loss", /gain[^.]* life|(?:opponent|player|defending player)[^.]* loses?[^.]* life|\blifelink\b/i, (x) => /gains? (?:\d+|x|that much|an amount of|twice)[^.]* life|you gain life|lifelink|each opponent loses|target (?:player|opponent) loses|defending player loses|drain/i.test(T(x))],
     ["draw", /\bdraws?\b/i, (x) => /\bdraws?\b/i.test(T(x))],
     ["discard", /\bdiscard/i, (x) => /discard/i.test(T(x))],
     ["equipment/aura", /\b(?:Equipment|Aura|equipped|enchanted|attach)/i, (x) => /Equipment|Aura/.test(x.type_line) || /equip|attach/i.test(T(x))],
@@ -26,7 +26,7 @@
     ["Spacecraft / station", /\bSpacecraft\b|\bstation\b|\bwarp\b|\bvoid\b|\bsurveil/i, (x) => /Spacecraft/.test(x.type_line) || /\bstation\b|\bSpacecraft\b|\bwarp\b/i.test(T(x))],
     ["Mounts / saddle", /\bMounts?\b|\bsaddle/i, (x) => /Mount/.test(x.type_line) || /\bsaddle\b|\bMounts?\b/i.test(T(x))],
     ["venture / dungeon", /dungeon|venture/i, (x) => /dungeon|venture/i.test(T(x))],
-    ["extra combat / attackers", /whenever [^.]* attacks|extra combat|attack each/i, (x) => /extra combat|whenever[^.]* attacks|haste|goad/i.test(T(x))],
+    ["extra combat / attackers", /extra combat|additional combat|attack each|whenever (?:one or more |another |a )?(?:other )?(?:\w+ )?creatures? you control attacks?/i, (x) => /extra combat|additional combat|goad|whenever (?:one or more |another |a )?(?:other )?(?:\w+ )?creatures? you control attacks?|creatures you control (?:get|have|gain)[^.]* haste/i.test(T(x))],
   ];
   // topics the commander's text names -> [{ name, uses }]
   function themesOf(commanderCard) { const ct = T(commanderCard); return TOPICS.filter(([, re]) => re.test(ct)).map(([name, , uses]) => ({ name, uses })); }
