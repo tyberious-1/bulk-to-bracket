@@ -40,6 +40,7 @@
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.dataset.tab !== tab));
     if (tab === "commanders") renderCommanders();
+    if (tab === "analytics" && window.LBAnalytics) window.LBAnalytics.render(S, $("analyticsPanel"));
   }
 
   // ---------- collection ----------
@@ -63,7 +64,7 @@
   }
   async function applyCollection() {
     const rows = Coll.filterRows(S.rows, { decks: S.decksOn, offBinders: [...S.offBinders] });
-    const names = [...new Set(rows.map((r) => r.name))];
+    const names = [...new Set(rows.map((r) => r.name))]; S.qty = new Map(); for (const r of rows) S.qty.set(r.name, (S.qty.get(r.name) || 0) + (r.qty || 1));
     const cache = (await kvGet("cards")) || {};
     const need = names.filter((n) => !cache[n]);
     for (let i = 0; i < need.length; i += 75) {

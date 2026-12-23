@@ -26,7 +26,7 @@
     const total = cards.reduce((s, c) => s + copies(c), 0);
 
     // overview
-    const commons = cards.filter((c) => c.legal && c.rarity === "common").length, partnerCmdrs = S.commanders.filter((n) => { const c = cards.find((x) => x.name === n); return c && /Partner|Friends forever|Choose a Background|Doctor's companion/.test(text(c)); }).length;
+    const commons = cards.filter((c) => c.legal && c.rarity === "common").length, partnerCmdrs = S.commanders.filter((c) => /Partner|Friends forever|Choose a Background|Doctor's companion/.test(text(c))).length;
     const readCount = cards.filter((c) => S.labels && S.labels.has(c.name)).length;
     const tile = (l, v, t) => '<div class="stat-card" title="' + esc(t || "") + '"><div class="stat-label">' + l + '</div><div class="stat-value">' + v + "</div></div>";
     let html = '<div class="collection-summary"><h3>What your collection is good for</h3><div class="stat-grid">' + tile("Copies", total) + tile("Different cards", cards.length) + tile("Commander-legal spells", spells.length) + tile("Commanders you own", S.commanders.length, "Legendary creatures and other cards that can lead a deck") + tile("With partners or Backgrounds", partnerCmdrs) + tile("Commons (Pauper)", commons) + tile("Cards the builder can simulate", readCount, "Cards that have a read record; every other card is a plain body or spell") + "</div>";
@@ -74,7 +74,7 @@
     const multi = {}; spells.forEach((c) => { if (c.color_identity.length > 1) { const k = c.color_identity.join(""); multi[k] = (multi[k] || 0) + 1; } });
     const multiK = Object.keys(multi).sort((a, b) => multi[b] - multi[a]).slice(0, 12);
     charts.push(new Chart($("aMulti"), { type: "bar", data: { labels: multiK, datasets: [{ data: multiK.map((k) => multi[k]), backgroundColor: "#f59e0b", borderRadius: 6 }] }, options: { animation: false, maintainAspectRatio: false, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { ticks: tick, grid }, y: { ticks: tick, grid } } } }));
-    const cm = {}; S.commanders.forEach((n) => { const c = cards.find((x) => x.name === n); if (c) { const k = c.color_identity.join("") || "C"; cm[k] = (cm[k] || 0) + 1; } });
+    const cm = {}; S.commanders.forEach((c) => { const k = c.color_identity.join("") || "C"; cm[k] = (cm[k] || 0) + 1; });
     const cmK = Object.keys(cm).sort((a, b) => cm[b] - cm[a]).slice(0, 14);
     charts.push(new Chart($("aCmdr"), { type: "bar", data: { labels: cmK, datasets: [{ data: cmK.map((k) => cm[k]), backgroundColor: "#3b82f6", borderRadius: 6 }] }, options: { animation: false, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: tick, grid }, y: { beginAtZero: true, ticks: Object.assign({ precision: 0 }, tick), grid } } } }));
     const mv = Array(8).fill(0); spells.forEach((c) => { mv[Math.min(7, Math.floor(c.cmc || 0))]++; });

@@ -297,6 +297,6 @@
     if (!r.listed) return "Plain cards (bodies, removal, counters)";
     return "Other";
   }
-  const api = { planSentence, partnersOf, analyze, audit, describe, creatureTypes, typalOf, loopSentence, jobOf, normCard, prepare, buildDeck, toMoxfield, toForge, isLandCard };
+  const api = { ROLE, firstType, planSentence, partnersOf, analyze, audit, describe, creatureTypes, typalOf, loopSentence, jobOf, normCard, prepare, buildDeck, toMoxfield, toForge, isLandCard };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LoopPipeline = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -16,6 +16,7 @@
     <div class="tabs" role="tablist">
       <button class="tab-btn active" type="button" data-tab="build">Build a Deck</button>
       <button class="tab-btn" type="button" data-tab="commanders">Your Commanders</button>
+      <button class="tab-btn" type="button" data-tab="analytics">Collection Analytics</button>
     </div>
 
     <div class="panel progress-panel">
@@ -124,6 +125,13 @@
       </div>
     </div>
 
+    <div class="tab-panel hidden" data-tab="analytics">
+      <div class="panel">
+        <h2>Collection Analytics</h2>
+        <div id="analyticsPanel"><p class="build-mode-copy">Upload a ManaBox CSV on the Build tab first.</p></div>
+      </div>
+    </div>
+
     <div class="tab-panel hidden" data-tab="commanders">
       <div class="panel">
         <h2>Commanders You Own</h2>
@@ -136,6 +144,6 @@
   </div>
   <div id="toast" class="toast hidden">Copied.</div>
   <img id="hoverCard" class="hover-card" alt="" />
-  <script src="engine/sim.js"></script><script src="engine/build.js"></script><script src="engine/lands.js"></script><script src="engine/themes.js"></script><script src="engine/pipeline.js"></script><script src="engine/collection.js"></script><script src="app.js"></script>
+  <script src="engine/sim.js"></script><script src="engine/build.js"></script><script src="engine/lands.js"></script><script src="engine/themes.js"></script><script src="engine/pipeline.js"></script><script src="engine/collection.js"></script><script src="analytics.js"></script><script src="app.js"></script>
 </body>
 </html>

@@ -32,6 +32,13 @@ const shot = async (name) => { const r = await send("Page.captureScreenshot", { 
   await until("!document.getElementById('commanderInput').disabled", "the collection to load (Scryfall reads can take a minute)", 600000);
   console.log("status:", await ev("document.getElementById('statusText').textContent + ' | ' + document.getElementById('subStatusText').textContent"));
   console.log("binder options:", await ev("document.getElementById('binderOptions').innerText.replace(/\\n+/g, ' / ').slice(0, 300)"));
+  if (opt("analytics")) {
+    await ev("document.querySelector('.tab-btn[data-tab=analytics]').click()"); await sleep(2500);
+    console.log("analytics:", await ev("(() => ({ tiles: [...document.querySelectorAll('#analyticsPanel .stat-card')].map((c) => c.innerText.replace(/\\s+/g, ' ')).join(' | '), tribes: document.querySelectorAll('#analyticsPanel .subtype-row').length, roleRows: document.querySelectorAll('#analyticsPanel .role-row').length, canvases: document.querySelectorAll('#analyticsPanel canvas').length, collapsibles: document.querySelectorAll('#analyticsPanel .collapsible-btn').length }))()").then(JSON.stringify));
+    await ev("document.querySelector('#analyticsPanel .collapsible-btn').click()"); await sleep(500);
+    await shot("analytics");
+    console.log(logs.length ? "PAGE ERRORS:\n" + logs.join("\n") : "no page errors"); finish(logs.length ? 1 : 0); return;
+  }
   if (format) { await ev("(() => { const s = document.getElementById('formatSelect'); s.value = '" + format + "'; s.onchange(); })()"); }
   if (opt("viatab")) {
     await ev("document.querySelector('.tab-btn[data-tab=commanders]').click()"); await sleep(1500);
