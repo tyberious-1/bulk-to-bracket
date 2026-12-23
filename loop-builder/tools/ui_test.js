@@ -23,9 +23,11 @@ const shot = async (name) => { const r = await send("Page.captureScreenshot", { 
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); } else if (d.method === "Runtime.exceptionThrown") logs.push("EXCEPTION " + JSON.stringify(d.params.exceptionDetails.exception && d.params.exceptionDetails.exception.description || d.params.exceptionDetails.text)); else if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") logs.push("console.error " + d.params.args.map((a) => a.value || a.description).join(" ")); };
   await send("Runtime.enable"); await send("Page.enable"); await send("DOM.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 1300, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await send("Page.navigate", { url: "http://127.0.0.1:" + port + "/index.html" });
+  const urlFormat = opt("urlformat", "");
+  await send("Page.navigate", { url: "http://127.0.0.1:" + port + "/index.html" + (urlFormat ? "?format=" + urlFormat : "") });
   await until("document.readyState === 'complete' && !!document.getElementById('csvFile')", "the page", 20000);
   console.log("page loaded; tabs:", await ev("[...document.querySelectorAll('.tab-btn')].map((b) => b.textContent).join(' | ')"));
+  if (urlFormat) { const got = await ev("JSON.stringify({select: document.getElementById('formatSelect').value, h1: document.querySelector('h1').textContent})"); console.log("URL ?format=" + urlFormat + " ->", got); if (!got.includes('"select":"' + urlFormat + '"')) { console.log("FAIL: format not preselected"); finish(1); return; } }
   // 1. upload through the real file input
   const doc = await send("DOM.getDocument"); const q = await send("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#csvFile" });
   await send("DOM.setFileInputFiles", { files: [csv], nodeId: q.nodeId });
