@@ -1,0 +1,21 @@
+/* Loop Builder additions on top of the live app's style.css */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.plan-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #374151; border-radius: 999px; background: #1f2937; cursor: pointer; font-size: 0.9rem; }
+.plan-chip.off { opacity: 0.45; text-decoration: line-through; }
+.plan-chip small { color: #9ca3af; }
+.sim-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; margin-left: 8px; }
+.sim-on { background: #064e3b; color: #a7f3d0; } .sim-off { background: #374151; color: #d1d5db; }
+.warn-ok { color: #86efac; }
+.hover-card { position: fixed; z-index: 50; pointer-events: none; width: 250px; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.6); display: none; }
+.cmdr-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #1f2937; }
+.cmdr-row:hover { background: #172033; }
+.cmdr-name { font-weight: 600; }
+.cmdr-tags { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+.tiny-chip { font-size: 0.75rem; background: #1f2937; border: 1px solid #374151; border-radius: 999px; padding: 1px 8px; color: #d1d5db; }
+.stage-note { color: #9ca3af; font-size: 0.9rem; margin-top: 6px; }
+.job-table td, .job-table th { padding: 3px 10px; text-align: left; }
+.job-table td.n { text-align: right; }
+.bar { display: inline-block; height: .8em; background: #3b82f6; vertical-align: middle; border-radius: 2px; }
+.grid-links a { margin-right: 10px; }
+.inline-opts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 8px 0; }
+.inline-opts select { padding: 6px; background: #1f2937; color: #f3f4f6; border: 1px solid #374151; border-radius: 6px; }

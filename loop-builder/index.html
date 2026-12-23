@@ -1,38 +1,141 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Loop Builder</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
- body { font: 15px/1.45 system-ui, sans-serif; max-width: 1000px; margin: 1.5em auto; padding: 0 1em; color: #222; }
- h1 { margin-bottom: .1em } .sub { color: #666; margin-top: 0 }
- fieldset { border: 1px solid #ccd; border-radius: 6px; margin: 1em 0; padding: .6em 1em }
- legend { font-weight: 600 }
- button { font: inherit; padding: .4em .9em; cursor: pointer } button:disabled { opacity: .5; cursor: default }
- select, input[type=text] { font: inherit; padding: .25em } #cmd { min-width: 22em }
- .bar { display: inline-block; height: .8em; background: #3b6fb6; vertical-align: middle } .ref { background: #aaa }
- .grp { font-weight: 600; margin-top: .8em } .cards { color: #333 } .note { color: #666; font-size: 90% }
- table { border-collapse: collapse } td, th { padding: 2px 8px; text-align: left } td.num { text-align: right }
- #prog { width: 100%; height: 1em } .err { color: #a00 } code { background: #f2f2f6; padding: 0 .3em }
-</style></head><body>
-<h1>Loop Builder</h1>
-<p class="sub">Pick a commander from your own cards. The builder reads what each card does, plays the deck alone thousands of times, and keeps the cards that make the commander's plan run. No EDHREC, so it works for Pauper too.</p>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loop Builder: Commander Deck Builder</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="lb.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app">
+    <h1>Loop Builder</h1>
+    <p class="format-banner">Builds from your own collection with no EDHREC: it reads what the commander says, plays the deck alone thousands of times and keeps the cards that make the plan run.</p>
 
-<fieldset><legend>1. Your collection</legend>
- <input type="file" id="csv" accept=".csv"> &nbsp;
- <label><input type="checkbox" id="decks"> also count cards that sit in my ManaBox decks</label> &nbsp;
- <label>Format <select id="fmt"><option value="">Commander</option><option value="pauper">Pauper Commander</option></select></label>
- <div id="loadstat" class="note"></div><progress id="lprog" max="1" value="0" style="display:none;width:100%"></progress>
-</fieldset>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="build">Build a Deck</button>
+      <button class="tab-btn" type="button" data-tab="commanders">Your Commanders</button>
+    </div>
 
-<fieldset><legend>2. Commander</legend>
- <input type="text" id="filter" placeholder="type to filter"> <select id="cmd" size="1"></select>
- <div class="note">Cards marked ● have a trigger the builder has read. Others still build, around their body and the cards that do something on their own.</div>
-</fieldset>
+    <div class="panel progress-panel">
+      <h2>Progress</h2>
+      <div id="progressContainer"><div id="progressBar"></div></div>
+      <div id="statusText">Idle</div>
+      <div id="subStatusText" class="sub-status"></div>
+    </div>
 
-<fieldset><legend>3. Build</legend>
- <label>Search <select id="effort"><option value="30,2">Quick (about 1 minute)</option><option value="60,3" selected>Normal (a few minutes)</option><option value="100,3">Thorough (several minutes)</option></select></label>
- <button id="go" disabled>Build the deck</button> <span id="status" class="note"></span>
- <progress id="prog" max="1" value="0" style="display:none"></progress>
-</fieldset>
-<div id="out"></div>
-<script src="engine/sim.js"></script><script src="engine/build.js"></script><script src="engine/lands.js"></script><script src="engine/pipeline.js"></script><script src="engine/collection.js"></script><script src="app.js"></script>
-</body></html>
+    <div class="tab-panel" data-tab="build">
+      <div class="panel">
+        <label for="csvFile">Upload ManaBox CSV</label>
+        <input id="csvFile" type="file" accept=".csv" />
+        <div id="binderOptions" class="binder-options hidden"></div>
+
+        <label for="commanderInput">Commander Name</label>
+        <div class="autocomplete-wrap">
+          <input id="commanderInput" type="text" placeholder="Upload your CSV, then start typing a commander name..." autocomplete="off" disabled />
+          <div id="autocompleteList" class="autocomplete-list hidden"></div>
+        </div>
+
+        <div id="partnerRow" class="hidden">
+          <label id="partnerLabel" for="partnerInput">Partner</label>
+          <div class="autocomplete-wrap">
+            <input id="partnerInput" type="text" placeholder="Click here to see who this commander can pair with..." autocomplete="off" />
+            <div id="partnerAutocompleteList" class="autocomplete-list hidden"></div>
+          </div>
+          <button type="button" id="clearPartner">No partner</button>
+        </div>
+
+        <div class="inline-opts">
+          <label>Format
+            <select id="formatSelect"><option value="">Commander</option><option value="pauper">Pauper Commander (uncommon commander, commons only)</option></select>
+          </label>
+          <label>Search
+            <select id="effortSelect"><option value="30,2">Quick (about 1 minute)</option><option value="60,3" selected>Normal (a few minutes)</option><option value="100,3">Thorough (several minutes)</option></select>
+          </label>
+        </div>
+
+        <label for="funPicksInput">Fun picks (optional)</label>
+        <textarea id="funPicksInput" rows="3" placeholder="Up to 5 cards you just like, one per line, e.g. Fleet Swallower. They go in the deck if they are legal and in your colours."></textarea>
+        <div id="funPicksNote" class="fun-picks-note"></div>
+
+        <button id="generateBtn" type="button" disabled>Generate Deck</button>
+      </div>
+
+      <div id="emptyState" class="panel empty-state">
+        <h2>How it works</h2>
+        <p>1. Upload your ManaBox CSV (binders are counted; wish lists never are; choose which binders count below the upload).<br>
+           2. Pick a commander. The page shows what its text talks about (creature types, themes) and how many matching cards you own.<br>
+           3. Generate. The builder plays candidate decks alone, keeps what makes the plan run, and checks the result against the commander's text.<br>
+           4. Download the deck for Forge, or copy the list for Moxfield. Every card links to Scryfall.</p>
+        <p class="build-mode-copy">Card data comes from Scryfall (card names only are sent) and stays in this browser.</p>
+      </div>
+
+      <div id="planOptionsPanel" class="panel hidden">
+        <h2>Plan Options</h2>
+        <div id="planIntro" class="build-mode-copy"></div>
+        <div id="planOptions"></div>
+      </div>
+
+      <div id="postBuildControls" class="panel hidden">
+        <h2>Regenerate With Different Priorities</h2>
+        <div id="priorityButtons" class="priority-buttons"></div>
+      </div>
+
+      <div id="results" class="hidden">
+        <div class="results-grid">
+          <div class="panel">
+            <h2>Commander</h2>
+            <div class="commander-column">
+              <div class="commander-image-wrap"><img id="commanderImage" class="commander-image" alt="Commander card image" /><img id="partnerImage" class="commander-image hidden" alt="Partner card image" /></div>
+              <div id="commanderMeta" class="commander-meta"></div>
+              <div id="colorPips" class="color-pips"></div>
+              <h3 class="themes-heading">Detected Themes</h3>
+              <div id="themeChips" class="theme-chips"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Deck Report</h2>
+            <div class="dashboard-grid">
+              <div id="deckStats" class="panel stat-panel"></div>
+              <div class="panel chart-panel"><div class="chart-title">Mana Curve</div><div class="chart-canvas-wrap"><canvas id="manaCurveChart"></canvas></div></div>
+              <div class="panel chart-panel"><div class="chart-title">Card Type Breakdown</div><div class="chart-canvas-wrap"><canvas id="typeBreakdownChart"></canvas></div></div>
+            </div>
+            <div id="deckSummary" class="deck-summary"></div>
+            <div id="buildBreakdown" class="build-breakdown"></div>
+            <div id="warningsPanel" class="warnings-panel"></div>
+            <div id="soloPanel" class="build-breakdown"></div>
+
+            <div class="preview-heading">Grouped Preview
+              <span class="preview-actions">
+                <button id="dlForgeBtn" type="button" class="preview-copy-btn">Download for Forge (.dck)</button>
+                <button id="copyPreviewBtn" type="button" class="preview-copy-btn">Copy list</button>
+              </span>
+            </div>
+            <div id="gridLinks" class="build-mode-copy grid-links"></div>
+            <div id="exportPreview" class="export-preview"></div>
+
+            <div class="preview-heading">Plain Text Export</div>
+            <textarea id="moxfieldExport" class="export-box" readonly></textarea>
+            <button id="copyExportBtn" type="button">Copy Decklist</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel hidden" data-tab="commanders">
+      <div class="panel">
+        <h2>Commanders You Own</h2>
+        <p class="build-mode-copy">Upload a CSV on the Build tab first. <span class="sim-badge sim-on">trigger simulated</span> means the builder can play that commander's own trigger; every commander is built around the creature types and themes its text names.</p>
+        <input id="cmdrFilter" type="text" placeholder="Filter by name..." />
+        <div id="cmdrColors" class="color-pips"></div>
+        <div id="commandersPanel"></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden">Copied.</div>
+  <img id="hoverCard" class="hover-card" alt="" />
+  <script src="engine/sim.js"></script><script src="engine/build.js"></script><script src="engine/lands.js"></script><script src="engine/themes.js"></script><script src="engine/pipeline.js"></script><script src="engine/collection.js"></script><script src="app.js"></script>
+</body>
+</html>

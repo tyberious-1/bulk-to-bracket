@@ -100,7 +100,7 @@
     const hand = lib.splice(0, 7);
     const bf = []; // permanents: { rec, power, sick, token }
     let turnNow = 0; const landRecs = []; let cmdTrigs = 0, trigs = 0, ncCast = 0, cmdrTurn = 0, lands = 0, oppLife = 40, drawn = 0, cast = 0, tokensMade = 0, dmgTotal = 0, freeCasts = 0;
-    const cmdr = opts.commander || null; let cmdrOut = false;
+    const cmdr = opts.commander || null, cmdr2 = opts.commander2 || null; let cmdrOut = false, cmdr2Out = false; const isCmdr = (r) => r === cmdr || r === cmdr2;
     const byTurn = [];
     let castIsThisTurn = false, drawsThisTurn = 0, freeThisTurn = 0;
 
@@ -146,7 +146,7 @@
 
     const fireSac = (n, pool, depth) => {
       depth = (depth || 0) + 1; if (depth > 4) return;
-      for (const p of bf.slice()) for (const tr of p.rec.on) if (tr.ev === "sac.food") for (let k = 0; k < n; k++) { trigs++; if (p.rec === cmdr) cmdTrigs++; run(tr.outs, { src: p, spent: 0, mv: 0, pool, depth }); }
+      for (const p of bf.slice()) for (const tr of p.rec.on) if (tr.ev === "sac.food") for (let k = 0; k < n; k++) { trigs++; if (isCmdr(p.rec)) cmdTrigs++; run(tr.outs, { src: p, spent: 0, mv: 0, pool, depth }); }
     };
     function run(outs, ctx) {
       for (const o of outs) {
@@ -201,14 +201,14 @@
           const ok = t.ev === "cast.any" || (t.ev === "cast.nc" && nc) || (t.ev === "cast.is" && is) || (t.ev === "cast.art" && art);
           if (ok) {
             const times = 1 + (is && bf.some((q) => q.rec.dblCastIs) ? 1 : 0) + (p.rec.types.has("creature") && bf.some((q) => q.rec.dblCastCre) ? 1 : 0);
-            for (let k = 0; k < times; k++) { trigs++; if (p.rec === cmdr) cmdTrigs++; run(t.outs, Object.assign({ src: p }, ctx0)); }
+            for (let k = 0; k < times; k++) { trigs++; if (isCmdr(p.rec)) cmdTrigs++; run(t.outs, Object.assign({ src: p }, ctx0)); }
           }
         }
       }
     }
 
     function castSpell(r, spent, pool, depth) {
-      cast++; if (!r.types.has("creature")) ncCast++; if (r === cmdr && !cmdrTurn) cmdrTurn = turnNow;
+      cast++; if (!r.types.has("creature")) ncCast++; if (isCmdr(r) && !cmdrTurn) cmdrTurn = turnNow;
       fireCast(r, spent, pool, depth);
       const ctx = { spent, mv: r.mv, pool, depth, src: null };
       if (r.types.has("creature") || r.types.has("artifact") || r.types.has("enchantment") || r.types.has("planeswalker") || r.stay) {
@@ -245,10 +245,10 @@
       let progress = true;
       while (progress) {
         progress = false;
-        const options = [...hand.filter((c) => !isLand(c)), ...(cmdr && !cmdrOut ? [cmdr] : [])].filter((c) => costOf(c) <= pool.mana && colorOk(c, pool)).sort((x, y) => prio(x) - prio(y) || costOf(x) - costOf(y));
+        const options = [...hand.filter((c) => !isLand(c)), ...(cmdr && !cmdrOut ? [cmdr] : []), ...(cmdr2 && !cmdr2Out ? [cmdr2] : [])].filter((c) => costOf(c) <= pool.mana && colorOk(c, pool)).sort((x, y) => prio(x) - prio(y) || costOf(x) - costOf(y));
         if (options.length) {
           const c = options[0];
-          if (c === cmdr) cmdrOut = true; else hand.splice(hand.indexOf(c), 1);
+          if (c === cmdr) cmdrOut = true; else if (c === cmdr2) cmdr2Out = true; else hand.splice(hand.indexOf(c), 1);
           const cost = costOf(c);
           pool.mana -= cost;
           castSpell(c, cost, pool, 0);

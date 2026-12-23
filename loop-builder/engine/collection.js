@@ -23,11 +23,14 @@
     const out = [];
     for (const r of rows) {
       const type = iT >= 0 ? (r[iT] || "").trim().toLowerCase() : "binder", binder = iB >= 0 ? (r[iB] || "").trim() : "";
-      if (type === "list") continue; if (type === "deck" && !opts.decks) continue; if (skip.includes(binder.toLowerCase())) continue;
+      if (type === "list" && !opts.keepLists) continue; if (type === "deck" && !opts.decks) continue; if (skip.includes(binder.toLowerCase())) continue;
       out.push({ name: r[iName].split(" // ")[0].trim(), fullName: r[iName].trim(), qty: Number(r[iQty]) || 1, rarity: (r[iRar] || "").toLowerCase(), binder, binderType: type });
     }
     return out;
   }
-  const api = { parseCsv };
+  // every row, unfiltered, so the page can list binders and let the player choose; then pick rows with filterRows
+  function parseAll(text) { return parseCsv(text, { decks: true, skipBinders: [], keepLists: true }); }
+  function filterRows(rows, o) { o = o || {}; const off = new Set((o.offBinders || []).map((x) => x.toLowerCase())); return rows.filter((r) => r.binderType !== "list" && (r.binderType !== "deck" || o.decks) && !off.has((r.binder || "").toLowerCase())); }
+  const api = { parseCsv, parseAll, filterRows };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LoopCollection = api;
 })(typeof window !== "undefined" ? window : globalThis);

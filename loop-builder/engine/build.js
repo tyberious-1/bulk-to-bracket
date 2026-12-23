@@ -8,12 +8,14 @@
 
   // How good a deck's loop is: damage by turn 8 carries most, cards drawn and spells cast show the loop running.
   // Turn 6 counts too, so a deck that does nothing until turn 8 does not win.
+  // each theme the commander names counts up to themeCap cards, so one broad theme cannot crowd out a narrow one
+  function themeScore(deck, cap) { const n = {}; for (const r of deck) if (r.themeIdx) for (const i of r.themeIdx) n[i] = (n[i] || 0) + 1; let s = 0; for (const k in n) s += Math.min(n[k], cap); return s; }
   function score(deck, games, opts) {
-    const ev = Sim.evaluate(deck, games, opts.seed || 11, { turns: opts.horizon || 8, commander: opts.commander, colors: !!opts.landsFn });
+    const ev = Sim.evaluate(deck, games, opts.seed || 11, { turns: opts.horizon || 8, commander: opts.commander, commander2: opts.commander2, colors: !!opts.landsFn });
     const t6 = ev[5], t8 = ev[ev.length - 1];
     const W = opts.weights || { dmg: 1, ctrig: 0 };
     const cap = opts.dmgCap || Infinity;
-    return W.dmg * (Math.min(t8.dmg, cap) + 0.5 * Math.min(t6.dmg, cap * 0.55)) + 1.5 * Math.min(t8.cast, opts.castCap || Infinity) + 1.0 * Math.min(t8.drawn, opts.drawCap || Infinity) + W.ctrig * Math.min(t8.ctrig, opts.ctrigCap || Infinity) + (W.prior || 0) * deck.reduce((s, r) => s + (r.prior || 0), 0);   // each term capped at what a real game can reach
+    return W.dmg * (Math.min(t8.dmg, cap) + 0.5 * Math.min(t6.dmg, cap * 0.55)) + 1.5 * Math.min(t8.cast, opts.castCap || Infinity) + 1.0 * Math.min(t8.drawn, opts.drawCap || Infinity) + W.ctrig * Math.min(t8.ctrig, opts.ctrigCap || Infinity) + (W.prior || 0) * deck.reduce((s, r) => s + (r.prior || 0), 0) + (W.theme || 0) * themeScore(deck, opts.themeCap || 8) + (W.typal || 0) * Math.min(deck.reduce((s, r) => s + (r.typal || 0), 0), opts.typalCap || 24);   // each term capped at what a real game can reach
   }
 
   // pool: array of records (nonland). lands: record used for every land. size: nonland count wanted.

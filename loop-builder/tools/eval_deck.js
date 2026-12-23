@@ -1,7 +1,8 @@
 // eval_deck.js <deck.dck> "<commander>" [games]: play a Forge .dck alone in the simulator with the labels and the card cache; print the numbers the search scores.
 const fs = require("fs"), path = require("path"), Sim = require("../engine/sim.js"), Pipe = require("../engine/pipeline.js"), Lands = require("../engine/lands.js");
 const [deckFile, commander, gamesArg] = process.argv.slice(2);
-const cache = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/cards_cache.json"), "utf8"));
+let cache = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/cards_cache.json"), "utf8"));
+if (process.env.CARDS) { cache = {}; for (const c of JSON.parse(fs.readFileSync(process.env.CARDS, "utf8"))) cache[c.name] = Pipe.normCard(c); }   // CARDS=<scryfall json>: another collection
 const labels = new Map(fs.readFileSync(path.join(__dirname, "../data/labels.txt"), "utf8").split("\n").filter((l) => l.trim() && l[0] !== "#").map((l) => [l.split("|")[0].trim(), l]));
 const cards = Object.values(cache); const prep = Pipe.prepare(cards.map((c) => Object.assign({}, c, { legal: true, color_identity: ["W", "U", "B", "R", "G"] })), labels, commander, {});
 const deck = [], missing = [];

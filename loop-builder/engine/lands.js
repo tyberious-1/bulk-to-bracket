@@ -4,7 +4,7 @@
 (function (root) {
   function chooseLands(spells, commander, landPool, n, basicMaker) {
     const pip = {}; const add = (r, w) => { for (const k in r.pips || {}) if (k.length === 1) pip[k] = (pip[k] || 0) + r.pips[k] * w; };
-    spells.forEach((r) => add(r, 1)); if (commander) add(commander, 2);
+    spells.forEach((r) => add(r, 1)); [].concat(commander || []).forEach((c) => add(c, 2));
     const cols = Object.keys(pip).filter((k) => pip[k] > 0), total = cols.reduce((s, k) => s + pip[k], 0) || 1;
     const fixes = (l) => l.produces.filter((c) => cols.includes(c)).length;
     const pool = landPool.filter((l) => fixes(l) >= 2).sort((a, b) => (a.tappedLand - b.tappedLand) || (fixes(b) - fixes(a)));

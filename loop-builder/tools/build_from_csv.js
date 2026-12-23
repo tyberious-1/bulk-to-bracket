@@ -32,12 +32,16 @@ const labels = new Map(fs.readFileSync(path.join(__dirname, "../data/labels.txt"
     const list = cards.filter((c) => (pauper ? c.rarity === "uncommon" && /Creature/.test(c.type_line) : /Legendary (?:\w+ )*Creature/.test(c.type_line)) && c.legal).map((c) => c.name).sort(); console.log(list.join("\n")); return;
   }
   const t0 = Date.now();
-  const prep = Pipe.prepare(cards, labels, commander, { format: process.env.FORMAT });
+  const prep = Pipe.prepare(cards, labels, commander, { format: process.env.FORMAT, partner: process.env.PARTNER || undefined });
   console.error("pool", prep.pool.length, JSON.stringify(prep.notes));
   const built = Pipe.buildDeck(prep, { games: Number(process.env.GAMES || 80), rounds: Number(process.env.ROUNDS || 3), seed: Number(process.env.SEED || 5), size: Number(process.env.SIZE || 62), minCreatures: process.env.MIN_CRE ? Number(process.env.MIN_CRE) : undefined });
   const base = outArg || path.join(process.cwd(), commander.split(",")[0].replace(/[^\w]+/g, "_"));
   fs.writeFileSync(base + ".dck", Pipe.toForge(prep, built, "LB")); fs.writeFileSync(base + ".txt", Pipe.toMoxfield(prep, built));
   console.log("built in", ((Date.now() - t0) / 1000).toFixed(0), "s | spells", built.names.length, "| lands", built.lands.length, "| score", built.score.toFixed(1));
-  console.log("files:", base + ".dck", base + ".txt");
+  { const nm = [commander].concat(built.names, [...built.landCounts.keys()].filter((n) => !/^(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(n))), fr = (n) => n.split(" // ")[0];
+    const md = ["# " + commander, "", ...nm.map((n) => "- [" + n + "](https://scryfall.com/search?q=" + encodeURIComponent('!"' + fr(n) + '"') + ")")];
+    for (let i = 0; i < nm.length; i += 20) md.push("", "Grid " + (i + 1) + "-" + Math.min(nm.length, i + 20) + ": https://scryfall.com/search?as=grid&order=name&q=" + encodeURIComponent(nm.slice(i, i + 20).map((n) => '!"' + fr(n) + '"').join(" or ")));
+    fs.writeFileSync(base + ".links.md", md.join("\n") + "\n"); }
+  console.log("files:", base + ".dck", base + ".txt", base + ".links.md");
   console.log(built.names.join("; "));
 })();
