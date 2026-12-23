@@ -183,7 +183,7 @@
       for (const [c] of scored.slice(0, n)) { used.add(c.name); support.push(rec.get(c.name)); }
       return Math.min(n, scored.length);
     };
-    const want = Object.assign({ removal: 6, ramp: 7, counter: ident.includes("U") ? 2 : 0 }, opts.support || {});
+    const want = Object.assign({ removal: 6, ramp: Number((typeof process !== "undefined" && process.env && process.env.RAMP_WANT) || 10) + (cmdrCard.cmc >= 6 ? 2 : 0), counter: ident.includes("U") ? 2 : 0 }, opts.support || {});
     const got = {}; for (const role of ["removal", "ramp", "counter"]) got[role] = take(role, want[role]);
     // pool: every card whose record does something, then the best plain bodies
     const engine = [], plainCre = [];
@@ -270,14 +270,14 @@
       let guard = 0;
       while (cur.filter(q.test).length < q.need && guard++ < 14) {
         const cands = prep.pool.filter((r) => !cur.includes(r) && q.test(r)).sort((a, b) => pri(b) - pri(a) || a.mv - b.mv).slice(0, 12);
-        if (!cands.length) { if (process.env.REPAIR_DEBUG) console.error("repair: no candidates for", q.name); break; }
+        if (!cands.length) { if (typeof process !== "undefined" && process.env && process.env.REPAIR_DEBUG) console.error("repair: no candidates for", q.name); break; }
         const base = Build.score(mk(cur), o.games, o.scoreOpts), blank = Sim.plainRecord("blank", 3, "Sorcery", 0);
         const counts = quotas.map((qq) => cur.filter(qq.test).length), removable = (r) => !isSupport(r) && quotas.every((qq, i) => !qq.test(r) || counts[i] > qq.need);
         const victims = cur.filter(removable).map((r) => ({ r, v: base - Build.score(mk(cur.map((c) => (c === r ? blank : c))), o.games, o.scoreOpts) })).sort((a, b) => a.v - b.v).slice(0, 14);
-        if (!victims.length) { if (process.env.REPAIR_DEBUG) console.error("repair: no victims for", q.name, "deck", cur.length, "protected", cur.filter((r) => inAny(r)).length, "support", cur.filter(isSupport).length); break; }
+        if (!victims.length) { if (typeof process !== "undefined" && process.env && process.env.REPAIR_DEBUG) console.error("repair: no victims for", q.name, "deck", cur.length, "protected", cur.filter((r) => inAny(r)).length, "support", cur.filter(isSupport).length); break; }
         let best = null;
         for (const c of cands) for (const { r } of victims) { const t = cur.map((x) => (x === r ? c : x)); if (cre(t) < Math.min(o.minCreatures, cre(cur))) continue; const s = Build.score(mk(t), o.games, o.scoreOpts); if (!best || s > best.s) best = { s, r, c }; }
-        if (!best) { if (process.env.REPAIR_DEBUG) console.error("repair: no legal swap for", q.name); break; }
+        if (!best) { if (typeof process !== "undefined" && process.env && process.env.REPAIR_DEBUG) console.error("repair: no legal swap for", q.name); break; }
         cur = cur.map((x) => (x === best.r ? best.c : x)); repairs.push(q.name + ": +" + best.c.name + " -" + best.r.name);
       }
     }
