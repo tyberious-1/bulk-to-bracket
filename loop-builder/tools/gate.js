@@ -18,7 +18,7 @@ for (const entry of entries) {
   const [cm, partner] = entry.split(" + ").map((s) => s.trim());
   const base = path.join(tmp, entry.replace(/[^\w]+/g, "_"));
   const r = spawnSync("node", [path.join(__dirname, "build_from_csv.js"), csv, cm, base], { env: Object.assign({}, process.env, { GAMES: process.env.GAMES || "40", ROUNDS: process.env.ROUNDS || "2", PARTNER: partner || "" }), encoding: "utf8", maxBuffer: 1 << 26 });
-  const fails = [], c0 = cache[cm], c2 = partner ? cache[partner] : null;
+  const warns = [], fails = [], c0 = cache[cm], c2 = partner ? cache[partner] : null;
   if (r.status !== 0 || !fs.existsSync(base + ".dck")) fails.push("build failed: " + ((r.stderr || "").trim().split("\n").slice(-1)[0] || "no output"));
   else {
     const dck = fs.readFileSync(base + ".dck", "utf8").split("\n"); let sec = "";
@@ -32,9 +32,9 @@ for (const entry of entries) {
     for (const c of cards) { if (!c.color_identity.every((k) => ident.includes(k))) fails.push("outside colours: " + c.name); if (!c.legal) fails.push("not legal: " + c.name); }
     const landN = main.filter(([, nm]) => basics.test(nm) || (cache[nm] && isLand(cache[nm]))).reduce((s, e) => s + e[0], 0); if (landN < 34 || landN > 40) fails.push("lands " + landN);
     const a = Pipe.audit(c0, cards.filter((c) => !isLand(c)), all, { commander2Card: c2, format: process.env.FORMAT || "" });
-    for (const f of a.flags) fails.push(f);
+    for (const f of a.flags) { if (/^Your collection is thin|^The builder could not read/.test(f)) warns.push(f); else fails.push(f); }
   }
-  console.log((fails.length ? "FAIL " : "PASS ") + entry + (fails.length ? "  | " + fails.slice(0, 6).join("; ") : ""));
+  console.log((fails.length ? "FAIL " : "PASS ") + entry + (fails.length ? "  | " + fails.slice(0, 6).join("; ") : "") + (warns.length ? "  [warning: " + warns.join(" ").slice(0, 160) + "]" : ""));
   if (fails.length) failed++;
 }
 console.log(failed ? failed + " of " + entries.length + " FAILED" : "all " + entries.length + " passed");

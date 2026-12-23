@@ -2243,3 +2243,11 @@ button:disabled {
   height: 18px;
   font-size: 10px;
 }
+
+/* Bracket / support lists in the deck report */
+#bracketPanel { display: grid; gap: 12px; margin: 14px 0; }
+.support-list { margin: 6px 0; }
+.support-list summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.support-list .info-card-copy { padding: 6px 0 10px; line-height: 1.7; }
+#bracketPanel .badge { color: #0f172a; font-weight: 700; padding: 8px 14px; border-radius: 999px; white-space: nowrap; align-self: center; }
+#bracketPanel .power-card { display: flex; justify-content: space-between; gap: 16px; align-items: center; }

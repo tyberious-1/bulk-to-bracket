@@ -209,9 +209,10 @@
     const chips = r.typal.map((t) => '<span class="theme-chip">' + esc(t) + " (creature type)</span>").concat(r.themes.map((t) => '<span class="theme-chip">' + esc(t) + "</span>"));
     chips.push(S.analysis && S.analysis.simulated ? '<span class="theme-chip">trigger simulated</span>' : '<span class="theme-chip theme-chip-muted">trigger not simulated</span>');
     $("themeChips").innerHTML = chips.join("");
+    const sup = LoopBracket.roleLists(m.names.map((n) => cardOf(n)).filter(Boolean));
     const ncmd = p ? 2 : 1, total = m.names.length + m.landCounts.reduce((s, x) => s + x[1], 0) + ncmd;
     const stat = (l, v) => '<div class="stat-card"><div class="stat-label">' + l + '</div><div class="stat-value">' + v + "</div></div>";
-    $("deckStats").innerHTML = '<div class="stat-panel-header"><div class="stat-panel-title">Deck Stats</div></div><div class="stat-grid">' + stat("Cards", total) + stat("Lands", r.typeCount.Land) + stat("Creatures", r.roles.creatures) + stat("Avg MV", r.avgMv) + stat("Removal", r.roles.removal) + stat("Ramp", r.roles.ramp) + stat("Draw", r.roles.draw) + "</div>";
+    $("deckStats").innerHTML = '<div class="stat-panel-header"><div class="stat-panel-title">Deck Stats</div></div><div class="stat-grid">' + stat("Cards", total) + stat("Lands", r.typeCount.Land) + stat("Creatures", r.roles.creatures) + stat("Avg MV", r.avgMv) + stat("Removal", sup.removal.length) + stat("Ramp", sup.ramp.length) + stat("Draw", sup.draw.length) + "</div>";
     charts.forEach((x) => x.destroy()); charts = [];
     if (window.Chart) {
       charts.push(new Chart($("manaCurveChart"), { type: "bar", data: { labels: ["0", "1", "2", "3", "4", "5", "6", "7+"], datasets: [{ label: "Spells", data: r.curve, backgroundColor: "#3b82f6" }] }, options: { animation: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#d1d5db" } }, y: { ticks: { color: "#d1d5db", precision: 0 } } } } }));
@@ -222,6 +223,18 @@
     const jobs = {}; for (const row of r.rows) if (row.job !== "Lands") jobs[row.job] = (jobs[row.job] || 0) + 1;
     $("buildBreakdown").innerHTML = '<div class="build-breakdown-grid">' + Object.keys(jobs).sort().map((j) => '<div class="build-breakdown-item"><span>' + esc(j) + "</span><strong>" + jobs[j] + "</strong></div>").join("") + '<div class="build-breakdown-item"><span>Lands</span><strong>' + r.typeCount.Land + "</strong></div></div>";
     $("warningsPanel").innerHTML = r.warnings.length ? r.warnings.map((w) => '<div class="warning-line">' + esc(w) + "</div>").join("") : '<div class="warn-ok">Checked against the commander\'s text: creature types, themes, removal, ramp and creature count all look covered.</div>';
+    // bracket badge, Game Changers and the support lists (ramp, removal, wipes, counters, draw), read from each card's own text
+    (function () {
+      const deckCards = [c].concat(p ? [p] : [], m.names.map((n) => cardOf(n)).filter(Boolean), m.landCounts.map((x) => cardOf(x[0])).filter(Boolean));
+      const e = LoopBracket.estimate(deckCards, [c.name], pauperOn() ? "pauper" : "");
+      const link = (n) => '<a class="preview-card-link" href="' + sfPage(n) + '" target="_blank" rel="noopener" data-card="' + esc(n) + '">' + esc(n) + "</a>";
+      const names = (l) => l.slice().sort().map(link).join(" &middot; ");
+      let b = '<div class="power-card"><div class="power-card-copy"><div class="power-card-label">Deck Bracket</div><div class="power-card-subtitle">' + e.reasons.map(esc).join("; ") + (e.note ? ". " + esc(e.note) : "") + '</div></div><div class="badge badge-b' + e.bracket + '">' + esc(e.label) + "</div></div>";
+      b += '<div class="info-card"><div class="info-card-title">Game Changers (' + e.gameChangers.length + ")</div><div class=\"info-card-copy\">" + (e.gameChangers.length ? names(e.gameChangers) : "None in this build.") + "</div></div>";
+      const sec = (k) => { const l = e.lists[k]; return '<details class="support-list"><summary>' + esc(e.roleName[k]) + " <strong>" + l.length + "</strong></summary><div class=\"info-card-copy\">" + (l.length ? names(l) : "None.") + "</div></details>"; };
+      b += '<div class="info-card"><div class="info-card-title">Support package (read from each card\'s text)</div>' + ["ramp", "removal", "wipes", "counters", "draw"].map(sec).join("") + "</div>";
+      $("bracketPanel").innerHTML = b;
+    })();
     const mx = Math.max(1, ...m.stats.map((x) => x.dmg));
     $("soloPanel").innerHTML = "<strong>Played alone, 400 games</strong> (no opponent: it shows how hard the plan runs, not how the deck does in a game)<table class='job-table'><tr><th></th><th>Damage</th><th>Cards drawn</th><th>Spells cast</th></tr>" + m.stats.filter((x) => x.turn >= 3).map((x) => "<tr><td>Turn " + x.turn + '</td><td class="n"><span class="bar" style="width:' + Math.round((x.dmg / mx) * 90) + 'px"></span> ' + x.dmg + '</td><td class="n">' + x.drawn + '</td><td class="n">' + x.cast + "</td></tr>").join("") + "</table>";
     const groups = {}; for (const row of r.rows) (groups[row.job] = groups[row.job] || []).push(row);
