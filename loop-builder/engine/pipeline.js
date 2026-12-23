@@ -57,8 +57,13 @@
     if (/target opponent draws|each player draws|you and target opponent each draw|each player discards? (?:their|a) hand|each player shuffles/i.test(t)) return true;
     if (/blocked or was blocked by an? [A-Z]/.test(t)) return true;                            // needs a creature type it does not have
     for (const m of t.matchAll(/\b(White|Blue|Black|Red|Green) (?:creature )?spells you cast cost/g)) if (!x.ident.includes({ White: "W", Blue: "U", Black: "B", Red: "R", Green: "G" }[m[1]])) return true;   // a cost cut for a colour the deck is not
-    if (x.gyCmd && /exile all graveyards|exile target player's graveyard|exile (?:up to one )?target cards? from a graveyard|cards in graveyards can't be the targets|shuffle your graveyard into your library|exile all cards from (?:all )?graveyards/i.test(t)) return true;   // graveyard hate in a graveyard deck
-    if (/Creature/.test(first) && /^Defender\s*$/i.test(t.trim())) return true;               // a wall with no text
+    if (x.gyCmd && /exile all graveyards|exile (?:any number of )?target players?'? graveyards?|exile target player's graveyard|exile (?:up to one )?target cards? from a graveyard|cards in graveyards can't be the targets|shuffle your graveyard into your library|exile all cards from (?:all )?graveyards/i.test(t)) return true;   // graveyard hate in a graveyard deck
+    if (/Creature/.test(first) && /^Defender\s*$/i.test(t.trim())) return true;
+    if (/can't attack or block unless/i.test(t)) return true;                                   // a body that mostly cannot act
+    if (/another (?:creature|permanent|card) named|if you control (?:another|a) [^.]*named|discard another card named/i.test(t)) return true;   // needs a second copy of itself
+    if (/at the beginning of your upkeep, tap (?:this|it)\b/i.test(t)) return true;
+    if (/destroy target (?:red|blue|white|black|green) (?:permanent|creature)|target (?:red|blue|white|black|green) (?:permanent|creature|spell)/i.test(t) && /^(?:Instant|Sorcery)/.test(first)) return true;   // colour hate for a colour the game may not have
+    if (/pay \d+ life: Add|\{T\}, Pay \d+ life: Add/i.test(t)) return true;               // life-paying mana               // a wall with no text
     // a lord or payoff for a creature type the deck is not built on ("Goblins you control ..." in a deck with no Goblins)
     if (!/Changeling/.test(t)) for (const w of new Set(t.match(/\b[A-Z][a-z]+(?:-[A-Za-z]+)?\b/g) || [])) {
       const T = types0has(x.types, w); if (!T || x.typal.includes(T) || new RegExp("\\b" + T + "\\b").test(first.split("\u2014")[1] || "")) continue;
