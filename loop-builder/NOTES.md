@@ -1,3 +1,5 @@
+CURRENT GOAL (2026-12-23 PM): make this builder the default for Pauper (labels for the whole Pauper pool, pauper.html serves it, 6-commander blind comparison vs the old builder, Forge check), then port the reader fixes into the remote builder. Full finish conditions: memory file goal-2026-12-23-pauper-default-and-remote-builder. Seth reviews before any merge or push.
+
 # CURRENT GOAL (2026-12-23 ~04:00): sweep built decks with Haiku reviewers, fix reader gaps by category, rebuild to verify, re-run tools/gate.js. Seth found Fumulus (type list ignored) and The Great Goblin (no Goblin option) first: that must not happen again. Details: memory goal-2026-12-23-app-ready-by-morning.md. Packets: tools/make_packets.js.
 
 # STATE 2026-12-22 night (read this first after any context reset; the older notes below are history)

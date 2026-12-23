@@ -28,9 +28,12 @@
   const kvSet = async (k, v) => { try { const db = await idb(); await new Promise((res) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = res; }); } catch (e) { /* no cache: fine */ } };
 
   // ---------- card readings ----------
-  fetch("data/labels.txt").then((r) => (r.ok ? r.text() : Promise.reject(new Error("data/labels.txt is missing")))).then((t) => {
-    S.labelLines = t.split("\n").filter((l) => l.trim() && l[0] !== "#");
-    for (const l of S.labelLines) { const n = l.split("|")[0].trim(); S.labels.set(n, l); if (/(on:|upk:|cmb:|etb:|res:|act:|hit:|tap:|dbl:|anth|pa:)/.test(l.split("|")[3] || "")) S.engineSet.add(n); }
+  // data/labels_pauper.txt covers the whole Pauper pool and is shipped; data/labels.txt (private, git-ignored) adds more and wins where both have a card
+  const getText = (u) => fetch(u).then((r) => (r.ok ? r.text() : "")).catch(() => "");
+  Promise.all([getText("data/labels_pauper.txt"), getText("data/labels.txt")]).then(([pt, t]) => {
+    if (!pt && !t) throw new Error("data/labels_pauper.txt and data/labels.txt are both missing");
+    S.labelLines = []; const seen = new Set();
+    for (const l of (t + "\n" + pt).split("\n")) { if (!l.trim() || l[0] === "#") continue; const n = l.split("|")[0].trim(); if (seen.has(n)) continue; seen.add(n); S.labelLines.push(l); S.labels.set(n, l); if (/(on:|upk:|cmb:|etb:|res:|act:|hit:|tap:|dbl:|anth|pa:)/.test(l.split("|")[3] || "")) S.engineSet.add(n); }
     setStatus("Idle", "Card readings loaded: " + S.labelLines.length + " cards. Upload your ManaBox CSV to begin.", 0);
   }).catch((e) => setStatus("Card readings missing", e.message + ". Without them the builder reads no card text.", 0));
 
@@ -261,6 +264,8 @@
 
   // ---------- test hook: ?csv=<url>&cmd=<commander>[&partner=<name>][&format=pauper][&effort=30,2][&fun=A|B]&report=1 ----------
   function report(o) { if (qp.get("report")) fetch("/__result", { method: "POST", body: JSON.stringify(o) }); }
+  // plain link from the Pauper page: ?format=pauper preselects Pauper Commander (no csv needed)
+  if (!qp.get("csv") && qp.get("format") === "pauper") { $("formatSelect").value = "pauper"; const h = document.querySelector("h1"); if (h) h.textContent = "Loop Builder - Pauper Commander"; }
   if (qp.get("csv")) fetch(qp.get("csv")).then((r) => r.text()).then(async (t) => {
     await loadCsvText(t);
     if (qp.get("format")) { $("formatSelect").value = qp.get("format"); $("formatSelect").onchange(); }

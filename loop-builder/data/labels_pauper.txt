@@ -1,0 +1,5111 @@
+A Good Day to Die|1|I|res:draw:1
+A Good Day to Pie|2|I|
+Aang's Defense|1|I|res:draw:1
+Aang's Journey|2|S|
+Abandon Attachments|2|I|res:draw:2
+Abbey Matron|3|C|p:1
+Abomination of Gudul|6|C|p:3
+Abstruse Interference|3|I|res:tok:1:1:
+Abundant Growth|1|E|etb:draw:1
+Abzan Banner|3|A|tap:mana:1
+Abzan Devotee|2|C|p:2;act:1:mana:1
+Academy Journeymage|5|C|p:3
+Academy Raider|3|C|p:1
+Academy Wall|3|C|p:0
+Accelerated Mutation|5|I|
+Accelerate|2|I|res:draw:1
+Accumulated Knowledge|2|I|res:draw:1
+Acolyte of Xathrid|1|C|p:0;act:2:dmg:1
+Acorn Harvest|4|S|res:tok:2:1:
+Acrobatic Cheerleader|2|C|p:2
+Acrobatic Leap|1|I|
+Acrobatic Maneuver|3|I|res:draw:1
+Act of Heroism|2|I|
+Act of Treason|3|S|
+Action News Crew|2|C|p:2
+Adarkar Sentinel|5|CA|p:3
+Adarkar Unicorn|3|C|p:2
+Adherent of Hope|2|C|p:2
+Adorned Crocodile|5|C|p:5
+Advanced Stitchwing|5|C|p:3
+Adventure Awaits|2|S|res:draw:1
+Adventurer's Airship|3|A|
+Adventuring Gear|1|A|
+Advocate of the Beast|3|C|p:2
+Aegis Automaton|2|CA|p:0
+Aeolipile|2|A|
+Aerial Assault|3|S|
+Aerial Doombot|1|CA|p:1;act:6:grow:3
+Aerial Formation|1|I|
+Aerial Guide|3|C|p:2
+Aerith Rescue Mission|4|S|res:tok:3:1:
+Aeromunculus|3|C|p:2
+Aether Burst|2|I|
+Aether Chaser|2|C|p:2
+Aether Herder|4|C|p:3
+Aether Inspector|4|C|p:2
+Aether Poisoner|2|C|p:1
+Aether Spellbomb|1|A|act:1:draw:1
+Aether Spike|2|I|
+Aether Swooper|2|C|p:1
+Aetherjacket|3|CA|p:2
+Aetherstream Leopard|3|C|p:2
+Afflict|3|I|res:draw:1
+Afterthought Sentry|2|CA|p:2
+Agate Assault|3|S|
+Agate-Blade Assassin|2|C|p:1
+Agency Coroner|5|C|p:3
+Agent of Horizons|3|C|p:3
+Agent of Kotis|2|C|p:2
+Agent of Shauku|2|C|p:1
+Agent of Stromgald|1|C|p:1;act:1:mana:1
+Agents of HYDRA|2|C|p:1
+Agents of S.H.I.E.L.D.|3|C|p:2
+Aggressive Urge|2|I|res:draw:1
+Ahn-Crop Invader|3|C|p:2
+Ahriman|3|C|p:2;act:3:draw:1
+Aim High|2|I|
+Air Marshal|2|C|p:2
+Airbending Lesson|3|I|res:draw:1
+Airborne Aid|4|S|res:draw:1
+Airtight Alibi|3|E|
+Aisling Leprechaun|1|C|p:1
+Ajani's Mantra|2|E|
+Ajani's Presence|1|I|
+Ajani's Response|5|I|
+Akki Drillmaster|3|C|p:2
+Akki Ember-Keeper|2|CE|p:2
+Akki Rockspeaker|2|C|p:1;etb:mana:1
+Akki Ronin|2|C|p:1
+Akki Scrapchomper|1|C|p:1;act:2:draw:1
+Akoum Battlesinger|2|C|p:1;haste:self
+Akoum Flameseeker|3|C|p:3
+Akoum Hellhound|1|C|p:0
+Akroan Crusader|1|C|p:1
+Akroan Jailer|1|C|p:1
+Akroan Mastiff|4|C|p:2
+Akroan Skyguard|2|C|p:1
+Alabaster Mage|2|C|p:2
+Alabaster Wall|3|C|p:0
+Alacrian Jaguar|5|C|p:4
+Alarum|2|I|
+Alchemist's Apprentice|2|C|p:1;act:0:draw:1
+Alchemist's Vial|2|A|etb:draw:1
+All That Glitters|2|E|
+Alley Grifters|3|C|p:2
+Alloy Myr|3|CA|p:2;tap:mana:1
+Almighty Brushwagg|1|C|p:1
+Alms|1|E|
+Altar of the Pantheon|3|A|tap:mana:1
+Altar's Reap|2|I|res:draw:2
+Amass the Components|4|S|res:draw:3
+Ambassador Oak|4|C|p:3;etb:tok:1:1:
+Ambitious Assault|3|I|res:team:2
+Ambitious Dragonborn|4|C|p:0
+Ambush Krotiq|6|C|p:5
+Ambush Paratrooper|2|C|p:1;act:5:team:1
+Amoeboid Changeling|2|C|p:1
+Amphibious Kavu|3|C|p:2
+Amphin Pathmage|4|C|p:3
+Amrou Kithkin|2|C|p:1
+Amrou Scout|2|C|p:2
+Amrou Seekers|3|C|p:2
+Amulet of Kroog|2|A|
+Ana Disciple|1|C|p:1
+Anaba Ancestor|2|C|p:1
+Anaba Shaman|4|C|p:2;act:1:dmg:1
+Ancestors' Aid|2|I|res:mana:1
+Ancestral Anger|1|S|res:draw:1
+Ancestral Blade|2|A|etb:tok:1:1:
+Ancestral Katana|2|A|
+Ancestral Mask|3|E|
+Ancestral Reminiscence|4|S|res:drawnet:3:1
+Anchovy & Banana Pizza|4|A|
+Ancient Kavu|4|C|p:3
+Angelic Gift|2|E|etb:draw:1
+Angelic Page|2|C|p:1
+Angelic Renewal|2|E|
+Angry Rabble|2|C|p:2
+Annihilating Fire|3|I|res:dmg:3
+Annoyed Altisaur|7|C|p:6;res:free:1:6
+Anoint with Affliction|2|I|
+Anointed Chorister|1|C|p:1
+Anointed Deacon|5|C|p:3
+Anointer Priest|2|C|p:1
+Anointer of Valor|6|C|p:3
+Answered Prayers|3|E|
+Ant-Man's Army|3|C|p:3;etb:food:1
+Ant-Man, Scott Lang|2|C|p:2;act:4:grow:1
+Anticognition|2|I|
+Antler Skulkin|5|CA|p:3
+Apathy|1|E|
+Apex Hawks|3|C|p:2
+Aphotic Wisps|1|I|res:draw:1
+Apothecary Initiate|1|C|p:1
+Appendage Amalgam|3|EC|p:3
+Apprentice Wizard|3|C|p:0;tap:mana:3
+April O'Neil, Kunoichi Trainee|2|C|p:2
+Aqueous Form|1|E|
+Aquitect's Will|1|S|res:draw:1
+Arachnoid Adaptation|1|I|
+Arachnus Web|3|E|
+Arashin Sunshield|4|C|p:3
+Arbor Elf|1|C|p:1;tap:mana:1
+Arc Runner|3|C|p:5;haste:self
+Arcane Denial|2|I|res:draw:1
+Arcane Investigator|2|C|p:2
+Arcane Signet|2|A|tap:mana:1
+Arcane Spyglass|4|A|
+Arcane Teachings|3|E|
+Arcbound Tracker|3|CA|p:0
+Archers' Parapet|2|C|p:0;act:2:dmg:1
+Arctic Foxes|2|C|p:1
+Arcum's Astrolabe|1|A|etb:draw:1;tap:mana:1
+Ardent Electromancer|3|C|p:3
+Arena Athlete|2|C|p:2
+Arena Trickster|4|C|p:3
+Arenson's Aura|3|E|
+Argivian Blacksmith|3|C|p:2
+Argivian Cavalier|3|C|p:2;etb:tok:1:1:
+Argothian Opportunist|3|C|p:3
+Argothian Pixies|2|C|p:2
+Argothian Sprite|2|C|p:2
+Argothian Swine|4|C|p:3
+Arlinn's Wolf|3|C|p:3
+Armadillo Cloak|3|E|
+Armament of Nyx|3|E|
+Armasaur Guide|5|C|p:4
+Armed Response|3|I|
+Armillary Sphere|2|A|
+Armor Sliver|3|C|p:2
+Armor of Thorns|2|E|
+Armored Armadillo|1|C|p:0
+Armorer Guildmage|1|C|p:1
+Armory of Iroas|2|A|
+Arnjlot's Ascent|3|E|
+Arrester's Admonition|3|I|res:draw:1
+Arrogant Poet|2|C|p:2
+Arrogant Wurm|5|C|p:4
+Arrow Storm|5|S|res:dmg:4
+Arsenal Thresher|4|CA|p:2
+Artful Dodge|1|S|
+Artifact Possession|3|E|
+Artifact Ward|1|E|
+Artificer's Assistant|1|C|p:1
+Artificer's Epiphany|3|I|res:draw:2
+Artifist Acumen|1|S|res:draw:1
+Artillery Blast|2|I|
+Arwen's Gift|4|S|res:draw:2
+Ascendant Dustspeaker|5|C|p:3
+Ashen-Skin Zubera|2|C|p:1
+Ashiok's Skulker|5|C|p:3
+Ashmouth Hound|2|C|p:2
+Ashnod's Altar|3|A|
+Aspect of Hydra|1|I|
+Asphodel Wanderer|1|C|p:1
+Aspiring Aeronaut|4|C|p:1;etb:tok:1:1:a
+Assault Strobe|1|S|
+Assault Zeppelid|4|C|p:3
+Assembly-Worker|3|CA|p:2
+Astral Confrontation|5|I|
+Astrolabe|3|A|
+Astute Terraformer|2|C|p:2
+Atarka Beastbreaker|2|C|p:2
+Atlantean Cavalry|3|C|p:3
+Atlantis Attacks|7|S|res:tok:1:6:
+Atomwheel Acrobats|4|C|p:3
+Atrocious Experiment|3|S|res:draw:2
+Attended Knight|3|C|p:2;etb:tok:1:1:
+Attended Socialite|2|C|p:2
+Attentive Skywarden|3|C|p:2
+Attentive Sunscribe|2|CA|p:2
+Attercop|2|C|p:2
+Audacious Infiltrator|2|C|p:3
+Audacious Thief|3|C|p:2;cmb:draw:1
+Augmenting Automaton|1|CA|p:1
+Augur of Skulls|2|C|p:1
+Aura Blast|2|I|res:draw:1
+Aura Finesse|1|I|res:draw:1
+Aura Flux|3|E|
+Aura Gnarlid|3|C|p:2
+Auriok Transfixer|1|C|p:1
+Aurochs Herd|6|C|p:4
+Aurochs|4|C|p:2
+Aurora Champion|3|C|p:3
+Aurora Eidolon|4|C|p:2
+Automated Artificer|2|CA|p:1;tap:mana:1
+Automated Warfare System|3|CA|p:2
+Auxiliary Boosters|5|A|etb:tok:1:2:a
+Avacyn's Pilgrim|1|C|p:1;tap:mana:1
+Avacynian Priest|2|C|p:1
+Avarax|5|C|p:3;haste:self
+Avatar Enthusiasts|3|C|p:2
+Aven Farseer|2|C|p:1
+Aven Fisher|4|C|p:2
+Aven Redeemer|4|C|p:2
+Aven Trailblazer|3|C|p:2
+Aven Trooper|4|C|p:1
+Aven Wind Mage|3|C|p:2;on:cast.is>selfpump:1
+Aven Windreader|5|C|p:3
+Avenging Druid|3|C|p:1
+Avenging Hunter|5|C|p:5
+Aviation Pioneer|3|C|p:1;etb:tok:1:1:a
+Awaken the Bear|3|I|
+Awesome Presence|1|E|
+Axebane Guardian|3|C|p:0
+Axgard Braggart|4|C|p:3
+Axgard Cavalry|2|C|p:2
+Axiom Engraver|2|C|p:1
+Aysen Bureaucrats|2|C|p:1
+Azorius Cluestone|3|A|tap:mana:1
+Azorius Knight-Arbiter|5|C|p:2
+Azorius Locket|3|A|tap:mana:1
+Azorius Signet|2|A|tap:mana:2
+Azure Fleet Admiral|4|C|p:3
+Backwoods Survivalists|4|C|p:4
+Badgermole|5|C|p:4
+Bag End Porter|4|C|p:4
+Bagel and Schmear|1|A|act:2f:draw:1
+Bake into a Pie|4|I|res:food:1
+Bakersbane Duo|2|C|p:2;etb:food:1
+Balamb T-Rexaur|6|C|p:6
+Balduvian Conjurer|2|C|p:0
+Balduvian Rage|1|I|res:draw:1
+Balduvian Shaman|1|C|p:1
+Baleful Strix|2|CA|p:1;etb:draw:1
+Balemurk Leech|2|C|p:2
+Ballot Broker|3|C|p:2
+Ballynock Trapper|4|C|p:2
+Ballyrush Banneret|2|C|p:2
+Bamboo Grove Archer|2|CE|p:3
+Bamboozling Beeble|1|C|p:1
+Bandage|1|I|res:draw:1
+Bane's Invoker|2|C|p:2
+Banish from Edoras|5|S|
+Banishing Knack|1|I|
+Bannerhide Krushok|4|C|p:4
+Bant Sojourners|4|C|p:2
+Barbarian Guides|3|C|p:1
+Barbarian Lunatic|3|C|p:2
+Barbed Sextant|1|A|
+Barbed Sliver|3|C|p:2
+Barge In|1|I|
+Barkform Harvester|3|CA|p:2
+Barrels of Blasting Jelly|1|A|act:5:dmg:5
+Barrenton Cragtreads|4|C|p:3
+Barrenton Medic|5|C|p:0
+Barrow Ghoul|2|C|p:4
+Barrow Naughty|2|C|p:1
+Bartered Cow|4|C|p:3
+Basal Sliver|3|C|p:2
+Basal Thrull|2|C|p:1
+Basilica Shepherd|5|C|p:3;etb:tok:2:1:a
+Basilica Skullbomb|1|A|
+Basilica Stalker|6|C|p:3
+Basking Broodscale|2|C|p:2
+Basking Rootwalla|1|C|p:1
+Bat Whisperer|4|C|p:4;etb:tok:1:1:
+Battered Golem|3|CA|p:3
+Battering Krasis|3|C|p:2
+Battering Ram|2|CA|p:1
+Battering Sliver|6|C|p:4
+Battle Hymn|2|I|res:mana:1
+Battle Plan|4|E|
+Battle Rampart|3|C|p:1
+Battle Screech|4|S|res:tok:2:1:
+Battle-Rattle Shaman|4|C|p:2
+Battle-Scarred Goblin|2|C|p:2
+Battle-Scarred Survivalist|2|C|p:1
+Battlefield Medic|2|C|p:1
+Battlegate Mimic|2|C|p:2
+Battlewand Oak|3|C|p:1
+Beacon Behemoth|5|C|p:5
+Beacon Hawk|2|C|p:1
+Beamsaw Prospector|2|C|p:2
+Beamtown Beatstick|1|A|
+Bear Trap|1|A|
+Bearer of Glory|2|C|p:2
+Bearer of Memory|3|CE|p:3
+Beast Mode|2|I|
+Beast-Kin Ranger|3|C|p:3
+Beastmaster's Magemark|3|E|
+Beastrider Vanguard|2|C|p:2
+Beckon Apparition|1|I|res:tok:1:1:
+Beetle, Legacy Criminal|4|C|p:3
+Beetle-Headed Merchants|5|C|p:5
+Beetleback Chief|4|C|p:2;etb:tok:2:1:
+Befuddle|3|I|res:draw:1
+Behind the Mask|1|I|
+Behold the Multiverse|4|I|res:draw:2
+Belligerent Guest|3|C|p:3
+Belligerent Whiptail|4|C|p:4
+Bellowing Crier|2|C|p:2;etb:drawnet:1:1
+Bellowing Elk|4|C|p:4
+Bellows Lizard|1|C|p:1
+Beloved Princess|1|C|p:1
+Benalish Honor Guard|2|C|p:2
+Benalish Missionary|1|C|p:1
+Benalish Trapper|2|C|p:1
+Benalish Veteran|3|C|p:2;cmb:selfpump:1
+Bender's Waterskin|3|A|tap:mana:1
+Benediction of Moons|1|S|
+Benevolent Ancestor|3|C|p:0
+Benevolent Unicorn|2|C|p:1
+Benthic Criminologists|5|C|p:4
+Benthic Explorers|4|C|p:2;tap:mana:1
+Benthic Infiltrator|3|C|p:1
+Bequeathal|1|E|
+Berg Strider|5|C|p:4
+Berserk Murlodont|5|C|p:3
+Beskir Shieldmate|2|C|p:2
+Bespoke Battlegarb|2|A|
+Bestial Bloodline|2|E|
+Bestial Fury|3|E|etb:draw:1
+Bestial Incursion|4|S|res:tok:1:4:
+Bestow Greatness|3|I|
+Betrayal|1|E|
+Bewilder|3|I|res:draw:1
+Bewitching Leechcraft|2|E|
+Bhaal's Invoker|3|C|p:4;act:8:dmg:4
+Big Score|4|I|res:draw:2,mana:2
+Big Wheel|3|A|
+Big Winner|4|C|p:5
+Bind the Monster|1|E|
+Binding Agony|2|E|
+Binding Mummy|2|C|p:2
+Biomathematician|3|C|p:2;etb:tok:1:1:
+Biosynthic Burst|2|I|res:grow:1
+Birthday Escape|1|S|res:draw:1
+Bite Down on Crime|4|S|
+Bitter Reunion|2|E|
+Black Mage's Rod|2|A|
+Black Poplar Shaman|3|C|p:1
+Black Tom Cassidy|2|C|p:1;tap:mana:1
+Blade Juggler|5|C|p:3;etb:draw:1
+Bladeback Sliver|2|C|p:2
+Bladebrand|2|I|res:draw:1
+Bladegraft Aspirant|3|C|p:2
+Blademane Baku|2|C|p:1
+Blazing Blade Askari|3|C|p:2
+Blazing Bomb|1|C|p:1;on:cast.nc>grow:1@s4
+Blazing Effigy|2|C|p:0
+Blazing Torch|1|A|
+Bleed Dry|4|I|
+Blessed Defiance|1|I|res:tok:1:1:
+Blessed Ghoul|1|C|p:1
+Blessed Wine|2|I|res:draw:1
+Blessing of Leeches|3|E|
+Blight Keeper|1|C|p:1
+Blight Mamba|2|C|p:1
+Blight-Breath Catoblepas|6|C|p:3
+Blighted Agent|2|C|p:1
+Blighted Bat|3|C|p:2
+Blighted Blackthorn|5|C|p:3
+Blighted Burgeoning|3|E|
+Blightsoil Druid|2|C|p:1;tap:mana:1
+Blightspeaker|2|C|p:1;act:0:dmg:1
+Blind Creeper|2|C|p:3
+Blind Zealot|3|C|p:2
+Blindblast|3|I|res:draw:1
+Blinding Beam|3|I|
+Blinding Drone|2|C|p:1
+Blinding Mage|2|C|p:1
+Blinding Souleater|3|CA|p:1
+Blink of an Eye|2|I|res:draw:1
+Blisterpod|1|C|p:1
+Blisterspit Gremlin|1|C|p:1;act:1:dmg:1
+Blitzball Shot|2|I|
+Blitzball|3|A|tap:mana:1
+Blockade Runner|4|C|p:2
+Blood Age General|2|C|p:2
+Blood Aspirant|2|C|p:1
+Blood Beckoning|1|S|
+Blood Fountain|1|A|
+Blood Frenzy|2|I|
+Blood Lust|2|I|
+Blood Pact|3|I|res:draw:2
+Blood Petal Celebrant|2|C|p:2
+Blood Pet|1|C|p:1
+Blood Researcher|3|C|p:2
+Blood Seeker|2|C|p:1
+Blood Servitor|3|CA|p:2
+Blood Vassal|3|C|p:2
+Bloodbriar|3|C|p:2
+Bloodcrazed Hoplite|2|C|p:2
+Bloodcrazed Neonate|2|C|p:2
+Bloodcrazed Socialite|4|C|p:3
+Bloodfire Mentor|3|C|p:0;act:3:drawnet:1:1
+Bloodhaze Wolverine|2|C|p:2
+Bloodlust Inciter|1|C|p:1
+Bloodmad Vampire|3|C|p:4
+Bloodrite Invoker|3|C|p:3;act:8:dmg:3
+Bloodstone Goblin|2|C|p:2
+Bloodtallow Candle|1|A|
+Bloodthorn Taunter|2|C|p:1
+Bloody Betrayal|3|S|
+Blorbian Buddy|1|C|p:1
+Blossom Dryad|3|C|p:2
+Blossoming Wreath|1|I|
+Blunt the Assault|4|I|
+Blur|3|I|res:draw:1
+Boar-q-pine|3|C|p:2;on:cast.nc>grow:1
+Boarding Action|2|S|res:tok:1:2:h
+Body Dropper|2|C|p:2
+Bog Down|3|S|
+Bog Gnarr|5|C|p:2
+Bog Initiate|2|C|p:1
+Bog Rats|1|C|p:1
+Bog Witch|3|C|p:1;tap:mana:2
+Bog-Strider Ash|4|C|p:2
+Boggart Arsonists|3|C|p:2
+Boggart Loggers|3|C|p:2
+Boggart Prankster|2|C|p:1
+Bogwater Lumaret|2|C|p:2
+Boiling Blood|3|I|res:draw:1
+Bojuka Brigand|2|C|p:1
+Bola Slinger|4|C|p:2
+Bold Biochemist|2|C|p:1
+Bold Defense|3|I|res:team:1
+Bold Impaler|1|C|p:1
+Bomber Corps|2|C|p:1
+Bonder's Ornament|3|A|tap:mana:1
+Bonds of Quicksilver|4|E|
+Bone Flute|3|A|
+Bone Harvest|3|I|res:draw:1
+Bone Picker|4|C|p:3
+Bone to Ash|4|I|res:draw:1
+Bonebind Orator|2|C|p:2
+Boneclad Necromancer|5|C|p:3;etb:tok:1:2:
+Boneclub Berserker|4|C|p:2
+Bonethorn Valesk|5|C|p:4
+Boneyard Desecrator|4|C|p:3
+Boomerang, Blade Flinger|2|C|p:1;cmb:dmg:1
+Borderland Marauder|2|C|p:1
+Boreal Druid|1|C|p:1;tap:mana:1
+Boros Cluestone|3|A|tap:mana:1
+Boros Elite|1|C|p:1
+Boros Locket|3|A|tap:mana:1
+Boros Mastiff|2|C|p:2
+Boros Signet|2|A|tap:mana:2
+Borough Backup|5|S|res:tok:2:3:
+Borrowing 100,000 Arrows|3|S|res:draw:1
+Bosk Banneret|2|C|p:1
+Bot Bashing Time|4|S|
+Bottle Golems|4|CA|p:3
+Boughside Wanderers|6|C|p:4
+Boulderborn Dragon|5|CA|p:3
+Bouncing Beebles|3|C|p:2
+Bountiful Harvest|5|S|
+Brackish Blunder|2|I|
+Brackwater Elemental|3|C|p:4
+Brainbite|4|S|res:draw:1
+Brainstorm|1|I|res:drawnet:3:2
+Bramble Creeper|5|C|p:0
+Bramble Elemental|5|C|p:4
+Bramble Wurm|7|C|p:7
+Brambleback Brute|3|C|p:2
+Brambleweft Behemoth|6|C|p:6
+Brandywine Farmer|3|C|p:1;etb:food:1
+Brass Gnat|1|CA|p:1
+Brass Knuckles|4|A|
+Brass Man|1|CA|p:1
+Bravado|2|E|
+Brave Brawler|2|C|p:2
+Brave-Kin Duo|1|C|p:1
+Brazen Blademaster|3|C|p:2
+Brazen Dwarf|2|C|p:1
+Brazen Freebooter|4|C|p:3;etb:mana:1
+Brazen Wolves|3|C|p:2
+Breaching Hippocamp|4|C|p:3
+Break the Spell|1|I|res:draw:1
+Breathe Your Last|3|I|
+Breathless Knight|3|C|p:2
+Briarblade Adept|5|C|p:3
+Bridled Bighorn|4|C|p:3
+Brightfield Glider|1|C|p:1
+Brightfield Mustang|4|C|p:3
+Brighthearth Banneret|2|C|p:1
+Brightstone Ritual|1|I|res:mana:1
+Brightwood Tracker|4|C|p:2;act:6:draw:1
+Brilliant Plan|5|S|res:draw:3
+Brilliant Spectrum|4|S|
+Brimstone Trebuchet|3|CA|p:1;act:0:dmg:1
+Brimstone Vandal|3|C|p:2
+Brimstone Volley|3|I|res:dmg:3
+Brindle Shoat|2|C|p:1
+Brine Shaman|2|C|p:1
+Bring Low|4|I|
+Bring the Ending|2|I|
+Bristling Boar|4|C|p:4
+Broadcast Rambler|5|A|etb:tok:1:1:a
+Brokers Initiate|1|C|p:0
+Bronze Walrus|3|CA|p:2;tap:mana:1
+Brood Birthing|2|S|res:tok:1:0:
+Broodrage Mycoid|4|C|p:4
+Brothers of Fire|3|C|p:2;act:3:dmg:1
+Brown Ouphe|1|C|p:1
+Brutal Deceiver|3|C|p:2
+Brute Strength|2|I|
+Bubble Snare|1|E|
+Bubbling Beebles|5|C|p:3
+Bubbling Muck|1|S|
+Buccaneer's Bravado|2|I|
+Budding Insurgent|3|C|p:3
+Builder's Bane|1|S|
+Built to Smash|1|I|
+Bulette|4|C|p:3
+Bull Aurochs|2|C|p:2
+Bull's Strength|2|I|
+Bull-Rush Bruiser|4|C|p:4
+Bumbleflower's Sharepot|2|A|etb:food:1
+Bumi Bash|4|S|
+Burden of Greed|4|I|
+Burden of Guilt|1|E|
+Burdened Aerialist|3|C|p:3;etb:mana:1
+Buried Treasure|2|A|tap:mana:1
+Burn the Accursed|5|I|
+Burner Rocket|2|A|
+Burning Curiosity|3|S|
+Burning Inquiry|1|S|res:draw:3
+Burning Prophet|2|C|p:1;on:cast.nc>selfpump:1
+Burning Sun Cavalry|2|C|p:2
+Burning-Tree Bloodscale|4|C|p:2
+Burning-Tree Emissary|2|C|p:2;etb:mana:2
+Burning-Tree Vandal|3|C|p:2;cmb:drawnet:1:1
+Burnt Offering|1|I|
+Burrenton Shield-Bearers|5|C|p:3
+Burrog Banemaker|1|C|p:1
+Burst Lightning|1|I|res:dmg:2
+Burst of Energy|1|I|
+Burst of Strength|1|I|
+Bury in Books|5|I|
+Bushmeat Poacher|4|C|p:2;act:1:draw:1
+Buy Your Silence|5|S|
+Buzz Bots|2|CA|p:1
+Cabal Inquisitor|2|C|p:1
+Cabal Paladin|4|C|p:4
+Cabal Ritual|2|I|res:mana:3
+Cabal Surgeon|4|C|p:2
+Cabal Torturer|3|C|p:1
+Cabaretti Initiate|1|C|p:1
+Cache Grab|2|I|res:food:1
+Cackling Flames|4|I|res:dmg:3
+Cackling Imp|4|C|p:2;act:0:dmg:1
+Cackling Prowler|4|C|p:4
+Cactarantula|6|C|p:6
+Cadaverous Knight|3|C|p:2
+Cage of Hands|3|E|
+Caged Zombie|3|C|p:2
+Calcite Snapper|3|C|p:1
+Caldera Kavu|3|C|p:2
+Call for Blood|5|I|
+Call of the Conclave|2|S|res:tok:1:3:
+Call the Cavalry|4|S|res:tok:2:2:
+Call the Mountain Chocobo|4|S|res:tok:1:2:
+Call the Scions|3|S|res:tok:2:1:
+Call to Glory|2|I|
+Call to Heel|2|I|
+Call to the Feast|4|S|res:tok:3:1:
+Caller of Gales|1|C|p:1
+Callous Deceiver|3|C|p:1
+Callous Inspector|1|C|p:1
+Camera Launcher|3|CA|p:2;etb:tok:1:1:a
+Campfire|1|A|
+Campus Crier|2|C|p:3
+Canal Courier|6|C|p:3
+Candlegrove Witch|2|C|p:2
+Candlekeep Sage|3|E|etb:draw:1
+Candlelit Cavalry|5|C|p:5
+Candletrap|1|E|
+Candy Grapple|2|I|
+Candy Trail|1|A|act:2f:draw:1
+Canker Abomination|4|C|p:6
+Canopy Baloth|4|C|p:4
+Cantankerous Captain|3|C|p:2
+Canyon Crawler|6|C|p:6;etb:food:1
+Capashen Knight|2|C|p:1;act:2:selfpump:1
+Capashen Standard|1|E|act:2:draw:1
+Capashen Unicorn|2|C|p:1
+Captain of Umbar|3|C|p:2;act:1:drawnet:1:1
+Captain's Call|4|S|res:tok:3:1:
+Captain's Defense|1|I|res:draw:1
+Captivating Unicorn|5|C|p:4
+Capture Sphere|4|E|
+Caravan Vigil|1|S|res:draw:1
+Carbonize|3|I|res:dmg:3
+Carefree Swinemaster|3|C|p:1
+Careful Cultivation|3|E|
+Careful Study|1|S|res:drawnet:2:2
+Carnelian Orb of Dragonkind|3|A|tap:mana:1
+Carnival Elephant Meteor|0||
+Carnivorous Moss-Beast|6|C|p:4;act:7:grow:1
+Carnophage|1|C|p:2
+Carom|2|I|res:draw:1
+Carrier Pigeons|4|C|p:1;etb:draw:1
+Carrier Thrall|2|C|p:2
+Carrion Beetles|1|C|p:1
+Carrion Grub|4|C|p:0
+Carrion Rats|1|C|p:2
+Carrot Cake|2|A|etb:tok:1:1:
+Cartographer's Companion|3|CA|p:2
+Cartouche of Knowledge|2|E|etb:draw:1
+Cartouche of Solidarity|1|E|etb:tok:1:1:
+Cartouche of Strength|3|E|
+Cascade Seer|4|C|p:3
+Case the Joint|4|I|res:draw:2
+Cast Away Doubt|3|S|res:draw:2
+Castaway's Despair|4|E|
+Casting of Bones|3|E|
+Cat Burglar|4|C|p:2
+Cat-Owl|4|C|p:3
+Catalog|3|I|res:drawnet:2:1
+Catalyst Elemental|3|C|p:2
+Cateran Brute|3|C|p:2
+Cateran Persuader|2|C|p:2
+Cathar Commando|2|C|p:3
+Cathar's Companion|3|C|p:3
+Cathartic Adept|1|C|p:1
+Cathartic Reunion|2|S|res:draw:3
+Cathodion|3|CA|p:3
+Caustic Caterpillar|1|C|p:1
+Cautious Survivor|4|C|p:4
+Cavalry Pegasus|2|C|p:1
+Cave Tiger|3|C|p:2
+Cavern Stomper|6|C|p:7
+Cavern Thoctar|6|C|p:5;act:2:selfpump:1
+Cavern Whisperer|5|C|p:4
+Cease-Fire|3|I|res:draw:1
+Celebrity Fencer|4|C|p:3
+Celestial Enforcer|3|C|p:2
+Celestial Regulator|3|C|p:2
+Celestial Unicorn|3|C|p:3
+Celestus Sanctifier|3|C|p:3
+Cemetery Recruitment|2|S|res:draw:1
+Cenn's Enlistment|4|S|res:tok:2:1:
+Cenn's Heir|2|C|p:1
+Centaur Nurturer|4|C|p:2;tap:mana:1
+Centaur Rootcaster|4|C|p:2
+Centaur Veteran|6|C|p:3
+Centaur's Herald|1|C|p:0
+Cephalid Aristocrat|5|C|p:3
+Cephalid Looter|3|C|p:2;act:0:drawnet:1:1
+Cephalid Pathmage|3|C|p:1
+Cephalid Sage|4|C|p:2;etb:draw:3
+Cephalid Scout|2|C|p:1;act:3:draw:1
+Ceremonial Knife|1|A|
+Cerulean Wisps|1|I|res:draw:1
+Ceta Disciple|1|C|p:1;tap:mana:1
+Cetacean Ops|4|C|p:3;on:cast.nc>grow:1
+Ceti Eel|4|C|p:2
+Cha'DIch Investigator|5|C|p:4;etb:tok:1:2:h
+Chain Lightning|1|S|res:dmg:3
+Chainbreaker|2|CA|p:1
+Chainflail Centipede|3|CA|p:2
+Chainflinger|4|C|p:2;act:2:dmg:1
+Chainwhip Cyclops|5|C|p:4
+Champion of Dusan|3|C|p:4
+Champion of the Flame|2|C|p:1
+Chance-Met Elves|3|C|p:3
+Chandler|5|C|p:3
+Chandra's Embercat|2|C|p:2;tap:mana:1
+Chandra's Emberling|3|C|p:2;haste:self;on:cast.nc>grow:1
+Chandra's Magmutt|2|C|p:2
+Chandra's Revolution|4|S|
+Changeling Outcast|1|C|p:1
+Charcoal Diamond|2|A|tap:mana:1
+Charge Through|1|I|res:draw:1
+Charge of the Mites|3|I|res:tok:2:1:a
+Charging Badger|1|C|p:1
+Charging Binox|8|C|p:7
+Charging Griffin|4|C|p:2;cmb:selfpump:1
+Charging Paladin|3|C|p:2
+Charging Rhino|5|C|p:4
+Charismatic Vanguard|3|C|p:3;act:4:team:1
+Charmed Clothier|5|C|p:3
+Charmed Sleep|3|E|
+Chasm Drake|5|C|p:3
+Chatter of the Squirrel|1|S|res:tok:1:1:
+Chatterstorm|2|S|res:tok:1:1:
+Checkpoint Officer|2|C|p:1
+Child of the Volcano|4|C|p:3
+Chill of the Grave|3|I|res:draw:1
+Chillbringer|5|C|p:3
+Chillerpillar|4|C|p:3
+Chilling Trap|1|I|res:draw:1
+Chimney Rabble|4|C|p:3;haste:self;etb:tok:1:1:
+Chitin Gravestalker|6|C|p:5
+Chocobo Kick|2|S|
+Choking Restraints|3|E|
+Chomping Kavu|4|C|p:3
+Chorus of Might|4|I|
+Chorus of the Tides|4|C|p:3
+Chosen by Heliod|2|E|etb:draw:1
+Chromatic Sphere|1|A|act:1:draw:1
+Chromatic Star|1|A|
+Chrome Companion|2|CA|p:2
+Chronic Flooding|2|E|
+Chronicler of Heroes|3|C|p:3;etb:draw:1
+Chub Toad|3|C|p:1
+Cinder Hellion|5|C|p:4;etb:dmg:2
+Cinder Pyromancer|3|C|p:0;act:0:dmg:1
+Cinder Strike|1|S|
+Cinderbones|3|C|p:1
+Cinderhaze Wretch|5|C|p:3
+Cinderheart Giant|7|C|p:7
+Cindering Cutthroat|3|C|p:3
+Circle of Protection: Black|2|E|
+Circle of Protection: Blue|2|E|
+Circle of Protection: Green|2|E|
+Circle of Protection: Red|2|E|
+Circle of Protection: Shadow|2|E|
+Circle of Protection: White|2|E|
+Circuits Act|3|S|res:tok:2:1:a
+Circular Logic|3|I|
+Cirith Ungol Patrol|5|C|p:4
+Citanul Druid|2|C|p:1
+Citanul Woodreaders|3|C|p:1;etb:draw:2
+City Pigeon|1|C|p:1
+Civic Gardener|2|C|p:2
+Civic Guildmage|1|C|p:1
+Civil Servant|2|C|p:2
+Claim of Erebos|2|E|
+Clairvoyance|1|I|res:draw:1
+Clammy Prowler|4|CE|p:2
+Clarion Cathars|4|C|p:3;etb:tok:1:1:
+Class-F Shuttlecraft|3|A|tap:mana:1
+Claustrophobia|3|E|
+Clawing Torment|1|E|
+Claws of Valakut|3|E|
+Clay Revenant|1|CA|p:1
+Clay Statue|4|CA|p:3
+Cleansing Wildfire|2|S|res:draw:1
+Clear the Mind|3|S|res:draw:1
+Clergy en-Vec|2|C|p:1
+Clergy of the Holy Nimbus|1|C|p:1
+Cleric of Chill Depths|2|C|p:1
+Cleric of the Forward Order|2|C|p:2
+Clever Conjurer|3|C|p:2
+Cliffside Lookout|1|C|p:1;act:5:team:1
+Clinging Mists|3|I|
+Cloak of Confusion|2|E|
+Cloak of Feathers|1|S|res:draw:1
+Cloak of Invisibility|1|E|
+Cloak of Mists|2|E|
+Cloakwood Swarmkeeper|1|C|p:1;on:enter.tok>grow:1
+Clockwork Beetle|1|CA|p:2
+Clockwork Condor|4|CA|p:3
+Clockwork Drawbridge|1|CA|p:0
+Clockwork Fox|3|CA|p:3
+Clockwork Gnomes|4|CA|p:2
+Clockwork Steed|4|CA|p:4
+Clockwork Swarm|4|CA|p:4
+Cloistered Telepath|2|C|p:2;etb:drawnet:1:1
+Clot Sliver|2|C|p:1
+Cloud of Faeries|2|C|p:1
+Cloudheath Drake|5|CA|p:3
+Cloudkin Seer|3|C|p:2;etb:draw:1
+Cloudpiercer|5|C|p:5
+Clown Extruder|0|A|
+Clowning Around|2|S|res:tok:2:1:a
+Coal Golem|5|CA|p:3
+Coal Stoker|4|C|p:3;etb:mana:3
+Coalhauler Swine|6|C|p:4
+Coalition Warbrute|4|C|p:3
+Coastal Bulwark|2|CA|p:1
+Coastal Drake|3|C|p:2
+Coastline Chimera|4|C|p:1
+Cobalt Golem|4|CA|p:2
+Coeurl|2|C|p:2
+Cogwork Archivist|6|CA|p:4
+Cogworker's Puzzleknot|2|A|etb:tok:1:1:a
+Coiling Stalker|2|C|p:2
+Cold-Blooded Crew|6|C|p:4
+Collector's Case|2|A|
+Collision Course|2|S|
+Colossal Dreadmask|6|A|etb:tok:1:6:
+Colossal Dreadmaw|6|C|p:6
+Colossal Growth|2|I|
+Colossal Might|2|I|
+Coma Veil|5|E|
+Combat Courier|1|CA|p:1
+Combat Medic|3|C|p:0
+Combat Professor|4|C|p:2
+Combat Tutorial|3|S|res:draw:2,grow:1
+Comet Crawler|3|C|p:2
+Command Decision|2|S|res:draw:1
+Commander's Sphere|3|A|tap:mana:1
+Common Crook|2|C|p:2
+Compassionate Healer|2|C|p:2
+Compleat Devotion|2|I|res:draw:1
+Component Collector|3|C|p:1
+Compulsory Rest|2|E|
+Conclave Phalanx|5|C|p:2
+Conclave's Blessing|4|E|
+Conduit Goblin|2|C|p:2
+Confessor|1|C|p:1
+Confidence from Strength|3|S|
+Confound|2|I|res:draw:1
+Confront the Unknown|1|I|
+Confusticate and Bebother|3|I|res:draw:2
+Congregate|4|I|
+Conjurer's Bauble|1|A|
+Conscripted Infantry|3|C|p:3
+Consider the Prime Directive|3|I|res:draw:1
+Consider|1|I|res:draw:1
+Consign to Dream|3|I|
+Consulate Turret|3|A|
+Contact Other Plane|4|I|res:draw:2
+Containment Membrane|3|E|
+Containment Protocol|3|E|
+Contaminated Bond|2|E|
+Contaminated Ground|2|E|
+Contentious Plan|2|S|res:draw:1
+Contortionist Otter Storm|0|A|
+Contract Hero|3|C|p:2;etb:mana:1
+Contract Killing|5|S|res:mana:2
+Contradict|5|I|res:draw:1
+Cool Fluffy Loxodon|0|A|
+Cooped Up|2|E|
+Coordinated Barrage|1|I|
+Coordinated Maneuver|2|I|
+Copper Longlegs|2|C|p:1
+Copper Myr|2|CA|p:1;tap:mana:1
+Copperhorn Scout|1|C|p:1
+Coral Barrier|3|C|p:1;etb:tok:1:1:
+Coral Net|1|E|
+Coral Trickster|2|C|p:2
+Coralhelm Guide|2|C|p:2
+Cornered by Black Mages|3|S|res:tok:1:0:
+Corpse Hauler|2|C|p:2
+Corpseberry Cultivator|3|C|p:2
+Corridor Monitor|2|CA|p:1
+Corrosive Ooze|2|C|p:2
+Corrupted Conviction|1|I|res:draw:2
+Corrupt|6|S|
+Cosi's Ravager|4|C|p:2
+Cost of Brilliance|3|S|res:draw:2,grow:1
+Costly Plunder|2|I|res:draw:2
+Counsel of the Soratami|3|S|res:draw:2
+Countervailing Winds|3|I|
+Countless Gears Renegade|2|C|p:2;etb:tok:1:1:a
+Courageous Goblin|2|C|p:2
+Courier's Capsule|2|A|
+Coursers' Accord|6|S|res:tok:2:3:
+Court Street Denizen|3|C|p:2
+Covert Operative|5|C|p:3
+Cowed by Wisdom|1|E|
+Crack Open|3|S|res:mana:1
+Crackling Cyclops|3|C|p:0;on:cast.nc>selfpump:3
+Crackling Emergence|2|E|
+Crackling Triton|3|C|p:2
+Crafty Pathmage|3|C|p:1
+Cragsmasher Yeti|6|C|p:4
+Cranial Plating|2|A|
+Cranial Ram|2|A|etb:tok:1:2:
+Crash Through|1|S|res:draw:1
+Crash of Rhino Beetles|5|C|p:5
+Crash of Rhinos|8|C|p:8
+Crash the Ramparts|3|I|
+Crashing Drawbridge|2|CA|p:0
+Crashing Tide|3|S|res:draw:1
+Crawling Chorus|1|C|p:1
+Crawling Infestation|3|E|
+Creeping Bloodsucker|2|C|p:1;upk:dmg:1
+Creeping Peeper|2|C|p:2
+Cremate|1|I|res:draw:1
+Crib Swap|3|I|
+Crimson Fleet Commodore|4|C|p:5
+Crimson Wisps|1|I|res:draw:1
+Crippling Chill|3|I|res:draw:1
+Crossbow Infantry|2|C|p:1
+Crossover Collaboration|3|I|res:mana:1
+Crossroads Candleguide|4|CA|p:3
+Crossroads Consecrator|1|C|p:1
+Crossroads Watcher|3|C|p:3
+Crosstown Courier|2|C|p:2
+Crowd of True Believers|1|C|p:1
+Crowd-Control Warden|5|C|p:4
+Crowned Ceratok|4|C|p:4
+Cruel Alliance|3|S|
+Cruel Deceiver|2|C|p:2
+Cruel Feeding|1|I|
+Cruel Grimnarch|6|C|p:5
+Cruel Truths|4|I|res:draw:2
+Cruel Witness|4|C|p:3
+Crusader of Odric|3|C|
+Crusher Zendikon|3|E|
+Crushing Disappointment|4|I|res:draw:2
+Crustacean Commando|2|C|p:0
+Cryogen Relic|2|A|etb:draw:1
+Cryogenic Stasis|2|I|res:draw:1
+Cryotheory Adept|2|C|p:2
+Crypsis|2|I|
+Crypt Feaster|4|C|p:3
+Crypt Incursion|3|I|
+Crypt Lurker|4|C|p:3
+Crypt Sliver|2|C|p:1
+Cryptic Serpent|7|C|p:6
+Cryptid Inspector|3|C|p:2
+Crystal Seer|5|C|p:2
+Culling the Weak|1|I|res:mana:4
+Cult Healer|3|C|p:3
+Cultivator Drone|3|C|p:2;tap:mana:1
+Cunning Maneuver|2|I|
+Cunning Strike|5|I|res:draw:1,dmg:2
+Cunning Survivor|2|C|p:1
+Cunning|2|E|
+Cuombajj Witches|2|C|p:1
+Curate|2|I|res:draw:1
+Curious Farm Animals|1|C|p:1
+Curse of Chains|2|E|
+Curse of Oblivion|4|E|
+Curse of the Bloody Tome|3|E|
+Curse of the Pierced Heart|2|E|
+Curse of the Werefox|3|S|
+Cursed Firebreathing Yogurt|0|A|
+Curtain of Light|2|I|res:draw:1
+Custodi Peacekeeper|3|C|p:2
+Cut In|4|S|
+Cybernetic Specialist|2|CA|p:2
+Cyclops Electromancer|5|C|p:4
+Cytospawn Shambler|7|C|p:6
+D'Avenant Archer|3|C|p:1
+D'Avenant Healer|3|C|p:1
+D'Avenant Trapper|3|C|p:3
+DOT-7 Repair Squad|4|CA|p:3
+Dai Li Censor|2|C|p:2
+Dance of the Tumbleweeds|2|S|
+Dangerous Wager|2|I|res:draw:2
+Daring Mechanic|3|C|p:3
+Daring Skyjek|2|C|p:3
+Dark Dabbling|3|I|res:draw:1
+Dark Endurance|2|I|
+Dark Maze|5|C|p:4
+Dark Ritual|1|I|res:mana:3
+Dark Temper|3|I|
+Dark-Dweller Oracle|2|C|p:2
+Darkblade Agent|3|C|p:2
+Darksteel Ingot|3|A|tap:mana:1
+Darksteel Pendant|2|A|
+Darkthicket Wolf|2|C|p:2
+Daru Healer|3|C|p:1
+Daru Spiritualist|2|C|p:1
+Daru Stinger|4|C|p:1
+Dathon and Picard at El-Adrel|3|I|
+Dauntless Aven|3|C|p:2
+Dauntless Cathar|3|C|p:3
+Dauntless Unity|2|I|team:1
+Dauthi Horror|2|C|p:2
+Dauthi Mercenary|3|C|p:2
+Dawn's Reflection|4|E|
+Dawnglare Invoker|3|C|p:2
+Dawnhart Disciple|2|C|p:2
+Dawnhart Rejuvenator|4|C|p:2;tap:mana:1
+Daybreak Chimera|5|C|p:3
+Daysquad Marshal|4|C|p:3;etb:tok:1:1:
+Dazzling Angel|3|C|p:2
+Dazzling Beauty|3|I|res:draw:1
+Dazzling Denial|2|I|
+Deadeye Duelist|2|C|p:1;act:1:dmg:1
+Deadly Alliance|5|I|
+Deadly Derision|4|I|res:mana:1
+Deadly Dispute|2|I|res:draw:2
+Deadly Grub|3|C|p:3
+Death Charmer|3|C|p:2
+Death Spark|1|I|res:dmg:1
+Death of a Thousand Stings|5|I|
+Death's Approach|1|E|
+Death-Hood Cobra|2|C|p:2
+Deathbellow Raider|2|C|p:2
+Deathbloom Gardener|3|C|p:1;tap:mana:1
+Deathbloom Thallid|3|C|p:3
+Deathcult Rogue|3|C|p:2
+Deathgreeter|1|C|p:1
+Deathknell Berserker|2|C|p:2
+Deathknell Kami|2|C|p:0
+Deathless Pilot|2|C|p:2
+Deathspore Thallid|2|C|p:1
+Decanter of Endless Water|3|A|tap:mana:1
+Decision Paralysis|4|I|
+Decode Transmissions|3|S|res:draw:2
+Deconstruction Hammer|1|A|
+Deconstruct|3|S|res:mana:3
+Deduce|2|I|res:draw:1
+Deem Inferior|4|S|
+Deep Analysis|4|S|res:draw:2
+Deep Goblin Skulltaker|3|C|p:2
+Deep Water|2|E|
+Deep-Fried Plague Myr|0|A|
+Deeproot Warrior|2|C|p:2
+Deepwater Hypnotist|2|C|p:2
+Deepwood Denizen|3|C|p:3
+Deepwood Wolverine|1|C|p:1
+Defiant Elf|1|C|p:1
+Defiant Falcon|2|C|p:1
+Defiant Strike|1|I|res:draw:1
+Defile|1|I|
+Deftblade Elite|1|C|p:1
+Dega Disciple|1|C|p:1
+Dehydration|4|E|
+Deliberate|2|I|res:draw:1
+Delta Bloodflies|2|C|p:1
+Deluge Virtuoso|3|C|p:2;on:cast.is>selfpump:1
+Delver's Torch|2|A|
+Demand Answers|2|I|res:draw:2
+Dementia Bat|5|C|p:2
+Demon's Due|4|I|res:draw:2
+Demonic Appetite|1|E|
+Deny Entry|3|I|res:draw:1
+Deny Existence|3|I|
+Deny the Divine|3|I|
+Dependable Quinjet|3|A|tap:mana:1
+Depower|3|I|res:draw:1
+Depth Charge Colossus|9|CA|p:9
+Depths of Desire|3|I|res:mana:1
+Deranged Assistant|2|C|p:1;tap:mana:1
+Descendant of Soramaro|4|C|p:2
+Desert's Due|2|I|
+Deserter's Disciple|2|C|p:2
+Desperate Ravings|2|I|res:draw:2
+Desperate Ritual|2|I|res:mana:3
+Desperate Sentry|3|C|p:1
+Destructive Digger|3|C|p:3
+Detainment Spell|1|E|
+Deviant Glee|1|E|
+Devious Cover-Up|4|I|
+Devkarin Dissident|2|C|p:2
+Devoted Druid|2|C|p:0;tap:mana:1
+Devoted Duelist|2|C|p:2
+Devour Intellect|1|S|
+Devouring Greed|4|S|
+Devouring Rage|5|I|
+Devout Harpist|1|C|p:1
+Devout Witness|3|C|p:2
+Didact Echo|5|C|p:3;etb:draw:1
+Die Young|2|S|
+Dihada's Ploy|3|I|res:drawnet:2:1
+Diligent Farmhand|1|C|p:1
+Diminisher Witch|3|C|p:3
+Dimir Cluestone|3|A|tap:mana:1
+Dimir Guildmage|2|C|p:2
+Dimir Infiltrator|2|C|p:1
+Dimir Locket|3|A|tap:mana:1
+Dimir Signet|2|A|act:1:mana:2
+Dinosaur Hunter|2|C|p:2
+Dire Downdraft|4|I|
+Dire Fleet Hoarder|2|C|p:2
+Dire Mimic|2|A|tap:mana:1
+Dire Wolf Prowler|3|C|p:2
+Diregraf Horde|5|C|p:3;etb:tok:2:2:
+Diresight|3|S|res:draw:2
+Discerning Peddler|2|C|p:2
+Disciple of Kangee|3|C|p:2
+Disciple of Tevesh Szat|4|C|p:3
+Disciple of the Vault|1|C|p:1
+Discordant Piper|2|C|p:2
+Disintegrate|1|S|
+Dismantling Blow|3|I|res:draw:2
+Dispeller's Capsule|1|A|
+Dispelling Exhale|2|I|
+Disruptive Pitmage|3|C|p:1
+Disruptive Student|3|C|p:1
+Disruptor Pistol|2|A|
+Disruptor Wanderglyph|4|CA|p:3
+Disrupt|1|I|res:draw:1
+Distant Melody|4|S|res:draw:1
+Distemper of the Blood|2|S|
+Distortion Strike|1|S|
+Disturbing Conversion|2|E|
+Divergent Growth|1|I|
+Divert Disaster|2|I|
+Divination|3|S|res:draw:2
+Divine Congregation|4|S|
+Divining Duelist|3|C|p:3
+Djeru's Resolve|1|I|
+Doc Ock's Henchmen|3|C|p:2
+Dog Walker|2|C|p:3
+Dogged Pursuit|4|E|
+Dogpile|4|I|
+Dominion Supervisor|3|C|p:3
+Donatello, Turtle Techie|4|C|p:3;etb:draw:1@art
+Doomed Dissenter|2|C|p:1
+Doomed Traveler|1|C|p:1
+Doomskar Oracle|3|C|p:3
+Doorkeeper|2|C|p:0
+Dori, Bearer of Friends|3|C|p:3;etb:mana:1
+Dosan's Oldest Chant|5|S|res:draw:1
+Double Cleave|2|I|
+Downhill Charge|3|I|
+Draconic Lore|6|I|res:draw:3
+Drag Down|3|I|
+Drag Under|3|S|res:draw:1
+Dragon Egg|3|C|p:0
+Dragon Engine|3|CA|p:1
+Dragon Fangs|2|E|
+Dragon Fodder|2|S|res:tok:2:1:
+Dragon Mantle|1|E|etb:draw:1
+Dragon's Fire|2|I|
+Dragon-Scarred Bear|3|C|p:3
+Dragonborn Looter|2|C|p:1;act:1:drawnet:1:1
+Dragonlord's Servant|2|C|p:1
+Dragonscale Boon|4|I|
+Dragonsoul Knight|3|C|p:2
+Dragonstorm Globe|3|A|tap:mana:1
+Dragoon's Wyvern|3|C|p:2;etb:tok:1:1:
+Drakewing Krasis|3|C|p:3
+Dramatic Accusation|3|E|
+Dramatic Reversal|2|I|
+Dramatist's Puppet|4|CA|p:2
+Drana's Silencer|6|C|p:3
+Drannith Healer|2|C|p:2
+Drannith Stinger|2|C|p:2
+Draugr Recruiter|4|C|p:3
+Dread Drone|5|C|p:4;etb:tok:2:0:
+Dread Rider|6|C|p:3
+Dread Warlock|3|C|p:2
+Dreadbringer Lampads|5|CE|p:4
+Dreadful Apathy|3|E|
+Dreadlight Monstrosity|6|C|p:5
+Dreadwaters|4|S|
+Dreadwurm|5|C|p:5
+Dream Cache|3|S|res:drawnet:3:2
+Dream Fighter|3|C|p:1
+Dream Fracture|3|I|res:draw:1
+Dream Prowler|4|C|p:1
+Dream Thief|3|C|p:2;etb:draw:1
+Dream Thrush|2|C|p:1
+Dream's Grip|1|I|
+Dreamcatcher|1|C|p:1
+Dreamdrinker Vampire|2|C|p:2
+Dreams of Laguna|2|I|res:draw:1
+Dreamscape Artist|2|C|p:1
+Dreamspoiler Witches|4|C|p:2
+Dreamtail Heron|5|C|p:3
+Dredging Claw|2|A|
+Drelnoch|5|C|p:3
+Drey Keeper|5|C|p:2;etb:tok:2:1:
+Drift of the Dead|4|C|
+Drifter il-Dal|1|C|p:2
+Dripping Dead|6|C|p:4
+Dripping-Tongue Zubera|2|C|p:1
+Drix Fatemaker|4|C|p:3
+Dromad Purebred|5|C|p:1
+Dromoka Dunecaster|1|C|p:0
+Dromosaur|3|C|p:2
+Drooling Ogre|2|C|p:3
+Dross Ripper|4|CA|p:3
+Dross Scorpion|4|CA|p:3
+Dross Skullbomb|1|A|
+Drossclaw|2|A|etb:tok:1:1:
+Drover Grizzly|3|C|p:4
+Drown in Filth|2|S|
+Drowner Initiate|1|C|p:1
+Drownyard Amalgam|5|C|p:3
+Drownyard Lurker|7|C|p:7;res:tok:1:0:
+Drudge Sentinel|3|C|p:2
+Druid of the Anima|2|C|p:1;tap:mana:1
+Druid of the Cowl|2|C|p:1;tap:mana:1
+Druid of the Spade|3|C|p:2
+Dryad's Caress|6|I|
+Duct Crawler|1|C|p:1
+Durable Coilbug|2|C|p:2
+Dusk Legion Zealot|2|C|p:1;etb:draw:1
+Duskdale Wurm|7|C|p:7
+Duskmantle Operative|2|C|p:2
+Duskshell Crawler|2|C|p:0
+Duskwatch Hunter|3|C|p:3
+Duskwielder|1|C|p:1
+Dust Corona|1|E|
+Dutiful Replicator|3|CA|p:3
+Duty-Bound Dead|1|C|p:0
+Dwarven Berserker|2|C|p:1
+Dwarven Castle Guard|2|C|p:2
+Dwarven Hammer|3|A|
+Dwarven Nomad|3|C|p:1
+Dwarven Priest|4|C|p:2
+Dwarven Provisioner|2|C|p:2
+Dwarven Reinforcements|4|S|res:tok:2:2:
+Dwarven Shortsword|4|A|etb:tok:1:2:
+Dwarven Soldier|2|C|p:2
+Dwarven Vigilantes|3|C|p:2
+Dwarven Warriors|3|C|p:1
+Dwynen's Elite|2|C|p:2;etb:tok:1:1:
+EPF Point Squad|3|C|p:2
+Eager First-Year|2|C|p:2;on:cast.is>selfpump:1
+Eager Glyphmage|4|C|p:3;etb:tok:1:1:
+Eardrum Rattler|2|C|p:2
+Earth Rumble Wrestlers|4|C|p:3
+Earth Tremor|4|I|
+Earthshaking Si|6|C|p:5
+East Wind Avatar|4|C|p:2
+East-Mark Cavalier|2|C|p:2
+Eastfarthing Farmer|3|C|p:2;etb:food:1
+Ebony Horse|3|A|
+Ebony Rhino|7|CA|p:4
+Ecologist's Terrarium|2|A|
+Eddytrail Hawk|2|C|p:1
+Edgewall Pack|4|C|p:3;etb:tok:1:1:
+Eelectrocute|2|I|res:dmg:2
+Eerie Gravestone|2|A|etb:draw:1
+Eerie Soultender|3|C|p:3
+Efflorescence|3|I|
+Eidolon of Philosophy|1|CE|p:1
+Eiganjo Exemplar|2|CE|p:2
+Eject the Warp Core|2|I|
+Elder Auntie|3|C|p:2;etb:tok:1:1:
+Elder Cathar|3|C|p:2
+Elder Pine of Jukai|3|C|p:2
+Elderleaf Mentor|4|C|p:3;etb:tok:1:1:
+Eldrazi Devastator|8|C|p:8
+Eldrazi Guacamole Tightrope|0||
+Eldrazi Repurposer|3|C|p:3;res:tok:1:0:
+Eldrazi Skyspawner|3|C|p:2;etb:tok:1:1:
+Electric Revelation|3|I|res:drawnet:2:1
+Electrostatic Bolt|1|I|
+Electrozoa|3|C|p:3
+Elemental Mascot|3|C|p:1;on:cast.is>selfpump:1
+Elemental Masterpiece|7|S|res:tok:2:4:
+Elemental Summoning|5|S|res:tok:1:4:
+Elemental Time Flamingo|0||
+Elephant Ambush|4|I|res:tok:1:3:
+Elephant Guide|3|E|
+Elf Replica|3|CA|p:2
+Elfhame Wurm|5|C|p:5
+Elfsworn Giant|5|C|p:5
+Elgaud Inquisitor|4|C|p:2
+Elite Arrester|1|C|p:0
+Elite Instructor|3|C|p:2;etb:drawnet:1:1
+Elite Javelineer|3|C|p:2
+Elite Skirmisher|3|C|p:3
+Elsewhere Flask|2|A|etb:draw:1
+Elturgard Ranger|5|C|p:4;etb:tok:1:2:
+Elusive Spellfist|2|C|p:1;on:cast.nc>selfpump:1
+Elven Farsight|1|S|res:draw:1
+Elven Fortress|1|E|
+Elven Lyre|2|A|
+Elvenking's Harper|2|C|p:2
+Elves of Deep Shadow|1|C|p:1;tap:mana:1
+Elvish Aberration|6|C|p:4;tap:mana:3
+Elvish Berserker|1|C|p:1
+Elvish Branchbender|3|C|p:2
+Elvish Eulogist|1|C|p:1
+Elvish Guidance|3|E|
+Elvish Handservant|1|C|p:1
+Elvish Healer|3|C|p:1
+Elvish Herder|1|C|p:1
+Elvish Hunter|2|C|p:1
+Elvish Mystic|1|C|p:1;tap:mana:1
+Elvish Pathcutter|4|C|p:1
+Elvish Scout|1|C|p:1
+Elvish Skysweeper|1|C|p:1
+Elvish Vanguard|2|C|p:1
+Elvish Visionary|2|C|p:1;etb:draw:1
+Embalmed Brawler|3|C|p:2
+Ember Shot|7|I|res:draw:1
+Ember-Eye Wolf|2|C|p:1;act:2:selfpump:2
+Ember-Fist Zubera|2|C|p:1
+Embermouth Sentinel|2|CA|p:2
+Emberstrike Duo|2|C|p:1
+Embiggen|1|I|
+Embodiment of Spring|1|C|p:0
+Embrace the Paradox|5|I|res:draw:3
+Emerald Charm|1|I|
+Emergency Weld|2|S|res:tok:1:1:a
+Emissary of the Sleepless|5|C|p:2;etb:tok:1:1:
+Empty the Warrens|4|S|res:tok:2:1:
+Empyrial Armor|3|E|
+Emrakul's Hatcher|5|C|p:3;etb:tok:3:0:
+Encampment Keeper|1|C|p:1
+Enchanted River's Grasp|3|E|
+Enclave Elite|3|C|p:2
+Encrust|3|E|
+Endless Scream|1|E|
+Endrider Catalyzer|2|C|p:3;tap:mana:2
+Energy Refractor|2|A|etb:draw:1
+Enervate|2|I|res:draw:1
+Engine Rat|1|C|p:1
+Enhanced Awareness|5|I|res:drawnet:3:1
+Enigma Eidolon|4|C|p:2
+Enlightened Maniac|4|C|p:0;etb:tok:1:3:
+Enraged Flamecaster|3|C|p:3;on:cast.any>dmg:2@m4
+Enraged Huorn|5|C|p:4
+Enshrouding Mist|1|I|
+Enslaved Scout|3|C|p:2
+Entangling Vines|4|E|
+Enter the Enigma|1|S|res:draw:1
+Enthusiastic Study|3|I|
+Entropic Eidolon|4|C|p:2
+Envoy of Okinec Ahau|3|C|p:3
+Ephara's Dispersal|3|I|
+Ephara's Radiance|1|E|
+Ephara's Warden|4|C|p:1
+Epicure of Blood|5|C|p:4
+Epiphany Storm|1|E|
+Epitaph Golem|5|CA|p:3
+Equestrian Skill|4|E|
+Equinox|1|E|
+Erdwal Ripper|3|C|p:2;haste:self
+Erebor Flamesmith|2|C|p:2;on:cast.is>dmg:1
+Erg Raiders|2|C|p:2
+Eriette's Whisper|4|S|
+Erosion|3|E|
+Errand of Duty|2|I|res:tok:1:1:
+Errand-Rider of Gondor|3|C|p:3;etb:draw:1
+Errant Doomsayers|2|C|p:1
+Errant Minion|3|E|
+Erratic Apparition|3|C|p:1
+Erratic Mutation|3|I|
+Erratic Visionary|2|C|p:1;act:2:drawnet:1:1
+Erstwhile Trooper|3|C|p:2
+Erudite Wizard|3|C|p:2
+Escape Artist|2|C|p:1
+Escape Routes|3|E|
+Escape from Orthanc|1|I|
+Escaped Experiment|2|CA|p:2
+Esgaroth Garrison|5|C|
+Esper Sojourners|3|CA|p:2
+Esquire of the King|1|C|p:1
+Essence Feed|6|S|res:tok:3:0:
+Essence Flare|1|E|
+Essence Harvest|3|S|
+Essence Symbiote|2|C|p:2
+Essence Warden|1|C|p:1
+Estwald Shieldbasher|4|C|p:4
+Etali's Favor|3|E|
+Eternal Acrobat Toast|0||
+Eternal Thirst|2|E|
+Eternity Snare|6|E|etb:draw:1
+Ethereal Armor|1|E|
+Etherium Sculptor|2|CA|p:1;red:art:1
+Etherium Spinner|3|CA|p:2;on:cast.any>tok:1:1:a@m4
+Eureka Moment|4|I|res:draw:2
+Evanescent Intellect|1|E|
+Evasive Maneuvers|1|I|res:draw:1
+Everflowing Chalice|0|A|tap:mana:1
+Evil Eye of Orms-by-Gore|5|C|p:3
+Eviscerator's Insight|2|I|res:draw:2
+Evolution Witness|3|C|p:2
+Excavated Wall|1|CA|p:0
+Excavating Anurid|5|C|p:4
+Excavation Explosion|3|S|res:dmg:3
+Excavation Mole|3|C|p:3
+Exclude|3|I|res:draw:1
+Executioner's Capsule|1|A|
+Exhibition Magician|3|C|p:2;etb:tok:1:1:
+Exotic Curse|3|E|
+Expanding Ooze|3|C|p:3
+Expedite|1|I|res:draw:1
+Expedition Diviner|4|C|p:3
+Expedition Lookout|2|C|p:2
+Expedition Map|1|A|
+Expel the Unworthy|2|S|
+Expendable Lackey|1|C|p:1
+Experimental Synthesizer|1|A|
+Exploding Borders|4|S|
+Explorer's Scope|1|A|
+Explore|2|S|res:draw:1
+Explosive Apparatus|1|A|
+Explosive Growth|1|I|
+Expressive Firedancer|2|C|p:2;on:cast.is>selfpump:1
+Exquisite Huntmaster|4|C|p:4
+Extract a Confession|2|S|
+Extremis Elite|2|C|p:2
+Exultant Cultist|3|C|p:2
+Eye Collector|1|C|p:1
+Eye of Malcator|3|A|
+Eyeblight Cullers|5|C|p:3
+Eyeless Watcher|4|C|p:1;etb:tok:2:1:
+Eyes in the Skies|4|I|res:tok:1:1:
+Eyes of Gitaxias|3|S|res:draw:1
+Ezuri's Archers|1|C|p:1
+Fa'adiyah Seer|2|C|p:1
+Facet Reader|2|C|p:1;act:1:drawnet:1:1
+Fade Away|3|S|
+Faerie Miscreant|1|C|p:1;etb:draw:1
+Faerie Trickery|3|I|
+Failed Inspection|4|I|res:drawnet:1:1
+Fairgrounds Patrol|2|C|p:2
+Fairgrounds Trumpeter|3|C|p:2
+Faithless Looting|1|S|res:draw:2
+Faithless Salvaging|2|I|res:drawnet:1:1
+Fake Your Own Death|2|I|res:mana:1
+Falcon Abomination|3|C|p:2;etb:tok:1:2:
+Falkenrath Celebrants|5|C|p:4
+Falkenrath Noble|4|C|p:2
+Falkenrath Perforator|2|C|p:2;cmb:dmg:1
+Fall from Favor|3|E|
+Fallaji Chaindancer|4|C|p:2
+Familiar Beeble Mascot|0||
+Famished Foragers|4|C|p:4
+Fan Bearer|1|C|p:1
+Fan Favorite|4|C|p:2
+Fanatic of the Harrowing|4|C|p:2;etb:draw:1
+Fanatical Offering|2|I|res:draw:2
+Fanatical Strength|2|I|
+Fang Skulkin|2|CA|p:2
+Fanged Flames|2|S|
+Fangren Hunter|5|C|p:4
+Fangren Marauder|6|C|p:5
+Fantastic Bounce|4|S|res:draw:1
+Far Wanderings|3|S|
+Farrel's Zealot|3|C|p:2
+Farsight Adept|3|C|p:3;etb:draw:1
+Fatal Attraction|3|E|
+Fate Foretold|2|E|etb:draw:1
+Fate of the Sun-Cryst|5|I|
+Fathom Fleet Firebrand|2|C|p:2
+Fathom Seer|2|C|p:1
+Fatigue|2|S|
+Faultgrinder|7|C|p:4
+Favor of Jukai|4|E|
+Favor of the Woods|3|E|
+Fear of Death|2|E|
+Fear of Surveillance|2|CE|p:2
+Fear of the Dark|5|CE|p:5
+Fearless Pup|1|C|p:1
+Fearsome Temper|3|E|
+Feast of Flesh|1|S|
+Feast or Famine|4|I|res:tok:1:2:
+Federation Field Medic|4|C|p:3
+Feed the Cauldron|3|I|res:food:1
+Feed the Clan|2|I|
+Feed the Flames|4|I|
+Feed the Swarm|2|S|
+Fell the Pheasant|2|I|res:food:1
+Fellwar Stone|2|A|tap:mana:1
+Felonious Rage|1|I|res:tok:1:2:h
+Femeref Healer|2|C|p:1
+Fen Hauler|7|C|p:5
+Fencing Ace|2|C|p:1
+Feral Deceiver|4|C|p:3
+Feral Instinct|2|I|res:draw:1
+Feral Prowler|2|C|p:1
+Feral Ridgewolf|3|C|p:1
+Feral Thallid|6|C|p:6
+Ferocious Pup|3|C|p:0;etb:tok:1:2:
+Ferocious Tigorilla|4|C|p:4
+Ferocity|2|E|
+Fertile Ground|2|E|
+Fertilid|3|C|p:2
+Festercreep|2|C|p:1
+Festerhide Boar|4|C|p:3
+Festering Newt|1|C|p:1
+Festival Crasher|2|C|p:1;on:cast.is>selfpump:2
+Festival of Trokin|1|S|
+Festive Funeral|5|I|
+Fetid Gargantua|5|C|p:4
+Fevered Strength|3|I|res:draw:1
+Fiddlehead Kami|5|C|p:3
+Field Research|3|S|res:draw:2
+Field of Reality|3|E|
+Fieldmist Borderpost|3|A|tap:mana:1
+Fiend Binder|4|C|p:3
+Fierce Witchstalker|4|C|p:4;etb:food:1
+Fiery Impulse|1|I|
+Filigree Attendant|4|CA|p:1;pa:1
+Filigree Crawler|4|CA|p:2
+Filigree Familiar|3|CA|p:2
+Filthy Cur|2|C|p:2
+Fin-Clade Fugitives|6|C|p:7
+Final Flourish|2|I|
+Find the Path|3|E|
+Firdoch Core|3|A|tap:mana:1
+Fire Diamond|2|A|tap:mana:1
+Fire Juggler|3|C|p:2
+Fire Nation Cadets|1|C|p:1
+Fire Nation Raider|4|C|p:4
+Fire Prophecy|2|I|res:draw:1
+Fire Shrine Keeper|1|C|p:1
+Fire Sprites|2|C|p:1
+Fire Urchin|2|C|p:1;on:cast.is>selfpump:1
+Fire Whip|2|E|
+Fireball|1|S|
+Firebending Lesson|1|I|
+Fireblade Artist|2|C|p:2
+Firebrand Archer|2|C|p:2;on:cast.nc>dmg:1
+Firecannon Blast|3|S|
+Fireforger's Puzzleknot|2|A|etb:dmg:1
+Firefright Mage|1|C|p:1
+Firehoof Cavalry|1|C|p:1
+Firemind Vessel|4|A|tap:mana:2
+Fireslinger|2|C|p:1
+Firewild Borderpost|3|A|tap:mana:1
+First Day of Class|2|I|
+First-Sphere Gargantua|6|C|p:5;etb:draw:1
+Fissure Wizard|2|C|p:2;etb:drawnet:1:1
+Fistful of Force|2|I|
+Fists of Flame|2|I|res:draw:1
+Fists of Ironwood|2|E|etb:tok:2:1:
+Flailing Soldier|1|C|p:2
+Flame Burst|2|I|
+Flame-Blessed Bolt|1|I|
+Flame-Chain Mauler|2|C|p:2
+Flamekin Gildweaver|4|C|p:4;etb:mana:1
+Flamespeaker's Will|1|E|
+Flamewave Invoker|3|C|p:2
+Flaming Fist Officer|3|C|p:2
+Flaming Fist|3|E|
+Flare of Faith|2|I|
+Flare|3|I|res:draw:1,dmg:1
+Flaring Cinder|3|C|p:3;etb:drawnet:1:1
+Fledgling Djinn|2|C|p:2
+Fledgling Griffin|2|C|p:2
+Fleet-Footed Monk|2|C|p:1
+Fleeting Distraction|1|I|res:draw:1
+Flesh Burrower|2|C|p:2
+Fleshless Gladiator|2|C|p:2
+Fleshmad Steed|2|C|p:2
+Flexible Waterbender|4|C|p:2
+Flick a Coin|3|I|res:dmg:1,mana:1,draw:1
+Flickering Spirit|4|C|p:2
+Flight Spellbomb|1|A|
+Flight of Fancy|4|E|etb:draw:2
+Flight-Deck Coordinator|3|C|p:3
+Flip the Switch|3|I|res:tok:1:2:
+Floating-Dream Zubera|2|C|p:1
+Flood the Engine|3|E|
+Floodbringer|2|C|p:1
+Floodhound|1|C|p:1
+Flowstone Channeler|3|C|p:2
+Flowstone Embrace|2|E|
+Flummoxed Cyclops|4|C|p:4
+Flurry of Horns|5|S|res:tok:2:2:h
+Flux|3|S|res:draw:1
+Flying Carpet|4|A|
+Flying Drone|2|CA|p:1
+Flywheel Racer|2|A|tap:mana:1
+Focus Fire|1|I|
+Focus the Mind|5|I|res:draw:3
+Foe-liage|4|C|p:3
+Fog of War|3|I|
+Foggy Swamp Hunters|4|C|p:3
+Foggy Swamp Vinebender|4|C|p:4
+Fogwalker|2|C|p:1
+Folk Medicine|3|I|
+Folk of An-Havva|1|C|p:1
+Folk of the Pines|5|C|p:2
+Follow the Lumarets|2|S|res:draw:1
+Font of Fertility|1|E|
+Font of Fortunes|2|E|
+Font of Ire|2|E|
+Font of Return|2|E|
+Font of Vigor|2|E|
+Foot Elite|3|C|p:2
+Foot Mystic|4|C|p:2;etb:tok:1:1:
+Footbottom Feast|3|I|res:draw:1
+For the Family|1|I|
+Foraging Wickermaw|2|CA|p:1;act:1:mana:1
+Forbidden Friendship|2|S|res:tok:2:1:
+Force Away|2|I|res:draw:1
+Forced Adaptation|1|E|upk:grow:1
+Forced Worship|2|E|
+Foreboding Fruit|3|S|res:draw:2
+Forecasting Fortune Teller|2|C|p:1
+Foresee|4|S|res:draw:2
+Foresight|2|S|res:draw:1
+Forever Young|2|S|res:draw:1
+Forgehammer Centurion|3|C|p:3
+Fortifying Provisions|3|E|etb:food:1
+Foul-Tongue Shriek|1|I|
+Found Footage|1|A|
+Foundry Inspector|3|CA|p:3;red:art:1
+Foundry Street Denizen|1|C|p:1
+Fountain of Ichor|3|A|tap:mana:1
+Fountain of Youth|0|A|
+Fountainport Bell|1|A|
+Foxfire|3|I|res:draw:1
+Fractal Mascot|6|C|p:6
+Fractal Summoning|2|S|res:tok:1:0:
+Fractured Powerstone|2|A|tap:mana:1
+Frantic Firebolt|3|I|
+Frantic Inventory|2|I|res:draw:1
+Frantic Salvage|4|I|res:draw:1
+Frantic Search|3|I|res:drawnet:2:2,mana:3
+Frantic Strength|3|E|
+Freed from the Real|3|E|
+Freedom Fighter Recruit|2|C|
+Freewind Equenaut|3|C|p:2
+Frenzied Arynx|4|C|p:3
+Frenzied Goblin|1|C|p:1
+Friendly Teddy|2|CA|p:2
+Frilled Deathspitter|3|C|p:3
+Frilled Oculus|2|C|p:1;act:2:selfpump:2
+Frilled Sandwalla|1|C|p:1;act:2:selfpump:2
+Frilled Sea Serpent|6|C|p:4
+Frog Butler|2|C|p:1;tap:mana:1
+Frog Tongue|1|E|etb:draw:1
+Frogtosser Banneret|2|C|p:1;haste:self
+Frontline Devastator|4|C|p:3
+Frontline Sage|3|C|p:0
+Frontline War-Rager|3|C|p:2
+Frost Bite|1|I|
+Frost Breath|3|I|
+Frost Lynx|3|C|p:2
+Frost Trickster|3|C|p:2
+Frostbridge Guard|2|C|p:2
+Frostpeak Yeti|4|C|p:3
+Frostveil Ambush|5|I|
+Frostweb Spider|3|C|p:1
+Frostwielder|4|C|p:1
+Frostwind Invoker|5|C|p:3
+Frozen Solid|3|E|
+Fruition|1|S|
+Fully Grown|3|I|
+Fuming Effigy|4|C|p:4
+Funeral Rites|3|S|res:draw:2
+Fungal Colossus|7|C|p:5
+Fungal Infection|1|I|res:tok:1:1:
+Furious Assault|3|E|
+Furnace Scamp|1|C|p:1;hit:cre>dmg:3
+Furnace Skullbomb|1|A|act:1:draw:1
+Furtive Analyst|3|C|p:1;act:2:drawnet:1:1
+Fury Charm|2|I|
+Futurist Forge|2|A|etb:draw:1;act:4:draw:2
+Fylgja|1|E|
+Fyndhorn Brownie|3|C|p:1
+Fyndhorn Elves|1|C|p:1;tap:mana:1
+Gadget Technician|4|C|p:3;etb:tok:1:1:a
+Gaea's Gift|2|I|
+Gaea's Might|1|I|
+Gaea's Touch|2|E|
+Galactic Wayfarer|3|C|p:3
+Galadhrim Bow|3|A|
+Galestrike|3|I|res:draw:1
+Gallant Cavalry|4|C|p:2;etb:tok:1:2:
+Gallant Citizen|2|C|p:1;etb:draw:1
+Galvanic Alchemist|3|C|p:1
+Galvanic Blast|1|I|res:dmg:2
+Galvanic Bombardment|1|I|
+Galvanic Key|2|A|
+Galvanize|2|I|
+Game-Trail Changeling|5|C|p:4
+Gandalf, Wandering Wizard|5|C|p:4;act:6:draw:3
+Gangly Stompling|3|C|p:4
+Gangrenous Zombies|3|C|p:2
+Garenbrig Paladin|5|C|p:4
+Garenbrig Squire|2|C|p:2
+Gargadon|7|C|p:7
+Garrison Cat|1|C|p:1
+Garrison Griffin|3|C|p:2
+Garrison Sergeant|5|C|p:3
+Garruk's Companion|2|C|p:3
+Garrulous Sycophant|3|C|p:1
+Gather the Townsfolk|2|S|res:tok:2:1:
+Gavony Trapper|1|C|p:0
+Gavony Unhallowed|4|C|p:2
+Gaze of Pain|2|S|
+Gearseeker Serpent|7|C|p:5
+Geek Lotus Warrior|0||
+Geist Snatch|4|I|res:tok:1:1:
+Geistwave|2|I|res:draw:1
+Gemhide Sliver|2|C|p:1;tap:mana:1
+Gempalm Polluter|6|C|p:4
+Genasi Enforcers|2|C|p:1
+Generator Servant|2|C|p:2;tap:mana:2
+Generous Ent|6|C|p:5;etb:food:1
+Generous Gift|3|I|
+Generous Stray|3|C|p:1;etb:draw:1
+Genesis Effect|5|I|
+Geomancer's Gambit|3|S|res:draw:1
+Gerrard's Command|2|I|
+Gerrard's Irregulars|5|C|p:4;haste:self
+Geyser Drake|3|C|p:2
+Geyser Leaper|5|C|p:4;act:4:drawnet:1:1
+Geyserfield Stalker|5|C|p:3
+Ghastly Demise|1|I|
+Ghastly Discovery|3|S|res:drawnet:2:1
+Ghazbán Ogre|1|C|p:2
+Ghirapur Gearcrafter|3|C|p:2;etb:tok:1:1:a
+Ghitu Amplifier|2|C|p:1;on:cast.is>selfpump:2
+Ghost Warden|2|C|p:1
+Ghostform|2|S|
+Ghostly Changeling|3|C|p:2
+Ghosts of the Damned|3|C|p:0
+Ghoul's Feast|2|I|
+Ghoulcaller's Accomplice|2|C|p:2
+Ghoulcaller's Bell|1|A|
+Giant Albatross|2|C|p:1
+Giant Badger|3|C|p:2
+Giant Beaver|4|C|p:4
+Giant Caterpillar|4|C|p:3
+Giant Fly|3|C|p:2
+Giant Koi|6|C|p:5
+Giant Mana Cake|0||
+Giant Shark|6|C|p:4
+Giant Slug|2|C|p:1
+Giant Warthog|6|C|p:5
+Giant's Boulder|1|A|
+Giant's Ire|4|S|res:dmg:4
+Giant's Skewer|2|A|
+Giant-Sized Flying Ant|4|C|p:3
+Giantbaiting|3|S|res:tok:1:4:he
+Gibbering Barricade|3|C|p:2
+Gideon's Lawkeeper|1|C|p:1
+Gideon's Sacrifice|1|I|
+Gift of Growth|2|I|
+Gift of Paradise|3|E|
+Gift of Wrath|4|E|
+Gift of the Viper|1|I|
+Gift of the Woods|1|E|
+Gilded Cerodon|5|C|p:4
+Gilded Ghoda|2|C|p:2
+Gilded Pinions|2|A|etb:mana:1
+Gilded Scuttler|3|CA|p:1
+Gilt-Blade Prowler|3|C|p:2
+Gilt-Leaf Ambush|3|I|res:tok:2:1:
+Gilt-Leaf Seer|3|C|p:2
+Gilt-Leaf's Embrace|3|E|
+Giltgrove Stalker|2|C|p:2
+Gimli's Fury|2|I|
+Gingerbrute|1|CA|p:1
+Girder Goons|5|C|p:4
+Gisa's Bidding|4|S|res:tok:2:2:
+Gitaxian Probe|1|S|res:draw:1
+Gix's Caress|3|S|
+Gixian Infiltrator|2|C|p:2
+Gixian Skullflayer|3|C|p:2
+Glacial Crasher|6|C|p:5
+Glacial Grasp|3|I|res:draw:1
+Glade Gnarr|6|C|p:4
+Glamermite|3|C|p:2
+Glamorous Outlaw|6|C|p:4;etb:dmg:2
+Glass Asp|3|C|p:2
+Glassblower's Puzzleknot|2|A|
+Glassdust Hulk|5|CA|p:3;on:enter.art>selfpump:1
+Glasses of Urza|1|A|
+Glaze Fiend|2|CA|p:0;on:enter.art>selfpump:2
+Gleam of Resistance|5|I|res:team:1
+Gleaming Barrier|2|CA|p:0
+Glimmerbell|2|C|p:1
+Glimmerburst|4|I|res:draw:2,tok:1:1:
+Glimmerdust Nap|3|E|
+Glimmerlight|2|A|etb:tok:1:1:
+Glimpse the Impossible|3|S|res:tok:1:0:,mana:1
+Glint Hawk Idol|2|A|
+Glintwing Invoker|5|C|p:3;act:7:selfpump:3
+Glitch Ghost Surveyor|3|C|p:2
+Glitterfang|1|C|p:1;haste:self
+Glittering Frost|3|E|
+Glittering Lynx|1|C|p:1
+Glittermonger|4|C|p:1;tap:mana:1
+Gloom Sower|7|C|p:8
+Gloom Stalker|3|C|p:2
+Gloomwidow's Feast|4|I|res:tok:1:1:
+Glorious Decay|2|I|res:draw:1
+Glory Bearers|4|CE|p:3
+Gluttonous Cyclops|6|C|p:5
+Gluttonous Guest|3|C|p:1
+Glyph of Delusion|1|I|
+Glyph of Destruction|1|I|
+Glyph of Life|1|I|
+Glyph of Reincarnation|1|I|
+Gnarlback Rhino|4|C|p:4
+Gnarled Sage|5|C|p:4
+Gnarlid Colony|2|C|p:2
+Gnarlid Pack|2|C|p:2
+Gnarlroot Pallbearer|6|C|p:5
+Gnathosaur|6|C|p:5
+Gnaw to the Bone|3|I|
+Gnawing Crescendo|3|I|res:team:2
+Gnawing Zombie|2|C|p:1
+Gnoll Hunter|2|C|p:2
+Go Nuts!|1|S|res:grow:1
+Goatnap|3|S|
+Goblin Anarchomancer|2|C|p:2
+Goblin Battle Jester|4|C|p:2
+Goblin Deathraiders|2|C|p:3
+Goblin Electromancer|2|C|p:2;red:is:1
+Goblin Elite Infantry|2|C|p:2
+Goblin Firebomb|1|A|
+Goblin Fireslinger|1|C|p:1
+Goblin Gathering|3|S|res:tok:2:1:
+Goblin Gaveleer|1|C|p:1
+Goblin General|3|C|p:1
+Goblin Heelcutter|4|C|p:3
+Goblin Instigator|2|C|p:1;etb:tok:1:1:
+Goblin Javelineer|1|C|p:1;haste:self
+Goblin Locksmith|2|C|p:2
+Goblin Maskmaker|1|C|p:1
+Goblin Medics|3|C|p:1
+Goblin Motivator|1|C|p:1
+Goblin Picker|2|C|p:2
+Goblin Racketeer|4|C|p:4
+Goblin Replica|3|CA|p:2
+Goblin Rimerunner|3|C|p:2
+Goblin Rock Sled|2|C|p:3
+Goblin Sappers|2|C|p:1
+Goblin Ski Patrol|2|C|p:1
+Goblin Smuggler|3|C|p:2;haste:self
+Goblin Surprise|3|I|res:tok:2:1:
+Goblin Surveyor|3|C|p:3
+Goblin Swine-Rider|1|C|p:1
+Goblin Taskmaster|1|C|p:1
+Goblin Tinkerer|2|C|p:1
+Goblin Tunneler|2|C|p:1
+Goblin Vandal|1|C|p:1
+Goblin War Party|4|S|res:tok:3:1:h
+Goblin War Strike|1|S|
+Goblin War Wagon|4|CA|p:3
+Goblin Wizardry|4|I|res:tok:2:1:
+God-Pharaoh's Faithful|1|C|p:0
+Godtoucher|4|C|p:2
+Godtracker of Jund|3|C|p:2
+Goggles of Night|2|A|hit:cre>draw:1
+Gold Myr|2|CA|p:1;tap:mana:1
+Gold Pan|2|A|etb:mana:1
+Golden Egg|2|A|etb:draw:1
+Golden Hind|2|C|p:2;tap:mana:1
+Golden Urn|1|A|
+Goldenglow Moth|1|C|p:0
+Goldmaw Champion|3|C|p:2
+Goldmeadow Dodger|1|C|p:1
+Goldmeadow Harrier|1|C|p:1
+Goldmeadow Nomad|1|C|p:1
+Goldvein Pick|2|A|hit:cre>mana:1
+Golem Foundry|3|A|
+Golem-Skin Gauntlets|1|A|
+Golgari Cluestone|3|A|tap:mana:1
+Golgari Locket|3|A|tap:mana:1
+Golgari Signet|2|A|act:1:mana:2
+Goliath Beetle|3|C|p:3
+Goobbue Gardener|2|C|p:1;tap:mana:1
+Gorging Vulture|3|C|p:2
+Gorgon Recluse|5|C|p:2
+Gorilla Berserkers|5|C|p:2
+Gorilla Chieftain|4|C|p:3
+Gorilla Shaman|1|C|p:1
+Gorilla War Cry|2|I|res:draw:1
+Gorn Captain|4|C|p:4
+Gouged Zealot|4|C|p:4
+Grab the Prize|2|S|res:draw:2
+Graceful Cat|3|C|p:2;cmb:selfpump:1
+Graf Rats|2|C|p:2
+Grafted Growth|3|E|etb:grow:1
+Gran Pulse Ochu|1|C|p:1
+Grand Ball Guest|2|C|p:2
+Granger Guildmage|1|C|p:1
+Granite Grip|3|E|
+Granite Witness|4|CA|p:3
+Grapeshot Catapult|4|CA|p:2
+Grasp of the Hieromancer|2|E|
+Grassland Crusader|6|C|p:2
+Grave Birthing|3|I|res:tok:1:1:,draw:1
+Grave Servitude|2|E|
+Gravebane Zombie|4|C|p:3
+Gravebind|1|I|res:draw:1
+Gravel Slinger|4|C|p:1
+Gravel-Hide Goblin|2|C|p:2
+Gravelgill Duo|3|C|p:2
+Gravelgill Scoundrel|2|C|p:1
+Graven Abomination|3|CA|p:3
+Gravepurge|3|I|res:draw:1
+Gravestone Strider|2|CA|p:1;act:1:mana:1
+Gravity Negator|4|C|p:2
+Gravpack Monoist|3|C|p:2
+Gray Harbor Merfolk|2|C|p:0
+Gray Merchant of Asphodel|5|C|p:2
+Graypelt Hunter|4|C|p:2
+Grazing Gladehart|3|C|p:2
+Great Fierce Bee|3|C|p:2
+Great Forest Druid|2|C|p:0;tap:mana:1
+Greater Forgeling|5|C|p:3
+Greater Sandwurm|7|C|p:7
+Greater Tanuki|6|CE|p:6
+Greatsword of Tyr|2|A|
+Greedy Freebooter|1|C|p:1
+Greenhouse Propagator|3|C|p:2;tap:mana:1
+Greenside Watcher|2|C|p:2
+Gremlin Mine|1|A|
+Griffin Protector|4|C|p:2
+Grim Bauble|1|A|
+Grim Bounty|4|S|res:mana:1
+Grim Draugr|3|C|p:3
+Grim Guardian|3|CE|p:1
+Grim Javelineer|3|C|p:3
+Grim Roustabout|2|C|p:1
+Grinning Ignus|3|C|p:2
+Grip of Amnesia|2|I|res:draw:1
+Grisly Ritual|6|S|
+Grisly Survivor|3|C|p:2
+Grisly Transformation|3|E|etb:draw:1
+Gristle Glutton|2|C|p:1
+Grixis Illusionist|1|C|p:1
+Grixis Slavedriver|6|C|p:4
+Groffskithur|6|C|p:3
+Grollub|3|C|p:3
+Grotag Bug-Catcher|2|C|p:1
+Grotag Thrasher|5|C|p:3
+Ground Assault|2|S|
+Grounded for Life|5|I|
+Groundshaker Sliver|7|C|p:5
+Groundskeeper|1|C|p:1
+Groundswell|1|I|
+Grow Extra Arms|2|I|
+Grow from the Ashes|3|S|
+Growth Cycle|2|I|
+Growth Spasm|3|S|res:tok:1:0:
+Growth Spiral|2|I|res:draw:1
+Grudge Keeper|2|C|p:2
+Gruesome Discovery|4|S|
+Gruesome Fate|3|S|
+Gruul Cluestone|3|A|tap:mana:1
+Gruul Locket|3|A|tap:mana:1
+Gruul Signet|2|A|tap:mana:2
+Gryff Vanguard|5|C|p:3;etb:draw:1
+Guac & Marshmallow Pizza|1|A|
+Guardian Idol|2|A|tap:mana:1
+Guardian Kirin|4|C|p:2
+Guardian of the Halls|2|C|p:2
+Guidance Failure|4|I|
+Guided Strike|2|I|res:draw:1
+Guidelight Matrix|2|A|etb:draw:1
+Guidelight Optimizer|2|CA|p:2;tap:mana:1
+Guild Globe|2|A|etb:draw:1
+Guildpact Informant|3|C|p:1
+Guildsworn Prowler|2|C|p:2
+Guilty Conscience|1|E|
+Gush|5|I|res:draw:2
+Gust of Wind|4|S|res:draw:1
+Gustcloak Harrier|3|C|p:2
+Gustcloak Runner|1|C|p:1
+Gutless Ghoul|3|C|p:2
+Guttersnipe|3|C|p:2;on:cast.is>dmg:2
+Guy in the Chair|3|C|p:2;tap:mana:1
+Gysahl Greens|2|S|res:tok:1:2:
+H.E.R.B.I.E. Scout Unit|4|CA|p:2;etb:draw:1
+HULK SMASH!|2|I|
+HYDRA Assault Robot|2|CA|p:1;on:enter.art>dmg:1
+HYDRA Infiltration|4|E|
+HYDRA Troopers|3|C|p:3;etb:tok:1:2:
+Haazda Snare Squad|3|C|p:1
+Haazda Vigilante|5|C|p:4;etb:grow:1;cmb:grow:1
+Hagi Mob|5|C|p:5
+Hagra Crocodile|4|C|p:3
+Half-Elf Monk|4|C|p:1
+Halimar Excavator|2|C|p:1
+Hallowed Healer|3|C|p:1
+Halo Scarab|2|CA|p:2
+Hamlet Glutton|7|C|p:6
+Hana Kami|1|C|p:1
+Hand That Feeds|2|C|p:2
+Hands of Binding|2|S|
+Hangar Scrounger|3|C|p:2
+Hapless Researcher|1|C|p:1
+Happy Dead Squirrel|0||
+Haradrim Spearmaster|3|C|p:2
+Hard Evidence|1|S|res:tok:1:0:
+Hardbristle Bandit|2|C|p:1;tap:mana:1
+Hardened Berserker|3|C|p:3
+Hardened Escort|3|C|p:2
+Hare Apparent|2|C|p:2
+Harmonious Emergence|4|E|p:4
+Harried Spearguard|1|C|p:1;haste:self
+Harrier Strix|1|C|p:1
+Harsh Deceiver|4|C|p:1
+Harsh Sustenance|3|I|
+Harvest Mage|1|C|p:1
+Harvester Druid|2|C|p:1;tap:mana:1
+Harvestguard Alseids|3|CE|p:2
+Harvesttide Sentry|2|C|p:3
+Hasran Ogress|2|C|p:3
+Haunt of the Dead Marshes|1|C|p:1
+Haunted Cadaver|4|C|p:2
+Haunted Cloak|3|A|
+Haunting Figment|2|C|p:2
+Havengul Skaab|6|C|p:4
+Havenwood Wurm|7|C|p:5
+Havoc Devils|4|C|p:4
+Hawkeye's Bow|1|A|
+Hawkeye's Shot|5|S|cost:3
+Hazard of the Dunes|4|C|p:4
+Hazy Homunculus|2|C|p:1
+Head of the Homestead|5|C|p:3;etb:tok:2:1:
+Headless Specter|3|C|p:2
+Headsplitter|2|A|etb:tok:1:2:
+Headstone|2|I|res:draw:1
+Healer's Headdress|2|A|
+Healing Hands|3|S|res:draw:1
+Heal|1|I|res:draw:1
+Heaped Harvest|3|A|
+Heart Warden|2|C|p:1;tap:mana:1
+Heart-Piercer Bow|2|A|
+Hearth Charm|1|I|
+Heartlash Cinder|2|C|p:1;haste:self
+Heartless Pillage|3|S|res:mana:1
+Heartstring Puller|4|C|p:3;etb:tok:1:2:
+Heavenly Qilin|3|C|p:2
+Heavy Ballista|4|C|p:2
+Hedgewitch's Mask|1|A|
+Hedron Blade|1|A|
+Hedron Crawler|2|CA|p:0;tap:mana:1
+Hedron Rover|4|CA|p:2
+Hedron Scrabbler|2|CA|p:1
+Heirloom Auntie|3|C|p:2
+Heirs of Stromkirk|4|C|p:2
+Hekma Sentinels|3|C|p:2
+Helicarrier Strike|1|I|
+Helionaut|3|C|p:1
+Heliophial|5|A|
+Helium Squirter|5|C|p:0
+Helm of the Ghastlord|4|E|
+Helpful Hunter|2|C|p:1;etb:draw:1
+Hematite Golem|4|CA|p:1;act:2:selfpump:2
+Henchfiend of Ukor|4|C|p:3;haste:self;act:1:selfpump:1
+Herald of Hadar|5|C|p:4;act:6:dmg:2
+Herbal Poultice|0|A|
+Herd Gnarr|4|C|p:2
+Heritage Reclamation|2|I|res:draw:1
+Hermetic Study|2|E|
+Hero in Training|3|C|p:2;etb:draw:1
+Hero of the Games|3|C|p:3
+Hero of the Pride|2|C|p:2
+Heroic Charge|4|I|res:team:2
+Heroic Teamwork|3|I|res:draw:1
+Heron of Hope|4|C|p:2
+Heron-Blessed Geist|5|C|p:3
+Hexgold Slash|1|I|
+Hexgold Slith|2|C|p:2
+Hexhaven Battalion|6|S|res:tok:3:2:
+Hidden Strings|2|S|
+Hieroglyphic Illumination|4|I|res:draw:2
+Hierophant's Chalice|3|A|tap:mana:1
+High Stride|1|I|
+High Tide|1|I|
+High-Flying Ace|3|C|p:2
+High-Rise Sawjack|3|C|p:2
+Highland Berserker|2|C|p:2
+Highspire Bell-Ringer|3|C|p:1
+Highway Robbery|2|S|res:draw:2
+Hijack|3|S|
+Hill Gigas|6|C|p:5;haste:self
+Hindering Light|2|I|res:draw:1
+Hinterland Sanctifier|1|C|p:1
+Hippo-Cows|5|C|p:5
+Hire a Crew|3|I|res:tok:1:2:,team:1
+Hired Hexblade|2|C|p:2;etb:draw:1
+Hired Torturer|3|C|p:2
+Hisoka's Guard|2|C|p:1
+Hissing Iguanar|3|C|p:3
+Hithlain Knots|2|I|res:draw:1
+Hive Stirrings|3|S|res:tok:2:1:
+Hoard Robber|2|C|p:1
+Hoarding Ogre|4|C|p:3
+Hobbit's Sting|2|I|
+Hobblefiend|2|C|p:2
+Hobble|3|E|etb:draw:1
+Hobbling Zombie|3|C|p:2
+Hobgoblin Captain|2|C|p:3
+Hog-Monkey|3|C|p:3
+Hold for Ransom|2|E|act:7:draw:1
+Hollow Dogs|5|C|p:3;cmb:selfpump:2
+Homarid Warrior|5|C|p:3
+Homarid|3|C|p:2
+Honor the God-Pharaoh|3|S|res:draw:2,tok:1:1:
+Honorable Scout|1|C|p:1
+Honored Heirloom|3|A|tap:mana:1
+Hoof Skulkin|3|CA|p:2
+Hooting Mandrills|6|C|p:4;cost:3
+Hopeful Vigil|2|E|etb:tok:1:2:
+Hopeless Nightmare|1|E|
+Hordeling Outburst|3|S|res:tok:3:1:
+Horizon Seeker|3|C|p:3
+Horizon Spellbomb|1|A|
+Horncaller's Chant|8|S|res:tok:1:4:
+Horned Helm|2|A|
+Horned Sliver|3|C|p:2
+Horror of the Broken Lands|5|C|p:4
+Horseshoe Crab|3|C|p:1
+Horta|6|C|p:7
+Hostile Realm|3|E|
+Hot Dog Cart|3|A|etb:food:1;tap:mana:1
+Hotfoot Gnome|3|CA|p:3;haste:self
+Howl of the Hunt|3|E|
+Howling Golem|3|CA|p:2;cmb:draw:1
+Huddle Up|3|S|res:draw:1
+Hulldrifter|5|A|etb:draw:2
+Humble Naturalist|2|C|p:1;tap:mana:1
+Humbler of Mortals|6|CE|p:5
+Hunger of the Howlpack|1|I|res:grow:1
+Hunger of the Nim|2|S|
+Hungry Ghoul|2|C|p:2
+Hungry Mist|4|C|p:6
+Hungry Ridgewolf|2|C|p:2
+Hungry Spriggan|3|C|p:1;cmb:selfpump:3
+Hunt for Specimens|2|S|res:tok:1:1:
+Hunted Witness|1|C|p:1
+Hunting Cheetah|3|C|p:2
+Hurr Jackal|1|C|p:1
+Hyalopterous Lemure|5|C|p:4
+Hydraulic Helper|2|CA|p:2;tap:mana:1
+Hydro-Channeler|2|C|p:1;tap:mana:1
+Hypnotic Cloud|2|S|
+Hypothesizzle|5|I|res:draw:2
+Hyrax Tower Scout|3|C|p:3
+I Am Iron Man|3|I|res:draw:1
+I'm a Doctor, Not a . . . |1|I|
+Icatian Crier|3|C|p:1
+Icatian Infantry|1|C|p:1
+Icatian Lieutenant|2|C|p:1
+Icatian Moneychanger|1|C|p:0
+Icatian Scout|1|C|p:1
+Ice Cream Kitty|2|CA|p:1
+Ice Out|3|I|
+Ice Over|2|E|
+Iceberg Cancrix|2|C|p:0
+Icecave Crasher|4|C|p:4
+Icewind Elemental|5|C|p:3;etb:drawnet:1:1
+Ichor Shade|3|C|p:2
+Ichor Synthesizer|2|C|p:1
+Ichor Wellspring|2|A|etb:draw:1
+Ichorclaw Myr|2|CA|p:1
+Icy Prison|2|E|
+Ideas Unbound|2|S|res:draw:3
+Igneous Cur|2|C|p:1;act:2:selfpump:2
+Igneous Elemental|6|C|p:4;cost:4;etb:dmg:2
+Ill-Gotten Inheritance|4|E|upk:dmg:1
+Ill-Tempered Cyclops|4|C|p:3
+Illuminated Wings|2|E|act:2:draw:1
+Illustrious Historian|2|C|p:2
+Illvoi Galeblade|1|C|p:1;act:2:draw:1
+Illvoi Operative|2|C|p:2
+Ilysian Caryatid|2|C|p:1;tap:mana:1
+Imagecrafter|1|C|p:1
+Immersturm Raider|2|C|p:2;etb:draw:1
+Immobilizing Ink|2|E|
+Impact Tremors|2|E|
+Impaler Shrike|4|C|p:3
+Impassioned Orator|2|C|p:2
+Imperial Oath|6|S|res:tok:3:2:
+Imperial Subduer|3|C|p:3
+Implement of Combustion|1|A|act:1:dmg:1
+Implement of Examination|3|A|act:1:draw:1
+Implement of Ferocity|1|A|
+Implement of Improvement|1|A|
+Implement of Malice|2|A|
+Imprisoned in the Moon|3|E|
+Improvised Weaponry|3|S|res:dmg:2
+Impulsive Pilferer|1|C|p:1
+In Thrall to the Pit|4|S|
+Inaction Injunction|2|S|res:draw:1
+Incendiary Oracle|2|C|p:2;act:2:selfpump:1
+Incinerating Blast|5|S|res:drawnet:1:1
+Incisor Glider|2|CA|p:1
+Incubator Drone|4|C|p:2;etb:tok:1:1:
+Indoctrination Attendant|4|C|p:3;etb:tok:1:1:a
+Induce Despair|3|I|
+Induce Paranoia|4|I|
+Inertia Bubble|2|E|
+Infantry Veteran|1|C|p:1
+Infectious Horror|4|C|p:2;cmb:dmg:2
+Infectious Inquiry|3|S|res:draw:2
+Infernal Captor|4|C|p:3
+Infernal Idol|3|A|tap:mana:1;act:3:draw:2
+Infernal Pet|3|C|p:2
+Infernal Plunge|1|S|res:mana:3
+Infernal Scarring|2|E|
+Infestation Sage|1|C|p:1
+Infiltrate|1|I|
+Infiltrator's Magemark|3|E|
+Infinite Coursework|3|E|
+Infinity Formula|3|A|
+Information Dealer|2|C|p:1
+Infuse|3|I|res:draw:1
+Ingenious Artillerist|3|C|p:3
+Inherited Envelope|3|A|tap:mana:1
+Initiate's Companion|2|C|p:3
+Initiates of the Ebon Hand|1|C|p:1
+Ink Dissolver|2|C|p:2
+Inkling Mascot|2|C|p:2
+Inkling Summoning|3|S|res:tok:1:2:
+Inkrise Infiltrator|2|C|p:1;act:3:selfpump:2
+Inner Calm, Outer Strength|3|I|
+Inner Fire|4|S|res:mana:1
+Inner-Flame Igniter|3|C|p:2;act:3:team:1
+Innocent Bystander|2|C|p:2
+Inquisition|3|S|
+Insatiable Skittermaw|3|C|p:2
+Insatiable Souleater|4|CA|p:5
+Insectoid Exterminator|3|C|p:2
+Inside Out|2|I|res:draw:1
+Inside Source|3|C|p:1;etb:tok:1:2:
+Insolence|3|E|
+Insolent Neonate|1|C|p:1
+Inspiration|4|I|res:draw:2
+Inspired Fire|4|I|
+Inspired Insurgent|2|C|p:2
+Inspired Inventor|3|C|p:2;etb:tok:1:1:a
+Inspired Tethermage|3|C|p:3
+Inspiring Overseer|3|C|p:2;etb:draw:1
+Instant Ramen|2|A|etb:draw:1
+Instill Infection|4|I|res:draw:1
+Insubordination|2|E|
+Interface Ace|2|CA|p:0
+Intimidator Initiate|1|C|p:1
+Into the Fae Court|5|S|res:draw:3,tok:1:1:
+Into the Roil|2|I|res:draw:1
+Intrepid Provisioner|4|C|p:3
+Intrepid Tenderfoot|2|C|p:2;act:3:grow:1
+Introduction to Annihilation|5|S|
+Introduction to Prophecy|3|S|res:draw:1
+Inventive Wingsmith|3|C|p:2
+Inventor's Goggles|1|A|
+Invigorating Falls|4|S|
+Invisibility|2|E|
+Involuntary Employment|4|S|res:mana:1
+Ior Ruin Expedition|2|E|
+Ire of Kaminari|4|I|
+Iridescent Blademaster|2|C|p:2;act:4:selfpump:2
+Iron Giant|7|CA|p:6
+Iron Hills Stalwart|5|C|p:4
+Iron Myr|2|CA|p:1;tap:mana:1
+Iron-Fist Pulverizer|5|C|p:4
+Ironhoof Boar|6|CA|p:5;haste:self
+Ironhoof Ox|5|C|p:4
+Irradiate|4|I|
+Irregular Cohort|4|C|p:2;etb:tok:1:2:
+It of the Horrid Swarm|8|C|p:4;res:tok:2:1:
+Item Shopkeep|2|C|p:2
+Ithilien Kingfisher|3|C|p:2
+Ivy Lane Denizen|4|C|p:2
+Ixalli's Keeper|2|C|p:2
+Ixidor's Will|3|I|
+Izzet Charm|2|I|res:draw:1
+Izzet Cluestone|3|A|tap:mana:1;act:2:draw:1
+Izzet Locket|3|A|tap:mana:1;act:4:draw:2
+Izzet Signet|2|A|act:1:mana:2
+Jace's Erasure|2|E|
+Jack-o'-Lantern|1|A|act:1:draw:1
+Jackal Pup|1|C|p:2
+Jaddi Offshoot|1|C|p:0
+Jade Orb of Dragonkind|3|A|tap:mana:1
+Jade-Cast Sentinel|4|CA|p:1
+Jaded Analyst|2|C|p:3
+Jailbreak Scheme|1|S|
+Jalum Tome|3|A|act:2:drawnet:1:1
+Jamuraan Lion|3|C|p:3
+Jangling Automaton|3|CA|p:3
+Jawbone Skulkin|1|CA|p:1
+Jennika, Bad Apple Big Sister|5|C|p:3;etb:tok:1:2:
+Jeskai Banner|3|A|tap:mana:1;act:3:draw:1
+Jeskai Devotee|2|C|p:2
+Jeskai Elder|2|C|p:1;hit:cre>drawnet:1:1
+Jeskai Sage|2|C|p:1
+Jetmir's Fixer|2|C|p:2;act:2:selfpump:1
+Jetpack Death Seltzer|0||
+Jewel Thief|3|C|p:3;etb:mana:1
+Jewel-Eyed Cobra|3|C|p:3
+Jhessian Thief|3|C|p:1;hit:cre>draw:1
+Jhoira's Timebug|2|CA|p:1
+Jinx|2|I|res:draw:1
+Johann's Stopgap|4|S|res:draw:1
+Join the Dead|3|I|
+Join the Maestros|5|S|res:tok:1:4:
+Join the Ranks|4|I|res:tok:2:1:
+Jolrael's Favor|2|E|
+Jolt|3|I|res:draw:1
+Joraga Bard|4|C|p:1
+Joraga Visionary|4|C|p:3;etb:draw:1
+Jousting Dummy|2|CA|p:2;act:3:selfpump:1
+Joven's Ferrets|1|C|p:1
+Joven|5|C|p:3
+Joyous Respite|4|S|
+Judge of Currents|2|C|p:1
+Juggernaut|4|CA|p:5
+Jukai Preserver|4|CE|p:3;etb:grow:1
+Jukai Trainee|2|C|p:2
+Jungle Delver|1|C|p:1;act:4:grow:1
+Jungle Wurm|5|C|p:5
+Jungleborn Pioneer|3|C|p:2;etb:tok:1:1:
+Juniper Order Druid|3|C|p:1
+Junkblade Bruiser|5|C|p:4
+K'un-Lun Warrior|2|C|p:2
+Kabira Outrider|4|C|p:3
+Kabuto Moth|3|C|p:1
+Kagemaro's Clutch|4|E|
+Kalastria Healer|2|C|p:1
+Kalastria Nightwatch|5|C|p:4
+Kaleidostone|2|A|etb:draw:1
+Kamahl's Sledge|7|S|
+Kami of Fire's Roar|4|C|p:2
+Kami of Industry|5|C|p:3
+Kami of Jealous Thirst|3|C|p:1;act:5:dmg:2
+Kami of Tattered Shoji|5|C|p:2
+Kami of Terrible Secrets|4|C|p:3;etb:draw:1
+Kami of the Hunt|3|C|p:2
+Kami of the Painted Road|5|C|p:3
+Kami of the Waning Moon|3|C|p:1
+Karametra's Favor|2|E|etb:draw:1
+Karfell Harbinger|2|C|p:1;tap:mana:1
+Karplusan Wolverine|1|C|p:1
+Kashi-Tribe Warriors|5|C|p:2
+Kathari Bomber|3|C|p:2
+Kav Landseeker|4|C|p:4
+Kavaron Skywarden|5|C|p:4
+Kavaron Turbodrone|3|CA|p:2
+Kavu Climber|5|C|p:3;etb:draw:1
+Kavu Recluse|3|C|p:2
+Kavu Scout|3|C|p:0
+Kazandu Nectarpot|2|C|p:1
+Kazandu Stomper|6|C|p:6
+Kazuul's Toll Collector|3|C|p:3
+Keen Buccaneer|3|C|p:2;act:2:drawnet:1:1
+Keen Glidemaster|2|C|p:2
+Keep Safe|2|I|res:draw:1
+Keep Watch|3|I|res:draw:1
+Keldon Berserker|4|C|p:2
+Keldon Mantle|2|E|
+Keldon Overseer|3|C|p:3;haste:self
+Keldon Raider|4|C|p:4;etb:drawnet:1:1
+Keldon Strike Team|3|C|p:3;etb:tok:2:1:
+Keldon Warcaller|2|C|p:2
+Kellan's Lightblades|2|I|
+Kelsinko Ranger|1|C|p:1
+Kessig Dire Swine|6|C|p:6
+Kessig Flamebreather|2|C|p:1;on:cast.nc>dmg:1
+Kessig Wolf|3|C|p:3
+Keymaster Rogue|4|C|p:3
+Khalni Heart Expedition|2|E|
+Kheru Dreadmaw|5|C|p:4
+Kick in the Door|1|S|res:grow:1
+Kickoff Celebrations|2|E|etb:drawnet:2:1
+Kill-Suit Cultist|1|C|p:1
+Kill-Zone Acrobat|3|C|p:3
+Kiln Fiend|2|C|p:1;on:cast.is>selfpump:3
+Kin-Tree Warden|1|C|p:1
+Kindlespark Duo|3|C|p:1
+Kindle|2|I|
+Kindly Customer|2|C|p:1;etb:draw:1
+King Harald's Revenge|3|S|
+Kingfisher|4|C|p:2
+Kingpin's Enforcers|3|C|p:2;act:2:draw:1
+Kinjalli's Caller|1|C|p:0
+Kinsbaile Balloonist|4|C|p:2
+Kinscaer Harpoonist|4|C|p:2
+Kitesail Skirmisher|4|C|p:3
+Kithkin Armor|1|E|
+Kithkin Billyrider|3|C|p:1
+Kithkin Daggerdare|2|C|p:1
+Kithkin Healer|3|C|p:2
+Kithkin Shielddare|2|C|p:1
+Kithkin Spellduster|5|C|p:2
+Kithkin Zealot|2|C|p:1
+Kithkin Zephyrnaut|3|C|p:2
+Kitsune Ace|2|C|p:2
+Kitsune Bonesetter|3|C|p:0
+Kitsune Diviner|1|C|p:0
+Kitsune Healer|4|C|p:2
+Kitsune Loreweaver|2|C|p:2
+Kjeldoran Elite Guard|4|C|p:2
+Kjeldoran Gargoyle|6|C|p:3
+Kjeldoran Guard|2|C|p:1
+Kjeldoran Javelineer|1|C|p:1
+Kjeldoran Pride|2|E|
+Kjeldoran War Cry|2|I|res:team:1
+Knight Luminary|4|C|p:3;etb:tok:1:1:
+Knight Watch|5|S|res:tok:2:2:
+Knight of Valor|3|C|p:2
+Knight of Wundagore|2|C|p:2
+Knight of the New Coalition|4|C|p:2;etb:tok:1:2:
+Knight of the Skyward Eye|2|C|p:2;act:4:selfpump:3
+Knight of the Stampede|4|C|p:2
+Knighted Myr|3|CA|p:2;act:3:grow:1
+Knightly Valor|5|E|etb:tok:1:2:
+Knights of Dol Amroth|4|C|p:3
+Koilos Roc|5|C|p:3
+Kolaghan Aspirant|2|C|p:2
+Komodo Rhino|4|C|p:5
+Kor Castigator|2|C|p:3
+Kor Celebrant|3|C|p:1
+Kor Chant|3|I|
+Kor Hookmaster|3|C|p:2
+Kor Line-Slinger|2|C|p:0
+Kor Sky Climber|3|C|p:3
+Korozda Monitor|4|C|p:3
+Kozilek's Channeler|5|C|p:4;tap:mana:2
+Kozilek's Predator|4|C|p:3;etb:tok:2:0:
+Kozilek's Sentinel|2|C|p:1
+Kozilek's Translator|5|C|p:3
+Kragma Butcher|3|C|p:2
+Kranioceros|5|C|p:5
+Krark-Clan Stoker|3|C|p:2
+Kraul Foragers|5|C|p:4
+Kraul Warrior|2|C|p:2
+Kraven's Cats|2|C|p:2
+Krenko's Command|2|S|res:tok:2:1:
+Kronch Wrangler|2|C|p:2
+Krosan Avenger|3|C|p:3
+Krosan Constrictor|4|C|p:2
+Krosan Drover|4|C|p:2
+Krosan Restorer|3|C|p:1
+Krosan Vorine|4|C|p:3
+Krotiq Nestguard|3|C|p:4
+Krovikan Fetish|3|E|etb:draw:1
+Krovikan Mist|2|C|
+Krovikan Sorcerer|3|C|p:1
+Kruin Striker|2|C|p:2
+Kuldotha Cackler|3|C|p:2
+Kuldotha Rebirth|1|S|res:tok:3:1:
+Kulrath Mystic|3|C|p:2
+Kumano's Blessing|3|E|
+Kuro's Taken|2|C|p:1
+Kyoshi Battle Fan|2|A|etb:tok:1:1:
+Kyoshi Warriors|4|C|p:3;etb:tok:1:1:
+Kyren Sniper|3|C|p:1;upk:dmg:1
+Lab Rats|1|S|res:tok:1:1:
+Labyrinth Minotaur|4|C|p:1
+Laccolith Grunt|3|C|p:2
+Laccolith Rig|1|E|
+Laccolith Whelp|1|C|p:1
+Lace with Moonglove|3|I|res:draw:1
+Lacerate Flesh|5|S|
+Lagonna-Band Trailblazer|1|C|p:0
+Lairwatch Giant|6|C|p:5
+Lakeshore Apothecary|2|C|p:1
+Lambholt Harrier|2|C|p:2
+Lampad of Death's Vigil|2|CE|p:1
+Lamplighter of Selhoff|5|C|p:3;etb:draw:1
+Lantern of Revealing|3|A|tap:mana:1
+Lapis Orb of Dragonkind|3|A|tap:mana:1
+Lapse of Certainty|3|I|
+Larger Than Life|2|S|
+Last Caress|3|S|res:draw:1
+Last Rites|3|S|
+Last Thoughts|4|S|res:draw:1
+Lat-Nam Adept|4|C|p:3
+Lat-Nam's Legacy|2|I|res:draw:2
+Latchkey Faerie|4|C|p:3;etb:draw:1
+Late to Dinner|4|S|res:food:1
+Lattice-Blade Mantis|4|C|p:4
+Latulla's Orders|2|E|
+Laughing Mad|3|I|res:draw:2
+Lava Burst|1|S|
+Lava Coil|2|S|
+Lava Zombie|3|C|p:4;act:2:selfpump:1
+Lavafume Invoker|3|C|p:2;act:8:team:3
+Lavakin Brawler|4|C|p:2
+Lavamancer's Skill|2|E|
+Lavastep Raider|1|C|p:1
+Law-Rune Enforcer|1|C|p:1
+Leaden Fists|3|E|
+Leaden Myr|2|CA|p:1;tap:mana:1
+Leaf Gilder|2|C|p:2;tap:mana:1
+Leafkin Druid|2|C|p:0;tap:mana:1
+Leaping Ambush|1|I|
+Leaping Lizard|3|C|p:2
+Leaping Master|2|C|p:2
+Leap|1|I|res:draw:1
+Leave in the Dust|4|I|res:draw:1
+Leery Fogbeast|3|C|p:4
+Legion Vanguard|2|C|p:2
+Lembas|2|A|etb:draw:1
+Leonardo, Big Brother|3|C|p:1
+Leonin Elder|1|C|p:1
+Leonin Surveyor|2|C|p:2
+Lethal Exploit|2|I|
+Letter of Acceptance|3|A|tap:mana:1
+Ley Druid|3|C|p:1
+Leyline Invocation|6|S|res:tok:1:6:
+Library Larcenist|3|C|p:1;cmb:draw:1
+Library of Leng|1|A|
+Lieutenants of the Guard|5|C|p:2;etb:tok:1:1:
+Life Burst|2|I|
+Life Goes On|1|I|
+Lifecraft Cavalry|5|C|p:4
+Lifecreed Duo|2|C|p:1
+Lifespark Spellbomb|1|A|
+Lifespring Druid|3|C|p:2;tap:mana:1
+Light the Way|1|I|
+Lightning Blow|2|I|res:draw:1
+Lightning Reflexes|2|E|
+Lightning Shrieker|5|C|p:5;haste:self
+Lightning Spear|2|A|
+Lightning Wolf|4|C|p:4
+Lightning-Core Excavator|1|CA|p:0
+Lightwheel Enhancements|1|E|
+Liliana's Elite|3|C|p:1
+Lim-Dûl's Cohort|3|C|p:2
+Lim-Dûl's High Guard|3|C|p:2
+Lingering Death|2|E|
+Lionheart Maverick|1|C|p:1
+Liquify|3|I|
+Little Bear|3|C|p:3
+Liturgy of Blood|5|S|res:mana:3
+Live Fast|3|S|res:draw:2
+Living Airship|4|C|p:2
+Living Armor|4|A|
+Living Lectern|2|CA|p:0
+Living Library|2|CA|p:0
+Llanowar Augur|1|C|p:0
+Llanowar Dead|2|C|p:2;tap:mana:1
+Llanowar Druid|2|C|p:1
+Llanowar Elite|1|C|p:1
+Llanowar Elves|1|C|p:1;tap:mana:1
+Llanowar Envoy|3|C|p:3
+Llanowar Scout|2|C|p:1
+Llanowar Stalker|1|C|p:1
+Llanowar Vanguard|3|C|p:1
+Llanowar Visionary|3|C|p:2;etb:draw:1;tap:mana:1
+Loan Shark|4|C|p:3;etb:draw:1
+Loathsome Catoblepas|6|C|p:3
+Lobber Crew|3|C|p:0
+Locked in the Cemetery|2|E|
+Locthwain Gargoyle|1|CA|p:0;act:4:selfpump:2
+Lofty Denial|2|I|
+Long-Bodied Grey Dog|3|C|p:2;etb:mana:1
+Looter il-Kor|2|C|p:1
+Loporrit Scout|3|C|p:3
+Lorehold Pledgemage|3|C|p:2;on:cast.is>selfpump:1
+Lose Calm|4|S|
+Lost Days|5|I|
+Lothlórien Lookout|2|C|p:1
+Lotleth Giant|7|C|p:6;etb:dmg:1
+Lowland Basilisk|3|C|p:1
+Lowland Oaf|4|C|p:3
+Loxodon Anchorite|4|C|p:2
+Loxodon Eavesdropper|4|C|p:3
+Loxodon Mender|6|C|p:3
+Loxodon Mystic|5|C|p:3
+Loxodon Surveyor|3|C|p:3
+Luminescent Rain|3|I|
+Luminous Rebuke|5|I|
+Lunarch Mantle|2|E|
+Lunatic Pandora|1|A|
+Lunk Errant|6|C|p:4
+Lurking Automaton|5|CA|p:0
+Lurking Informant|2|C|p:1
+Lurking Lizards|2|C|p:1
+Lurking Nightstalker|2|C|p:1;cmb:selfpump:2
+Luxa River Shrine|3|A|
+Luxknight Breacher|4|C|p:2
+Lys Alana Bowmaster|3|C|p:2
+Lys Alana Huntmaster|4|C|p:3
+Lórien Revealed|5|S|res:draw:3
+MACH-1, Swooping Scoundrel|2|CA|p:1
+Maalfeld Twins|6|C|p:4
+Macabre Reconstruction|4|S|
+Machinate|3|I|
+Machine Over Matter|2|I|
+Machinesmith Automaton|3|CA|p:2
+Mad Dog|2|C|p:2
+Mad Prophet|4|C|p:2;haste:self
+Maestros Initiate|3|C|p:3
+Mage Duel|3|S|
+Mage Hunters' Onslaught|4|S|
+Mage Tower Referee|2|CA|p:2
+Magic Damper|1|I|
+Magic Pot|3|CA|p:1
+Magitek Infantry|1|CA|p:1
+Magma Hellion|7|C|p:5;haste:self
+Magma Spray|1|I|
+Magmakin Artillerist|3|C|p:1
+Magnificent End|5|I|
+Magnifying Glass|3|A|tap:mana:1
+Majestic Metamorphosis|3|I|res:draw:1
+Make It So|4|S|res:tok:1:1:,draw:2
+Make Mischief|3|S|res:tok:1:1:
+Make Your Mark|1|I|res:tok:1:3:
+Makeshift Battalion|3|C|p:3
+Makeshift Munitions|2|E|
+Makindi Ox|5|C|p:4
+Makindi Patrol|3|C|p:2
+Makindi Shieldmate|3|C|p:0
+Makindi Sliderunner|2|C|p:2
+Malachite Golem|6|CA|p:5
+Malakir Blood-Priest|2|C|p:2
+Malamet Brawler|2|C|p:2
+Malamet Veteran|5|C|p:5
+Malcator's Watcher|2|CA|p:1
+Malevolent Chandelier|6|CA|p:4
+Malevolent Noble|2|C|p:2
+Malevolent Rumble|2|S|res:tok:1:0:
+Malfunction|4|E|
+Malicious Intent|2|E|
+Mana Cylix|1|A|tap:mana:1
+Mana Geode|3|A|tap:mana:1
+Mana Geyser|5|S|res:mana:1
+Mana Prism|3|A|tap:mana:1
+Mana Skimmer|4|C|p:2
+Manaforge Cinder|1|C|p:1
+Manakin|2|CA|p:1;tap:mana:1
+Manalith|3|A|tap:mana:1
+Manamorphose|2|I|res:mana:2,draw:1
+Mandible Justiciar|2|CA|p:2;on:enter.art>selfpump:1
+Manhole Missile|2|I|res:draw:1
+Manor Skeleton|2|C|p:1;haste:self
+Manta Ray|3|C|p:3
+Mantle of Tides|1|A|
+Many Partings|1|S|res:food:1
+Marauding Blight-Priest|3|C|p:3
+Marble Chalice|3|A|
+Marble Diamond|2|A|tap:mana:1
+Marching Duodrone|2|CA|p:2;cmb:mana:1
+Mardu Banner|3|A|tap:mana:1
+Mardu Devotee|1|C|p:1
+Mardu Hordechief|3|C|p:2;etb:tok:1:1:
+Mardu Warshrieker|4|C|p:3
+Mark of Fury|1|E|
+Mark of Mutiny|3|S|
+Marker Beetles|3|C|p:2
+Market Festival|4|E|
+Marketwatch Phantom|2|C|p:2
+Marooned|1|E|
+Marsh Viper|4|C|p:1
+Marshmist Titan|7|C|p:4
+Martial Impetus|3|E|
+Martyr of Ashes|1|C|p:1
+Martyr of Bones|1|C|p:1
+Martyr of Dusk|2|C|p:2
+Martyr of Frost|1|C|p:1
+Martyr of Sands|1|C|p:1
+Martyr of Spores|1|C|p:1
+Martyrdom|3|I|
+Marut|8|CA|p:7;etb:mana:1
+Masked Bandits|6|C|p:5
+Masked Blackguard|2|C|p:2
+Masked Meower|1|C|p:1
+Massive Might|1|I|
+Massive Raid|3|I|
+Master Decoy|2|C|p:1
+Master of Diversion|3|C|p:2
+Master's Call|3|I|res:tok:2:1:a
+Matca Rioters|3|C|
+Matsu-Tribe Birdstalker|4|C|p:2
+Matsu-Tribe Decoy|3|C|p:1
+Matsu-Tribe Sniper|2|C|p:1
+Maul Splicer|7|C|p:1;etb:tok:2:3:a
+Mayhem Patrol|2|C|p:1
+Maze Behemoth|6|C|p:5
+Maze Skullbomb|1|A|act:1:draw:1
+Mechanized Ninja Cavalry|2|CA|p:1;etb:tok:1:1:a
+Medic's Kitesail|2|A|
+Meeting of Minds|4|I|res:draw:2
+Melancholic Poet|2|C|p:2
+Melancholy|3|E|
+Melded Moxite|2|A|act:3:tok:1:2:a
+Melkotian Adjudicator|3|C|p:2
+Memory Lapse|2|I|
+Menagerie Liberator|4|C|p:3
+Mental Discipline|3|E|
+Mental Journey|6|I|res:draw:3
+Mental Modulation|2|I|res:draw:1
+Mental Note|1|I|res:draw:1
+Mephitic Draught|2|A|etb:draw:1
+Merchant of Many Hats|2|C|p:2
+Merchant of Secrets|3|C|p:1;etb:draw:1
+Merciless Enforcers|2|C|p:2
+Merciless Harlequin|3|C|p:2;etb:draw:1
+Merciless Resolve|3|I|res:draw:2
+Mercurial Kite|4|C|p:2
+Merfolk Coralsmith|3|C|p:2
+Merfolk Looter|2|C|p:1
+Merfolk Mesmerist|2|C|p:1
+Merfolk Pupil|2|C|p:1;etb:draw:1
+Merfolk Seer|3|C|p:2
+Merfolk Spy|1|C|p:1
+Merfolk Thaumaturgist|3|C|p:1
+Merfolk Traders|2|C|p:1;etb:draw:1
+Meria's Outrider|5|C|p:4
+Merrow Bonegnawer|1|C|p:1
+Merrow Levitator|4|C|p:2
+Merrow Skyswimmer|5|C|p:2;etb:tok:1:1:
+Merrow Wavebreakers|5|C|p:3
+Merry Bards|3|C|p:3
+Merseine|4|E|
+Mesa Falcon|2|C|p:1
+Mesmerizing Dose|3|E|
+Messenger Drake|5|C|p:3
+Messenger Hawk|3|C|p:1
+Messenger Jays|5|C|p:2
+Messenger's Speed|1|E|
+Metalspinner's Puzzleknot|2|A|etb:draw:1;act:3:draw:1
+Metamorphosis|1|S|
+Metathran Soldier|2|C|p:1
+Meteorite|5|A|etb:dmg:2;tap:mana:1
+Meticulous Artisan|4|C|p:3;etb:mana:1
+Michelangelo, Game Master|3|C|p:3
+Midnight Guard|3|C|p:2
+Might Beyond Reason|4|I|
+Might of Alara|1|I|
+Might of Murasa|2|I|
+Might of Old Krosa|1|I|
+Might of the Masses|1|I|
+Might of the Meek|1|I|res:draw:1
+Might of the Old Ways|2|I|res:draw:1
+Mightstone's Animation|4|E|etb:draw:1
+Migratory Greathorn|4|C|p:3
+Militant Inquisitor|3|C|p:2
+Militant Monk|3|C|p:2
+Militia Rallier|3|C|p:3
+Mimic|2|A|tap:mana:1
+Miming Slime|3|S|res:tok:1:3:
+Mind Burst|2|S|
+Mind Drill Assailant|4|C|p:2
+Mind Ravel|3|S|res:draw:1
+Mind Spiral|5|S|res:draw:3
+Mind Stone|2|A|tap:mana:1
+Mind Transfer Protocol|3|I|res:draw:1
+Mindful Biomancer|2|C|p:2;act:3:selfpump:2
+Mindlash Sliver|1|C|p:1
+Mindstab Thrull|3|C|p:2
+Mindwrack Harpy|4|CE|p:3
+Mine Raider|3|C|p:3;etb:mana:1
+Mine Worker|2|CA|p:2
+Miner's Bane|6|C|p:6
+Minister of Impediments|3|C|p:1
+Minotaur Sureshot|3|C|p:2
+Mintstrosity|2|C|p:3
+Miracle Worker|1|C|p:1
+Mire's Toll|1|S|
+Mirkwood Bats|4|C|p:2;on:enter.tok>dmg:1
+Mirkwood Meditator|3|C|p:2
+Mirkwood Spider|1|C|p:1
+Mirran Mettle|1|I|
+Mirran Spy|3|C|p:1
+Mirrodin Avenged|1|I|res:draw:1
+Mirrorshell Crab|7|CA|p:5
+Mishra's Juggernaut|5|CA|p:5
+Mishra's Onslaught|4|I|res:tok:2:1:a
+Misstep|2|S|
+Mist-Cloaked Herald|1|C|p:1
+Mistblade Shinobi|3|C|p:1
+Mistford River Turtle|4|C|p:1
+Mistform Dreamer|3|C|p:2
+Mistform Mask|2|E|
+Mistform Seaswift|4|C|p:3
+Mistform Sliver|2|C|p:1
+Mistform Wall|3|C|p:1
+Mistmeadow Council|5|C|p:4;etb:draw:1
+Mistvein Borderpost|3|A|tap:mana:1
+Mistwalker|3|C|p:1
+Misunderstood Trapeze Elf|0||
+Mnemonic Sliver|3|C|p:2
+Mnemonic Sphere|2|A|act:1:draw:2
+Moan of the Unhallowed|4|S|res:tok:2:2:
+Mob Justice|2|S|
+Mobile Garrison|3|A|
+Mobilize|1|S|
+Mocking Sprite|3|C|p:2
+Mockingbird, Bobbi Morse|4|C|p:3
+Mogg War Marshal|2|C|p:1;etb:tok:1:1:
+Mold Folk|2|C|p:1
+Molder Beast|5|C|p:5
+Moldering Karok|4|C|p:3
+Moldgraf Millipede|5|C|p:2
+Molly Hayes, Runaway|3|C|p:3
+Molten Birth|3|S|res:tok:2:1:
+Molten Exhale|2|S|
+Molten Gatekeeper|3|CA|p:2
+Molten Monstrosity|8|C|p:5
+Molting Snakeskin|1|E|
+Moment of Defiance|3|I|res:draw:1
+Moment of Valor|3|I|
+Moodmark Painter|4|C|p:2
+Moon-Circuit Hacker|2|CE|p:2;hit:cre>draw:1
+Moonblade Shinobi|4|C|p:3
+Moonbow Illusionist|3|C|p:2
+Moonfolk Puzzlemaker|3|CA|p:1
+Moonglove Extractor|3|C|p:2;cmb:draw:1
+Moonlight Geist|3|C|p:2
+Moonrager's Slash|3|I|res:dmg:3
+Moonrise Cleric|3|C|p:2
+Moonsnare Prototype|1|A|tap:mana:1
+Moopsy|1|C|p:1
+Moorish Cavalry|4|C|p:3
+Moorland Inquisitor|2|C|p:2
+Mordor Muster|2|S|res:draw:1,tok:1:1:
+Mordor Trebuchet|3|CA|p:1
+Morgue Toad|3|C|p:2
+Morgul-Knife Wound|2|E|
+Moriok Replica|3|CA|p:2
+Morsel Theft|4|S|res:draw:1
+Mortal Obstinacy|1|E|
+Mortician Beetle|1|C|p:1
+Mortipede|4|C|p:4
+Mortis Dogs|4|C|p:2;cmb:selfpump:2
+Moss Diamond|2|A|tap:mana:1
+Moss Kami|6|C|p:5
+Mossdog|1|C|p:1
+Mosstodon|5|C|p:5
+Most Valuable Slayer|4|C|p:2
+Most Wanted|3|E|
+Mother Bear|2|C|p:2
+Mothrider Patrol|1|C|p:1
+Motion Sickness|4|E|
+Mount Velus Manticore|4|CE|p:3
+Mounted Dreadknight|5|C|p:5
+Mourner's Surprise|2|S|res:tok:1:1:
+Mournful Zombie|3|C|p:2
+Mourning Thrull|2|C|p:1
+Mouser Attack!|2|I|res:tok:1:1:a
+Mouser Foundry|2|A|etb:tok:1:1:a
+Mtenda Lion|1|C|p:2
+Mudbrawler Raiders|4|C|p:3
+Mudbutton Clanger|1|C|p:1
+Mulldrifter|5|C|p:2;etb:draw:2
+Multani's Acolyte|2|C|p:2;etb:draw:1
+Multani's Decree|4|S|
+Mummy Paramount|2|C|p:2
+Murasa Behemoth|6|C|p:5
+Murdock's Crusade|2|S|
+Murk Dwellers|4|C|p:2
+Murmuring Mystic|4|C|p:1;on:cast.is>tok:1:1:
+Murmuring Volume|3|A|tap:mana:1
+Muscle Burst|2|I|
+Muse Drake|4|C|p:1;etb:draw:1
+Muse's Encouragement|5|I|res:tok:1:3:
+Museum Nightwatch|4|C|p:3
+Mutant Chain Reaction|3|S|
+Mutant Surveyor|3|C|p:2
+Mutant Town Musicians|3|C|p:2
+Myr Adapter|3|CA|p:1
+Myr Landshaper|3|CA|p:1
+Myr Moonvessel|1|CA|p:1
+Myr Quadropod|4|CA|p:1
+Myr Servitor|1|CA|p:1
+Myr Sire|2|CA|p:1
+Myrkul's Invoker|3|C|p:2
+Myrsmith|2|C|p:2;on:cast.art>tok:1:1:a
+Mysidian Elder|3|C|p:1;etb:tok:1:0:
+Mysteries of the Deep|5|I|res:draw:2
+Mysterio's Phantasm|2|C|p:1
+Mysterious Egg|1|C|p:0
+Mystic Doom Sandwich|0||
+Mystic Meditation|4|S|res:draw:3
+Mystic Restraints|4|E|
+Mystic Skyfish|3|C|p:3
+Mystic Veil|2|E|
+Mystic of the Hidden Way|5|C|p:3
+Mystical Tether|3|E|
+Nadier's Nightblade|3|C|p:1
+Nafs Asp|1|C|p:1
+Naga Vitalist|2|C|p:1;tap:mana:1
+Naiad of Hidden Coves|3|CE|p:2
+Namazu Trader|4|C|p:3;etb:mana:1
+Nanoform Sentinel|3|CA|p:3
+Nantuko Disciple|4|C|p:2
+Nantuko Shaman|3|C|p:3;etb:draw:1
+Narcolepsy|2|E|
+Narrow-Minded Baloney Fireworks|0||
+Narset's Rebuke|5|I|res:mana:3
+Narstad Scrapper|5|CA|p:3;act:2:selfpump:1
+Nasty End|2|I|res:draw:2
+Nature's Embrace|3|E|
+Nature's Kiss|2|E|
+Nature's Panoply|1|I|
+Nav Squad Commandos|5|C|p:3
+Navigation Orb|3|A|
+Navigator's Compass|1|A|
+Nebelgast Beguiler|5|C|p:2
+Necra Disciple|1|C|p:1
+Necrite|3|C|p:2
+Necrogen Spellbomb|1|A|
+Necromancer's Magemark|3|E|
+Necromantic Thirst|4|E|
+Needle Drop|1|I|res:draw:1
+Nef-Crop Entangler|2|C|p:2
+Nefarious Imp|3|C|p:2
+Neonate's Rush|3|I|res:draw:1
+Nessian Asp|5|C|p:4
+Nest Invader|2|C|p:2;etb:tok:1:0:
+Nested Shambler|1|C|p:1
+Netcaster Spider|3|C|p:2
+Nettle Drone|3|C|p:3
+Nettle Guard|2|C|p:3
+Nettle Sentinel|1|C|p:2
+Nettling Curse|3|E|
+Network Terminal|3|A|tap:mana:1
+Neurok Invisimancer|3|C|p:2
+Neurok Replica|3|CA|p:1
+Neurok Spy|3|C|p:2
+Neverwinter Dryad|1|C|p:1
+New Horizons|3|E|
+News Helicopter|3|CA|p:1;etb:tok:1:1:
+Nexus Wardens|3|C|p:1
+Nezumi Linkbreaker|1|C|p:1
+Night Market Lookout|1|C|p:1
+Night Soil|2|E|
+Night's Whisper|2|S|res:draw:2
+Nighthaze|1|S|res:draw:1
+Nightscape Apprentice|1|C|p:1
+Nightscape Familiar|2|C|p:1
+Nightshade Dryad|2|C|p:1;tap:mana:1
+Nightsky Mimic|2|C|p:2
+Nightsquad Commando|3|C|p:2;etb:tok:1:1:
+Nightwhorl Hermit|3|C|p:1
+Nightwing Shade|5|C|p:2
+Nihil Spellbomb|1|A|
+Nim Lasher|3|C|p:1;pa:1
+Nim Replica|3|CA|p:3
+Nim Shrieker|4|C|p:0;pa:1
+Nimana Sell-Sword|4|C|p:2
+Nimble Hobbit|2|C|p:1
+Nimble Innovator|4|C|p:2;etb:draw:1
+Nimble Thopterist|4|C|p:3;etb:tok:1:1:a
+Nimbleclaw Adept|4|C|p:2
+Nimblewright Schematic|2|A|etb:tok:1:1:a
+Nimrodel Watcher|2|C|p:2
+Nine-Tail White Fox|3|C|p:2;hit:cre>draw:1
+Ninja of the Deep Hours|4|C|p:2;hit:cre>draw:1
+Ninja of the Hand|3|C|p:2
+Ninja's Kunai|1|A|
+Ninth Bridge Patrol|2|C|p:1
+Nirkana Assassin|3|C|p:2
+Nissa's Chosen|2|C|p:2
+Nissa's Pilgrimage|3|S|
+Niveous Wisps|1|I|res:draw:1
+Nivix Cyclops|3|C|p:1;on:cast.is>selfpump:3
+No Escape|3|I|
+No Way Out|0||
+Noble Elephant|4|C|p:2
+Noble Steeds|3|E|
+Noble Vestige|3|C|p:1
+Noggle Bandit|3|C|p:2
+Nomad Decoy|3|C|p:1
+Nomadic Elf|2|C|p:2
+Nomads en-Kor|1|C|p:1
+Nori, Teller of Tales|2|C|p:2
+Norritt|4|C|p:1
+Norwood Riders|4|C|p:3
+Norwood Warrior|3|C|p:2
+Not Dead After All|1|I|
+Notion Rain|3|S|res:draw:2
+Notorious Sliver War|0||
+Novice Dissector|4|C|p:3
+Novice Occultist|2|C|p:1
+Noxious Newt|2|C|p:1;tap:mana:1
+Null Champion|2|C|p:1
+Null Group Biological Assets|3|C|p:3
+Nullmage Advocate|3|C|p:2
+Numbing Dose|5|E|
+Nurturer Initiate|1|C|p:1
+Nurturing Bristleback|7|C|p:5;etb:tok:1:3:
+Nurturing Presence|2|E|etb:tok:1:1:
+Nutrient Block|1|A|
+Nylea's Forerunner|5|CE|p:5
+Nylea's Huntmaster|4|C|p:4
+Nylea's Presence|2|E|etb:draw:1
+Nyxborn Hydra|1|CE|p:0
+Oaken Siren|2|CA|p:1;tap:mana:1
+Oakgnarl Warrior|7|C|p:5
+Oakheart Dryads|3|CE|p:2
+Oashra Cultivator|1|C|p:0
+Oasis Gardener|3|CA|p:2;tap:mana:1
+Oasis Ritualist|4|C|p:2;tap:mana:1
+Ob Nixilis's Cruelty|3|I|
+Obelisk of Bant|3|A|tap:mana:1
+Obelisk of Esper|3|A|tap:mana:1
+Obelisk of Grixis|3|A|tap:mana:1
+Obelisk of Jund|3|A|tap:mana:1
+Obelisk of Naya|3|A|tap:mana:1
+Oblivion's Hunger|2|I|res:draw:1
+Oboro Breezecaller|2|C|p:1
+Obscura Initiate|3|C|p:2
+Obsessive Search|1|I|res:draw:1
+Obsidian Order Operative|4|C|p:2
+Octopus Form|1|I|
+Ocular Halo|4|E|
+Oculus Whelp|4|C|p:3
+Oculus|2|C|p:1
+Odious Trow|1|C|p:1
+Of One Mind|3|S|res:draw:2
+Oggyar Battle-Seer|5|C|p:3
+Ogre Errant|4|C|p:3
+Ogre Leadfoot|5|C|p:3
+Ohran Yeti|4|C|p:3
+Oil-Gorger Troll|5|C|p:3
+Ojutai's Breath|3|I|
+Ojutai's Summons|5|S|res:tok:1:2:
+Okiba-Gang Shinobi|5|C|p:3
+Oliphaunt|6|C|p:6
+Olivia's Midnight Ambush|2|I|
+Olog-hai Crusher|4|C|p:4
+Oltec Cloud Guard|4|C|p:3;etb:tok:1:1:a
+Omen of the Dead|1|E|
+Omen of the Forge|2|E|etb:dmg:2
+Omen of the Hunt|3|E|
+Omen of the Sea|2|E|etb:draw:1
+Omen of the Sun|3|E|etb:tok:2:1:
+Omen|2|S|res:draw:1
+Ominous Parcel|1|A|
+Omni-Cheese Pizza|2|A|etb:draw:1
+Onakke Javelineer|5|C|p:5
+Ondu Champion|4|C|p:4
+Ondu Cleric|2|C|p:1
+Ondu Greathorn|4|C|p:2
+One-Clown Band|2|CA|p:1
+Onslaught|1|E|
+Onyx Goblet|3|A|
+Oona's Grace|3|I|res:draw:1
+Opal Lake Gatekeepers|4|C|p:2;etb:draw:1
+Opaline Bracers|4|A|
+Opaline Unicorn|3|CA|p:1;tap:mana:1
+Open Communications|1|S|res:draw:1
+Ophidian Eye|3|E|
+Ophidian|3|C|p:1
+Oppressive Will|3|I|
+Opt|1|I|res:draw:1
+Oracle of Dust|5|C|p:3
+Oracle's Restoration|1|S|res:draw:1
+Oran-Rief Invoker|2|C|p:2
+Oran-Rief Survivalist|2|C|p:1
+Orazca Puzzle-Door|1|A|
+Orazca Relic|3|A|tap:mana:1
+Orbital Plunge|4|S|
+Orchard Elemental|6|C|p:2
+Orchard Spirit|3|C|p:2
+Orchard Strider|6|C|p:6;etb:food:2
+Orcish Cannonade|3|I|res:draw:1
+Orcish Farmer|3|C|p:2
+Orcish Spy|1|C|p:1
+Order of the Golden Cricket|2|C|p:2
+Oread of Mountain's Blaze|2|CE|p:1
+Oreplate Pangolin|2|CA|p:2
+Oreskos Sun Guide|2|C|p:2
+Origin Spellbomb|1|A|act:1:tok:1:1:a
+Orim's Touch|1|I|
+Ornamental Courage|1|I|
+Ornery Dilophosaur|4|C|p:2
+Ornery Goblin|2|C|p:2
+Ornithopter of Paradise|2|CA|p:0;tap:mana:1
+Orochi Ranger|2|C|p:2
+Orochi Sustainer|2|C|p:1;tap:mana:1
+Oroku Saki, Shredder Rising|3|C|p:3;hit:cre>draw:1
+Orzhov Cluestone|3|A|tap:mana:1
+Orzhov Locket|3|A|tap:mana:1
+Orzhov Signet|2|A|tap:mana:2
+Osai Vultures|2|C|p:1
+Oscorp Research Team|4|C|p:1
+Ossuary Rats|6|C|p:3
+Ostiary Thrull|4|C|p:2
+Otherworldly Journey|2|I|
+Otherworldly Outburst|1|I|res:tok:1:3:
+Otter-Penguin|2|C|p:2
+Out of Air|4|I|
+Outflank|1|I|
+Outlaw Medic|2|C|p:1
+Outnumber|1|I|
+Overeager Apprentice|3|C|p:1
+Overgrown Armasaur|5|C|p:4
+Overgrown Battlement|2|C|p:0
+Overgrown Pest|3|C|p:2
+Overgrowth|3|E|
+Overload|1|I|
+Override|3|I|
+Overwhelming Remorse|5|I|
+Overzealous Muscle|5|C|p:5
+Owl Familiar|2|C|p:1;etb:draw:1
+Owlbear|5|C|p:4;etb:draw:1
+Owlin Historian|3|C|p:2
+Pack Attack|3|I|res:draw:1
+Pack Mastiff|2|C|p:2
+Pack's Betrayal|3|S|
+Pack's Disdain|2|I|
+Pactdoll Terror|4|CA|p:3
+Page, Loose Leaf|2|CA|p:0;tap:mana:1
+Painful Lesson|3|S|res:draw:2
+Palace Familiar|2|C|p:1
+Paladin of the Bloodstained|4|C|p:3;etb:tok:1:1:
+Pallid Mycoderm|4|C|p:2
+Panic Spellbomb|1|A|
+Panicked Altisaur|5|C|p:4
+Panic|1|I|res:draw:1
+Panther Pounce|1|I|
+Papercraft Decoy|2|CA|p:2
+Paragon of Modernity|4|CA|p:2;act:3:selfpump:1
+Paralyze|1|E|
+Paralyzing Grasp|3|E|
+Parapet|2|E|
+Parasitic Impetus|3|E|
+Parasitic Implant|4|E|upk:tok:1:1:a
+Parcel Myr|2|CA|p:2;act:2:draw:1
+Pardic Wanderer|6|CA|p:5
+Passenger Ferry|3|A|
+Passwall Adept|2|C|p:1
+Path to Redemption|2|E|
+Pathbreaker Wurm|6|C|p:6
+Pathmaker Initiate|2|C|p:1
+Patient Naturalist|3|C|p:2;etb:mana:1
+Patrician's Scorn|4|I|
+Patron of the Arts|3|C|p:3;etb:mana:1
+Peach Garden Oath|1|S|
+Pearl of Wisdom|3|S|res:draw:2
+Peek|1|I|res:draw:1
+Peema Outrider|4|C|p:3
+Peerless Samurai|3|C|p:2
+Pegasus Courser|3|C|p:1
+Pelargir Survivor|2|C|p:1;tap:mana:1
+Pendrell Flux|2|E|
+Pendulum of Patterns|2|A|act:5:draw:1
+Penregon Strongbull|3|C|p:2;act:1:selfpump:1,dmg:1
+Pentarch Ward|3|E|etb:draw:1
+Penumbra Bobcat|3|C|p:2
+Penumbra Spider|4|C|p:2
+Peppersmoke|1|I|res:draw:1
+Peregrine Drake|5|C|p:2
+Perilous Research|2|I|res:draw:2
+Perilous Shadow|4|C|p:0
+Perimeter Patrol|3|C|p:3;on:enter.art>selfpump:1
+Perimeter Sergeant|3|C|p:3
+Persistent Petitioners|2|C|p:1
+Persistent Specimen|1|C|p:1
+Person of Interest|4|C|p:2;etb:tok:1:2:
+Pest Mascot|3|C|p:2
+Pest Summoning|3|S|res:tok:2:1:
+Pestermite|3|C|p:2
+Pestilence Rats|3|C|
+Pestilence|4|E|
+Pestilent Kathari|3|C|p:1
+Pestilent Wolf|2|C|p:2
+Pet Avengers|4|C|p:4
+Petalmane Baku|2|C|p:1
+Petals of Insight|5|S|res:draw:3
+Pewter Golem|5|CA|p:4
+Phalanx Vanguard|2|C|p:2;on:enter.art>selfpump:1
+Phantasmal Dreadmaw|4|C|p:6
+Phantasmal Fiend|4|C|p:1
+Phantasmal Forces|4|C|p:4
+Phantasmal Form|3|I|res:draw:1
+Phantasmal Mount|2|C|p:1
+Phantom Interference|1|I|res:tok:1:2:
+Phantom Ninja|3|C|p:2
+Phantom Warrior|3|C|p:2
+Phase Dolphin|3|C|p:1
+Pheres-Band Thunderhoof|5|C|p:3
+Pheres-Band Tromper|4|C|p:3
+Photosynthetic Physician|5|C|p:5
+Phyrexian Archivist|6|CA|p:4
+Phyrexian Atlas|3|A|tap:mana:1
+Phyrexian Broodlings|3|C|p:2
+Phyrexian Espionage|3|S|res:draw:2
+Phyrexian Gargantua|6|C|p:4;etb:draw:2
+Phyrexian Gremlins|3|C|p:1
+Phyrexian Midway Bamboozle|0||
+Phyrexian Pegasus|3|C|p:2
+Phyrexian Rager|3|C|p:2;etb:draw:1
+Phyrexian Reaper|5|C|p:3
+Phyrexian Slayer|4|C|p:2
+Phyrexian Vivisector|2|C|p:2
+Phyrexian Warhorse|4|C|p:3;etb:tok:1:1:
+Pick-a-Beeble|0|A|
+Piercing Rays|2|S|
+Pigment Storm|5|S|
+Pilfered Plans|3|S|res:draw:2
+Pilfering Hawk|2|C|p:1
+Pilgrim of the Ages|3|C|p:2
+Pili-Pala|2|CA|p:1
+Pillar Launch|1|I|
+Pillar of Flame|1|S|res:dmg:2
+Pillardrop Warden|4|C|p:1
+Pillory of the Sleepless|3|E|
+Pinecone Strike|2|I|
+Pious Kitsune|3|C|p:1
+Pious Warrior|4|C|p:2
+Pious Wayfarer|1|C|p:1
+Pirate Hat|2|A|
+Pirate Peddlers|3|C|p:2
+Pirate's Pillage|4|S|res:draw:2
+Pirate's Prize|4|S|res:draw:2,mana:1
+Pit Scorpion|3|C|p:1
+Pitiless Vizier|4|C|p:4
+Pixie Guide|2|C|p:1
+Pixie Illusionist|1|C|p:1
+Placid Rottentail|1|C|p:1
+Plague Fiend|2|C|p:1
+Plague Nurse|4|C|p:3
+Plague Rats|3|C|
+Plague Wight|2|C|p:2
+Planar Ally|5|C|p:3
+Planetary Bombardment|1|S|
+Planetary Patrol|2|C|p:2
+Plasma Bolt|1|S|res:dmg:2
+Plasma Cascade|3|I|res:dmg:3,drawnet:1:1
+Plasma Jockey|4|C|p:3
+Plated Geopede|2|C|p:1
+Plated Rootwalla|5|C|p:3
+Playable Delusionary Hydra|0||
+Plow Through Reito|2|I|
+Plumes of Peace|3|E|
+Plunder the Trollshaws|2|I|res:draw:1
+Plundering Barbarian|3|C|p:2
+Plundering Pirate|3|C|p:3;etb:mana:1
+Plundering Predator|5|C|p:3
+Plunge into Winter|2|I|res:draw:1
+Pointed Discussion|3|S|res:draw:2
+Poised Practitioner|3|C|p:2
+Poison Dart Frog|2|C|p:1;tap:mana:1
+Poison the Blade|2|I|res:draw:1
+Poisonbelly Ogre|5|C|p:3
+Pollen Remedy|1|I|
+Pond Prophet|2|C|p:1;etb:draw:1
+Pondering Mage|5|C|p:3;etb:draw:1
+Ponder|1|S|res:draw:1
+Ponyback Brigade|6|C|p:2;etb:tok:3:1:
+Pop Quiz|3|I|res:draw:1
+Port Inspector|2|C|p:1
+Portcullis Vine|1|C|p:0;act:2:draw:1
+Portent Tracker|2|C|p:1
+Portent of Betrayal|4|S|
+Portent|1|S|res:draw:1
+Possessed Goat|1|C|p:1
+Potion of Healing|2|A|etb:draw:1
+Potioner's Trove|3|A|tap:mana:1
+Poultice Sliver|3|C|p:2
+Power Leak|2|E|
+Power Plant Worker|5|CA|p:4;act:3:selfpump:2
+Power Taint|2|E|
+Power of Fire|2|E|act:0:dmg:1
+Powerful Broker|3|C|p:3
+Powerstone Engineer|2|C|p:2
+Powerstone Shard|3|A|
+Precipitous Drop|3|E|
+Predation Steward|2|C|p:2
+Predator's Strike|2|I|res:draw:1
+Predatory Hunger|1|E|
+Preening Champion|3|C|p:2;etb:tok:1:1:
+Prehistoric Turtlesaurus|5|C|p:4
+Preordain|1|S|res:draw:1
+Prescient Chimera|5|C|p:3
+Presence of Gond|3|E|act:0:tok:1:1:
+Press for Answers|2|S|
+Pressure Point|2|I|res:draw:1
+Pretending Poxbearers|2|C|p:2
+Price of Loyalty|3|S|
+Prickly Marmoset|3|C|p:2
+Prickly Pair|3|C|p:2;etb:tok:1:1:
+Pride Guardian|1|C|p:0
+Prideful Parent|3|C|p:2;etb:tok:1:1:
+Pridemalkin|3|C|p:2
+Priest of Ancient Lore|3|C|p:2;etb:draw:1
+Priest of Iroas|1|C|p:1
+Priest of Titania|2|C|p:1;tap:mana:1
+Priest of the Haunted Edge|2|C|p:0
+Primal Cocoon|1|E|
+Primal Elder Kitty|0||
+Primal Frenzy|1|E|
+Primal Growth|3|S|
+Primordial Pachyderm|4|C|p:4
+Prismari Pledgemage|2|C|p:3
+Prismatic Circle|3|E|
+Prismatic Lens|2|A|tap:mana:1
+Prismite|2|CA|p:2;act:2:mana:1
+Pristine Talisman|3|A|tap:mana:1
+Prize Wall|2|C|p:0
+Prized Statue|2|A|etb:mana:1
+Prizefight|2|I|res:mana:1
+Probe|3|S|res:draw:3
+Prodigal Pyromancer|3|C|p:1
+Prodigal Sorcerer|3|C|p:1
+Profane Prayers|4|S|
+Professional Wrestler|4|C|p:4;etb:mana:1
+Professor of Zoomancy|4|C|p:4;etb:tok:1:1:
+Prohibit|2|I|
+Project Deathlok Soldier|1|CA|p:1
+Projektor Inspector|3|C|p:3;etb:draw:1
+Prologue to Phyresis|2|I|res:draw:1
+Promising Duskmage|3|C|p:2
+Prophecy|1|S|res:draw:1
+Prophetic Prism|2|A|etb:draw:1;act:1:mana:1
+Prophetic Ravings|1|E|
+Prosperous Pirates|5|C|p:3;etb:mana:2
+Protective Bubble|4|E|
+Protective Parents|3|C|p:3
+Protective Sphere|3|E|
+Protector of Gondor|4|C|p:3;etb:tok:1:1:
+Protege's Awakening|4|S|res:draw:1
+Provoke|2|I|res:draw:1
+Prowcatcher Specialist|2|C|p:2;haste:self
+Prowling Felidar|4|C|p:2
+Prowling Nightstalker|4|C|p:2
+Prying Blade|1|A|
+Prying Eyes|6|I|res:draw:4
+Pseudodragon Familiar|3|C|p:2
+Psionic Gift|2|E|act:0:dmg:1
+Psychic Impetus|3|E|
+Psychic Puppetry|2|I|
+Psychic Venom|2|E|
+Psychotic Fury|2|I|res:draw:1
+Pulse Tracker|1|C|p:1;cmb:dmg:1
+Puncturing Blow|4|S|
+Purple Dragon Punks|2|C|p:2;tap:mana:1
+Purple Pentapus|1|C|p:1
+Purple-Crystal Crab|2|C|p:1
+Pursue the Past|2|S|res:draw:2
+Putrid Cyclops|3|C|p:3
+Putrid Warrior|2|C|p:2
+Pygmy Kavu|4|C|p:1;etb:draw:1
+Pygmy Razorback|2|C|p:2
+Pygmy Troll|2|C|p:1
+Pyknite|3|C|p:1;etb:draw:1
+Pyre Hound|4|C|p:2;on:cast.is>grow:1
+Pyretic Ritual|2|I|res:mana:3
+Pyric Salamander|2|C|p:1
+Pyrite Spellbomb|1|A|
+Pyroceratops|4|C|p:2;on:cast.nc>selfpump:1
+Qasali Pridemage|2|C|p:2
+Qiqirn Merchant|3|C|p:1
+Quag Sickness|3|E|
+Quag Vampires|1|C|p:1
+Quandrix Pledgemage|3|C|p:2;on:cast.is>grow:1
+Quantum Reduction|2|E|
+Quarrel's End|3|S|res:draw:2,tok:1:1:
+Quarry Hauler|4|C|p:4
+Queen's Commission|3|S|res:tok:2:1:
+Quenchable Fire|4|S|res:dmg:3
+Quick Draw|1|I|
+Quick Study|3|I|res:draw:2
+Quickchange|2|I|res:draw:1
+Quicksand Whirlpool|6|I|
+Quicksilver Dagger|3|E|act:0:dmg:1,draw:1
+Quicksilver Fisher|5|C|p:4;etb:draw:1
+Quiet Disrepair|2|E|
+Quill-Slinger Boggart|4|C|p:3
+Quilled Charger|4|C|p:4
+Quilled Wolf|2|C|p:2;act:6:selfpump:4
+Quillmane Baku|5|C|p:3
+Quinjet Technician|2|C|p:2;tap:mana:1
+Quirion Elves|2|C|p:1;tap:mana:1
+Quirion Explorer|2|C|p:1;tap:mana:1
+Quirion Ranger|1|C|p:1
+Rabaroo Troop|5|C|p:3
+Rabid Elephant|5|C|p:3
+Rabid Rats|2|C|p:1
+Rabid Wolverines|5|C|p:4
+Raccoon Rallier|2|C|p:2
+Radical Idea|2|I|res:draw:1
+Raffine's Guidance|1|E|
+Raft Security Officer|2|C|p:1
+Rag Dealer|1|C|p:1
+Rage into the Valley|3|S|res:draw:1,tok:1:2:
+Ragged Playmate|2|CA|p:2
+Ragged Short Spear|2|A|
+Ragged Veins|2|E|
+Raging Gorilla|3|C|p:2
+Raging Redcap|3|C|p:1
+Raging Spirit|4|C|p:3
+Raid Bombardment|3|E|
+Raiders' Karve|3|A|
+Rain of Revelation|4|I|res:drawnet:3:1
+Raise the Alarm|2|I|res:tok:2:1:
+Raka Disciple|1|C|p:1
+Rakdos Cluestone|3|A|tap:mana:1
+Rakdos Ickspitter|3|C|p:1;act:0:dmg:1
+Rakdos Locket|3|A|tap:mana:1
+Rakdos Roustabout|3|C|p:3
+Rakdos Signet|2|A|tap:mana:2
+Rakdos Trumpeter|2|C|p:1;act:4:selfpump:2
+Rakeclaw Gargantuan|5|C|p:5
+Raking Claws|2|I|
+Rakish Revelers|5|C|p:5;etb:tok:1:1:
+Rakshasa's Disdain|3|I|
+Ral's Reinforcements|2|S|res:tok:2:1:
+Rally at the Hornburg|2|S|res:tok:2:1:h
+Rally the Righteous|3|I|
+Ram Through|2|I|
+Ramosian Lieutenant|2|C|p:1
+Ramosian Sergeant|1|C|p:1
+Rampaging Classmate|3|C|p:3
+Rampaging Hippo|6|C|p:5
+Rampart Crawler|1|C|p:1
+Rancid Earth|3|S|
+Rancorous Archaic|5|C|p:2
+Rancor|1|E|
+Ranger's Hawk|1|C|p:1
+Rank Officer|4|C|p:3;etb:tok:1:2:
+Rapacious Dragon|5|C|p:3;etb:mana:2
+Rapacious One|6|C|p:5;hit:cre>tok:5:0:
+Raphael, Tough Turtle|2|C|p:1
+Rapier Wit|2|I|res:draw:1
+Rat Colony|2|C|p:2
+Rat Out|1|I|res:tok:1:1:
+Rathi Intimidator|3|C|p:2
+Rathi Trapper|2|C|p:1
+Raucous Audience|2|C|p:2;tap:mana:1
+Raven of Fell Omens|2|C|p:1
+Raven's Run Dragoon|4|C|p:3
+Ravenform|3|S|
+Ravening Warg|2|C|p:2
+Ravenous Daggertooth|3|C|p:3
+Ravenous Leucrocota|4|C|p:2
+Ravenous Skirge|3|C|p:1
+Ravine Raider|1|C|p:1;act:2:selfpump:1
+Ray of Command|4|I|
+Ray of Erasure|1|I|res:draw:1
+Raze to the Ground|3|S|res:draw:1
+Razorfin Hunter|2|C|p:1;act:0:dmg:1
+Razorgrass Invoker|4|C|p:4;act:8:selfpump:3
+Razortip Whip|2|A|act:1:dmg:1
+Razzle-Dazzler|2|C|p:1
+Reach Through Mists|1|I|res:draw:1
+Reach for the Sky|4|E|
+Read the Bones|3|S|res:draw:2
+Read the Tides|6|S|res:draw:3
+Reality Anchor|2|I|res:draw:1
+Reap the Seagraf|3|S|res:tok:1:2:
+Rebellious Captives|2|C|p:2
+Rebellious Strike|2|I|res:draw:1
+Recalibrate|2|I|res:draw:1
+Reckless Amplimancer|2|C|p:2
+Reckless Barbarian|2|C|p:2
+Reckless Fireweaver|2|C|p:1;on:enter.art>dmg:1
+Reckless Lackey|1|C|p:1;haste:self;act:3:draw:1,mana:1
+Reckless Ogre|4|C|p:3
+Reckless Pangolin|3|C|p:2;cmb:selfpump:1
+Reckless Ransacking|2|I|res:mana:1
+Reckless Scholar|3|C|p:2
+Reckless Wurm|5|C|p:4
+Reckoner's Bargain|2|I|res:draw:2
+Reclaim the Wastes|1|S|
+Recover|3|S|res:draw:1
+Recruit the Worthy|1|I|res:tok:1:1:
+Recruitment Drive|3|S|res:tok:2:2:
+Recumbent Bliss|3|E|
+Red Herring|2|CA|p:2;haste:self
+Red Mage's Rapier|2|A|
+Redcap Raiders|3|C|p:3
+Redcap Thief|3|C|p:2;etb:mana:1
+Redtooth Genealogist|3|C|p:2
+Reduce to Ashes|5|S|
+Reef Pirates|3|C|p:2
+Reef Shaman|1|C|p:0
+Refocus|2|I|res:draw:1
+Refresh|3|I|res:draw:1
+Refurbished Familiar|4|CA|p:2
+Refute|3|I|res:draw:1
+Regent's Authority|1|I|
+Rehearsed Debater|3|C|p:3
+Reinforced Bulwark|3|CA|p:0
+Reject|2|I|
+Relentless Drednok|1|CA|p:1
+Relentless Rats|3|C|p:2
+Relic Putrescence|3|E|
+Relic Runner|2|C|p:2
+Relic of Progenitus|1|A|
+Reluctant Dounguard|3|C|p:2
+Rending Vines|3|I|res:draw:1
+Renegade Freighter|3|A|
+Renegade Tactics|1|S|res:draw:1
+Renegade's Getaway|3|I|res:tok:1:1:a
+Renewal|3|S|res:draw:1
+Renowned Weaponsmith|2|C|p:1;tap:mana:2
+Renowned Weaver|1|C|p:1
+Repeal|1|I|res:draw:1
+Repeat Offender|2|C|p:2
+Repel the Darkness|3|I|res:draw:1
+Repulse|3|I|res:draw:1
+Rescue Leopard|3|C|p:4
+Research Assistant|2|C|p:1;act:4:draw:1
+Resourceful Return|2|S|res:draw:1@art
+Respite|2|I|
+Rest for the Weary|2|I|
+Restless Bones|3|C|p:1
+Restrain|3|I|res:draw:1
+Resupply|6|I|res:draw:1
+Resurrected Cultist|3|C|p:4
+Rethink|3|I|
+Retraction Helix|1|I|
+Retrieval Agent|4|C|p:2
+Retrieve the Esper|4|S|res:tok:1:3:a
+Retrofitted Transmogrant|1|CA|p:1
+Retromancer|4|C|p:3
+Return Triumphant|2|S|
+Return from the Wilds|3|S|res:tok:1:1:,food:1
+Return to the Sewers|4|I|
+Returned Phalanx|2|C|p:3
+Revenge of the Drowned|4|I|res:tok:1:2:
+Revered Elder|3|C|p:1
+Reverent Howl|3|I|res:draw:2
+Reverse Engineer|5|S|res:draw:3
+Reverse Polarity|2|I|
+Revitalize|2|I|res:draw:1
+Revive the Shire|2|S|res:food:1
+Reviving Dose|3|I|res:draw:1
+Revoke Demise|5|S|
+Rewind|4|I|
+Rhizome Lurcher|4|C|p:2
+Rhonas's Stalwart|2|C|p:2;cmb:selfpump:1
+Rhox Maulers|5|C|p:4
+Rhox Meditant|4|C|p:2;etb:draw:1
+Rhox Oracle|5|C|p:4;etb:draw:1
+Rhox Pummeler|6|C|p:6
+Rhox Veteran|4|C|p:2;cmb:team:1
+Rhystic Circle|4|E|
+Ribbon Snake|3|C|p:2
+Ribbons of the Reikai|5|S|res:draw:1
+Riddle Gate Gargoyle|2|CA|p:2
+Ride's End|5|I|
+Ridged Kusite|1|C|p:1
+Ridgetop Raptor|4|C|p:2
+Rift Elemental|1|C|p:1
+Rift Sower|3|C|p:1;tap:mana:1
+Rile|1|S|res:draw:1
+Rime Tender|2|C|p:2
+Rimefur Reindeer|4|C|p:3
+Rimewind Taskmage|2|C|p:1
+Ringing Strike Mastery|1|E|
+Riot Control|3|I|
+Riot Ringleader|3|C|p:2
+Riparian Tiger|5|C|p:4
+Ripchain Razorkin|4|C|p:5
+Riptide Crab|3|C|p:1
+Rise of Eagles|6|S|res:tok:2:2:
+Risen Riptide|3|C|p:0
+Rising Populace|3|C|p:2
+Risky Research|3|S|res:draw:2
+Risky Shortcut|3|S|res:draw:2
+Rite of Flame|1|S|res:mana:2
+Rite of the Serpent|6|S|res:tok:1:1:
+Rites of Initiation|1|I|
+Rites of Refusal|2|I|
+Ritual Guardian|3|C|p:3
+Ritual of Rejuvenation|3|I|res:draw:1
+Ritual of Steel|3|E|etb:draw:1
+River Darter|3|C|p:2
+Riverfall Mimic|2|C|p:2
+Riverguard's Reflexes|2|I|
+Riveteers Initiate|2|C|p:2
+Roar of the Crowd|4|S|
+Rockslide Ambush|2|S|
+Rocksteady, Crash Courser|6|C|p:7
+Rodeo Pyromancers|4|C|p:3
+Rofellos's Gift|1|S|
+Rogue Kavu|2|C|p:1
+Roil Eruption|2|S|res:dmg:3
+Roiling Terrain|4|S|
+Roilmage's Trick|4|I|res:draw:1
+Romantic Rendezvous|2|S|res:draw:2
+Roofstalker Wight|2|C|p:2
+Rooftop Nuisance|3|S|res:draw:1
+Rook Turret|4|CA|p:3;on:enter.art>drawnet:1:1
+Root Greevil|4|C|p:2
+Rootbreaker Wurm|7|C|p:6
+Rootgrapple|5|I|res:draw:1
+Rootrider Faun|2|C|p:1;tap:mana:1
+Roots of Wisdom|2|S|res:draw:1
+Roots|4|E|
+Rootwalla|3|C|p:2;act:2:selfpump:2
+Rootwater Hunter|3|C|p:1;act:0:dmg:1
+Rootwater Mystic|1|C|p:1
+Rot Farm Mortipede|4|C|p:3
+Rot Shambler|2|C|p:1
+Rot Wolf|3|C|p:2
+Roterothopter|1|CA|p:0;act:2:selfpump:1
+Rotten Reunion|1|I|res:tok:1:2:
+Rough Rhino Cavalry|5|C|p:5
+Roughshod Duo|3|C|p:3
+Rouse the Mob|1|I|res:team:2
+Rousing Read|3|E|etb:draw:1
+Rousing of Souls|3|S|res:tok:1:1:,draw:1
+Roving Harper|3|C|p:2;etb:draw:1
+Roving Keep|7|CA|p:5
+Rowan's Grim Search|3|I|res:draw:2
+Roxxon Brutes|5|C|p:4
+Royal Herbalist|1|C|p:1
+Royal Trooper|3|C|p:2
+Rubble Rouser|3|C|p:1;tap:mana:1
+Rubblebelt Braggart|5|C|p:5
+Rubblebelt Runner|3|C|p:3
+Ruinous Gremlin|1|C|p:1
+Ruinous Minotaur|3|C|p:5
+Rukh Egg|4|C|p:0
+Rumbling Rockslide|4|S|
+Rummaging Goblin|3|C|p:1;act:0:draw:1
+Run Amok|2|I|
+Run Behind|4|I|
+Run Over|2|I|
+Rune Snag|2|I|
+Runeboggle|3|I|res:draw:1
+Runed Servitor|2|CA|p:2
+Runes of the Deus|5|E|
+Runesword|6|A|
+Runewing|4|C|p:2
+Runner's Bane|2|E|
+Rural Recruit|4|C|p:1;etb:tok:1:3:
+Rush of Adrenaline|1|I|
+Rush of Ice|1|S|
+Rush of Knowledge|5|S|
+Rust Goliath|10|CA|p:10
+Rust-Shield Rampager|4|C|p:4
+Rustvine Cultivator|1|C|p:1
+S.H.I.E.L.D. Deployment Drone|3|CA|p:2;etb:tok:1:1:
+S.H.I.E.L.D. Spy Kit|1|A|
+Sabertooth Alley Cat|3|C|p:2
+Sabertooth Cobra|3|C|p:2
+Sabertooth Mauler|4|C|p:3
+Sabertooth Outrider|4|C|p:4
+Sabotender|2|C|p:2
+Sacred Knight|4|C|p:3
+Sacred Prey|1|C|p:1
+Sacred Rites|1|I|
+Sadistic Glee|1|E|
+Safehold Duo|4|C|p:2
+Safehold Sentry|2|C|p:2
+Safewright Cavalry|4|C|p:4
+Sage of Lat-Nam|2|C|p:1
+Sage of the Unknowable|2|C|p:0;tap:mana:1
+Sage's Nouliths|2|A|
+Sage's Row Denizen|3|C|p:2
+Sagu Pummeler|4|C|p:4
+Sahagin|2|C|p:1;on:cast.nc>grow:1@s4
+Saiba Trespassers|5|CA|p:3
+Sailor of Means|3|C|p:1;etb:mana:1
+Sakura-Tribe Scout|1|C|p:1
+Sakura-Tribe Springcaller|4|C|p:2;upk:mana:1
+Salivating Gremlins|3|C|p:2;on:enter.art>selfpump:2
+Salt Road Packbeast|6|C|p:4;etb:draw:1
+Saltfield Recluse|3|C|p:1
+Saltskitter|4|C|p:3
+Saltwater Stalwart|4|C|p:2;hit:cre>draw:1
+Salvage Drone|1|C|p:1
+Salvage Slasher|2|CA|p:1
+Salvaged Manaworker|2|CA|p:1;act:1:mana:1
+Sami's Curiosity|1|S|
+Samite Alchemist|4|C|p:0
+Samite Blessing|1|E|
+Samite Healer|2|C|p:1
+Samite Herbalist|2|C|p:2
+Samite Pilgrim|2|C|p:1
+Sanctum Custodian|3|C|p:1
+Sandsteppe Outcast|3|C|p:2
+Sandstorm Eidolon|4|C|p:2
+Sangrophage|2|C|p:3
+Sanguine Indulgence|4|S|
+Sanguine Syphoner|2|C|p:1
+Sanitarium Skeleton|1|C|p:1
+Sapphire Charm|1|I|
+Saproling Migration|2|S|res:tok:2:1:,tok:2:1:@s4
+Sarcomite Myr|3|CA|p:2
+Sarpadian Simulacrum|1|CA|p:1
+Sarulf's Packmate|4|C|p:3;etb:draw:1
+Sassy Gremlin Blood|0||
+Satyr Hedonist|2|C|p:2
+Satyr Hoplite|1|C|p:1
+Satyr Rambler|2|C|p:2
+Satyr's Cunning|1|S|res:tok:1:1:
+Saurian Explorer|4|C|p:4
+Saurian Symbiote|4|C|p:2
+Sauroform Hybrid|2|C|p:2
+Savaen Elves|1|C|p:1
+Savage Gorger|3|C|p:1
+Savage Gorilla|5|C|p:3
+Savage Hunger|3|E|
+Savage Land Dinosaur|6|C|p:7
+Savage Silhouette|3|E|
+Savage Surge|2|I|
+Savage Thallid|5|C|p:5
+Savior of the Sleeping|3|C|p:2
+Savor|2|I|res:food:1
+Savvy Profiteer|2|C|p:2;tap:mana:1;act:3:mana:1
+Sawblade Scamp|1|C|p:1
+Sawtooth Ogre|4|C|p:3
+Sazacap's Brew|2|I|res:draw:2
+Scab-Clan Charger|4|C|p:2
+Scab-Clan Mauler|2|C|p:1
+Scalding Cauldron|1|A|
+Scalding Devil|2|C|p:1
+Scaldkin|4|C|p:2
+Scale of Chiss-Goria|3|A|
+Scale the Heights|3|S|res:draw:1
+Scaled Herbalist|2|C|p:1
+Scaled Hulk|6|C|p:4
+Scaled Nurturer|2|C|p:0;tap:mana:1
+Scarblade's Malice|1|I|res:tok:1:2:
+Scarecrow Guide|2|CA|p:2;act:1:mana:1
+Scaretiller|4|CA|p:1
+Scarred Vinebreeder|2|C|p:1
+Scarscale Ritual|2|S|res:draw:2
+Scatter Arc|4|I|res:draw:1
+Scatter the Seeds|5|I|res:tok:3:1:
+Scattershot Archer|1|C|p:1
+Scavenged Weaponry|3|E|etb:draw:1
+Scent of Brine|2|I|
+Scent of Cinder|2|S|
+Scent of Ivy|1|I|
+Scent of Jasmine|1|I|
+Scent of Nightshade|2|I|
+Scholar of Athreos|3|C|p:1
+Scholar of Combustion|4|C|p:3
+Scholar of Stars|4|C|p:3;etb:draw:1@art
+School of Piranha|2|C|p:3
+Scion Summoner|3|C|p:2;etb:tok:1:1:
+Scion of Halaster|2|E|
+Scion of Stygia|3|C|p:2
+Scion of the Wild|3|C|
+Scorch Spitter|1|C|p:1;cmb:dmg:1
+Scorching Dragonfire|2|I|
+Scorching Lava|2|I|res:dmg:2
+Scorchmark|2|I|
+Scorchwalker|4|C|p:5
+Scour All Possibilities|2|S|res:draw:1
+Scourgemark|2|E|etb:draw:1
+Scout the Wilderness|3|S|res:tok:2:1:@s4
+Scrap Compactor|1|A|
+Scrapbasket|4|CA|p:3
+Scrapdiver Serpent|7|C|p:5
+Scrapwork Cohort|4|CA|p:3;etb:tok:1:1:a
+Scrapwork Mutt|2|CA|p:2
+Scrapwork Rager|4|CA|p:2;etb:draw:1
+Scrapyard Mongrel|4|C|p:3
+Scrapyard Salvo|3|S|
+Scrapyard Steelbreaker|4|CA|p:3
+Scream Puff|5|C|p:4;hit:cre>food:1
+Screaming Phantom|3|C|p:2
+Screeching Drake|4|C|p:2;etb:draw:1
+Screeching Silcaw|2|C|p:1
+Screeching Sliver|1|C|p:1
+Screeching Soulbreaker|3|C|p:1;cmb:dmg:1
+Scribe of the Mindful|3|C|p:2
+Scroll Thief|3|C|p:1
+Scroll of Avacyn|1|A|act:1:draw:1
+Scroll of Griselbrand|1|A|
+Scrollshift|3|I|res:draw:1
+Scrounging Bandar|2|C|p:2
+Sculptor of Winter|2|C|p:2
+Scurrilous Sentry|4|C|p:2
+Scuttlegator|6|C|p:6
+Scuttlemutt|3|CA|p:2;tap:mana:1
+Scuzzback Marauders|5|C|p:5
+Sea Gate Banneret|1|C|p:1;act:5:team:1
+Sea Gate Colossus|7|CA|p:7
+Sea Scryer|2|C|p:1;tap:mana:1
+Sea Snidd|5|C|p:3
+Seafloor Stalker|3|C|p:2
+Search Party Captain|4|C|p:2;etb:draw:1
+Search Warrant|2|S|
+Searchlight Companion|3|CA|p:1;etb:tok:1:1:
+Searchlight Geist|3|C|p:2
+Searing Blaze|2|I|res:dmg:1
+Searing Spear Askari|3|C|p:2
+Seasoned Consultant|2|C|p:1
+Second Breakfast|3|I|res:food:1
+Second Thoughts|5|I|res:draw:1
+Secret Door|1|CA|p:0
+Secrets of the Golden City|3|S|res:draw:2
+Secrets of the Key|1|I|
+Secure the Scene|5|S|
+Security Bypass|2|E|
+See Beyond|2|S|res:draw:2
+Seedling Charm|1|I|
+Seedpod Squire|4|C|p:3
+Seeker of Insight|2|C|p:1
+Seeker of Skybreak|2|C|p:2
+Seeker of Sunlight|1|C|p:1
+Seeker of the Way|2|C|p:2
+Seeker|4|E|
+Seer's Lantern|3|A|tap:mana:1
+Seething Song|3|I|res:mana:5
+Seismic Monstrosaur|6|C|p:6
+Seismic Spike|4|S|res:mana:2
+Seismic Strike|3|I|
+Seize the Secrets|3|S|res:draw:2
+Seize the Spoils|3|S|res:draw:2,mana:1
+Seize the Storm|5|S|
+Seized from Slumber|5|I|
+Seizures|2|E|
+Selesnya Cluestone|3|A|tap:mana:1
+Selesnya Evangel|2|C|p:1;act:1:tok:1:1:
+Selesnya Locket|3|A|tap:mana:1
+Selesnya Sentry|3|C|p:3
+Selesnya Signet|2|A|tap:mana:2
+Selfcraft Mechan|4|CA|p:3
+Selfless Cathar|1|C|p:1
+Selhoff Entomber|2|C|p:1
+Selhoff Occultist|3|C|p:2
+Seller of Songbirds|3|C|p:1;etb:tok:1:1:
+Selvala's Enforcer|4|C|p:2;etb:draw:1
+Senate Courier|3|C|p:1
+Send in the Pest|2|S|res:tok:1:1:
+Send to Sleep|2|I|
+Sengir Bats|3|C|p:1
+Sengir Vampire|5|C|p:4
+Sensor Splicer|5|C|p:1;etb:tok:1:3:a
+Sergeant-at-Arms|3|C|p:2;etb:tok:2:1:
+Serpent Specialist|1|C|p:1
+Serpent of the Endless Sea|5|C|
+Serpentine Curve|4|S|res:tok:1:3:
+Serra Bestiary|2|E|
+Serra Disciple|2|C|p:1
+Serra Paladin|4|C|p:2
+Serrated Arrows|4|A|
+Serum Visionary|3|C|p:2;etb:draw:1
+Serum Visions|1|S|res:draw:1
+Servant of Tymaret|3|C|p:1
+Servant of the Scale|1|C|p:1
+Setessan Battle Priest|2|C|p:1
+Setessan Griffin|5|C|p:3
+Setessan Oathsworn|3|C|p:1
+Setessan Skirmisher|2|C|p:2
+Setessan Training|2|E|etb:draw:1
+Seven Dwarves|2|C|p:2
+Sewer Crocodile|6|C|p:4
+Sewer-veillance Cam|1|A|
+Shackles of Treachery|3|S|
+Shackles|3|E|
+Shadow Alley Denizen|1|C|p:1
+Shadow Guildmage|1|C|p:1
+Shadow Prophecy|3|I|res:draw:2
+Shadow Rift|1|I|res:draw:1
+Shadowbeast Sighting|4|S|res:tok:1:4:
+Shaman of Spring|4|C|p:2;etb:draw:1
+Shamble Back|1|S|res:tok:1:2:
+Shambling Ghast|1|C|p:1
+Shaper Guildmage|1|C|p:1
+Shard of Broken Glass|1|A|
+Shardless Outlander|7|CA|p:6
+Shared Discovery|1|S|res:draw:3
+Shatter the Oath|5|S|
+Shattered Acolyte|2|C|p:2
+Shattered Ego|1|E|
+Shattered Seraph|7|C|p:4
+Shatterwing Pegasus|3|C|p:2;act:5:team:1
+Shelkin Brownie|2|C|p:1
+Shell Skulkin|4|CA|p:3
+Shelob's Ambush|1|I|res:food:1
+Sheltered Aerie|3|E|
+Sheltering Boughs|3|E|etb:draw:1
+Shelter|2|I|res:draw:1
+Shepherd of Heroes|5|C|p:3
+Shepherd of Rot|2|C|p:1
+Shield Sphere|0|CA|p:0
+Shielding Plax|3|E|etb:draw:1
+Shieldmage Advocate|3|C|p:1
+Shimmering Glasskite|4|C|p:2
+Shimmering Mirage|2|I|res:draw:1
+Shinen of Fear's Chill|5|C|p:3
+Shinen of Life's Roar|2|C|p:1
+Shinen of Stars' Light|3|C|p:2
+Shinewend|2|C|p:1
+Shinka Gatekeeper|3|C|p:3
+Shiny Impetus|3|E|cmb:mana:1
+Shipwreck Looter|2|C|p:2;etb:draw:1
+Shipwreck Sifters|2|C|p:1;etb:drawnet:1:1
+Shire Scarecrow|2|CA|p:0
+Shivan Fire|1|I|
+Shoal Serpent|6|C|p:5
+Shocking Grasp|2|I|res:draw:1
+Shopkeeper's Bane|3|C|p:4
+Shore Keeper|1|C|p:0;act:8:draw:3
+Shore Up|1|I|
+Shorecrasher Mimic|2|C|p:2
+Shortcut Seeker|4|C|p:2
+Shoulder to Shoulder|3|S|res:draw:1
+Shredder's Revenge|3|S|res:draw:2
+Shriekdiver|3|C|p:2
+Shriekgeist|2|C|p:1
+Shu Defender|3|C|p:2
+Shu Farmer|2|C|p:1
+Shuttle Ace|5|C|p:4
+Shyft|5|C|p:4
+Sibling Rivalry|4|S|
+Sickle Dancer|3|C|p:3
+Sidewinder Naga|3|C|p:3
+Siege Smash|2|I|
+Siege Wurm|7|C|p:5
+Sif's Spearmaster|3|C|p:1
+Sift Through Sands|3|I|res:drawnet:2:1
+Sift|4|S|res:drawnet:3:1
+Sigarda's Imprisonment|3|E|
+Sigardian Priest|2|C|p:1
+Sigil of Sleep|1|E|
+Sigil of the Nayan Gods|3|E|
+Sigiled Skink|2|C|p:2
+Sigiled Starfish|2|C|p:0
+Signpost Scarecrow|4|CA|p:2
+Silent Attendant|3|C|p:0
+Silent Dart|1|A|
+Silent Skimmer|4|C|p:0
+Silent-Chant Zubera|2|C|p:1
+Silhana Ledgewalker|2|C|p:1
+Silhana Starfletcher|3|C|p:1;tap:mana:1
+Silkbind Faerie|3|C|p:1
+Silken Strength|2|E|
+Silkenfist Fighter|2|C|p:1
+Silkweaver Elite|3|C|p:2;etb:draw:1
+Silumgar Scavenger|5|C|p:2
+Silvanus's Invoker|3|C|p:3
+Silver Bolt|1|A|
+Silver Deputy|2|CA|p:1
+Silver Myr|2|CA|p:1;tap:mana:1
+Silverback Shaman|5|C|p:5
+Silverchase Fox|2|C|p:2
+Silvergill Douser|2|C|p:1
+Silvergill Peddler|3|C|p:2
+Silverquill Pledgemage|3|C|p:3
+Simian Sling|1|CA|p:1
+Simian Spirit Guide|3|C|p:2
+Simic Cluestone|3|A|tap:mana:1;act:2:draw:1
+Simic Locket|3|A|tap:mana:1
+Simic Ragworm|4|C|p:3
+Simic Signet|2|A|tap:mana:2
+Sinew Dancer|1|C|p:1
+Singing Bell Strike|2|E|
+Sinister Possession|1|E|
+Sinister Starfish|2|C|p:0
+Sink into Takenuma|4|S|
+Sinking Feeling|3|E|
+Sinuous Vermin|2|C|p:2
+Siren's Ruse|2|I|res:draw:1
+Sisay's Ingenuity|1|E|etb:draw:1
+Sisay's Ring|4|A|tap:mana:2
+Sisters of the Flame|3|C|p:2;tap:mana:1
+Skaab Goliath|6|C|p:6
+Skeletal Changeling|2|C|p:1
+Skeletonize|5|I|res:tok:1:1:
+Skewer Slinger|2|C|p:1
+Skilled Battlecarver|2|C|p:2
+Skirge Familiar|5|C|p:3
+Skirk Commando|3|C|p:2
+Skirk Drill Sergeant|2|C|p:2
+Skirk Outrider|4|C|p:2
+Skirk Prospector|1|C|p:1
+Skirk Shaman|3|C|p:2
+Skitter Eel|4|C|p:3
+Skitter of Lizards|1|C|p:1;haste:self
+Skittering Crustacean|3|C|p:2
+Skola Grovedancer|2|CE|p:2
+Skred|1|I|
+Skull Raid|4|S|
+Skullmane Baku|5|C|p:2
+Skullsnatcher|2|C|p:2
+Skulltap|2|S|res:draw:2
+Sky Crier|2|C|p:1;act:4:draw:1
+Sky Diamond|2|A|tap:mana:1
+Sky Scourer|2|C|p:1
+Sky Theater Strix|2|C|p:1;on:cast.nc>selfpump:1
+Sky-Eel School|5|C|p:3;etb:drawnet:1:1
+Skybeast Tracker|4|C|p:2;on:cast.any>food:1@m5
+Skyblinder Staff|1|A|
+Skyclave Squid|2|C|p:3
+Skygames|2|E|
+Skyhunter Skirmisher|3|C|p:1
+Skyline Scout|2|C|p:2
+Skyscanner|3|CA|p:1;etb:draw:1
+Skyscythe Engulfer|6|C|p:6
+Skyshroud Archer|1|C|p:1
+Skyshroud Elf|2|C|p:1;tap:mana:1
+Skyshroud Ranger|1|C|p:1
+Skyshroud Troll|4|C|p:3
+Skyshroud Troopers|4|C|p:3;tap:mana:1
+Skyskipper Duo|5|C|p:3
+Skyspear Cavalry|5|C|p:2
+Skystinger|3|C|p:3
+Skystreak Engineer|2|C|p:1
+Skyswimmer Koi|4|C|p:3;on:enter.art>drawnet:1:1
+Skywarp Skaab|5|C|p:2
+Slagdrill Scrapper|1|CA|p:1;act:2:draw:1
+Slash of Light|2|I|
+Slashing Tiger|4|C|p:3
+Slate Street Ruffian|3|C|p:2
+Slavering Branchsnapper|6|C|p:7
+Sledding Otter-Penguin|3|C|p:2;act:3:grow:1
+Sleep Paralysis|4|E|
+Sleep of the Dead|1|S|
+Sleeper Dart|2|A|etb:draw:1
+Sleeping Potion|2|E|
+Slight Malfunction|2|S|
+Slime Against Humanity|3|S|res:tok:1:2:
+Slime Molding|1|S|
+Slimy Burrito Illusion|0||
+Slimy Kavu|3|C|p:2
+Slimy Piper|2|C|p:2
+Slingshot Goblin|3|C|p:2
+Slinking Skirge|4|C|p:2
+Slip Through Space|1|S|res:draw:1
+Slith Ascendant|3|C|p:1
+Slither Blade|1|C|p:1
+Slithering Cryptid|3|C|p:2
+Slow Motion|3|E|
+Sludge Crawler|1|C|p:1
+Slumbering Keepguard|1|C|p:1
+Smashing Spree|2|I|
+Smashing Success|4|I|res:mana:1
+Smash|3|I|res:draw:1
+Smelt-Ward Gatekeepers|4|C|p:2
+Smelted Chargebug|2|CA|p:1
+Smite the Deathless|2|I|
+Smoke Teller|2|C|p:2
+Smokebraider|2|C|p:1;tap:mana:2
+Smokespew Invoker|3|C|p:3
+Smolder Initiate|1|C|p:1
+Snake Umbra|3|E|
+Snakeform|3|I|res:draw:1
+Snapping Creeper|3|C|p:2
+Snapping Gnarlid|2|C|p:2
+Snapping Voidcraw|3|C|p:1;tap:mana:2;act:4:draw:1
+Snap|2|I|
+Snare Tactician|3|C|p:2
+Snarespinner|2|C|p:1
+Snarling Gorehound|1|C|p:1
+Snarling Undorak|4|C|p:3
+Snarling Wolf|1|C|p:1;act:2:selfpump:2
+Snazzy Aether Homunculus|0||
+Sneaking Guide|1|C|p:1
+Sneaky Snacker|2|C|p:2
+Snorting Gahr|4|C|p:3
+Snowfall|3|E|
+Snowhorn Rider|6|C|p:5
+Snowmelt Stag|4|C|p:5
+So Shiny|3|E|
+So Tiny|1|E|
+Soaring Show-Off|3|C|p:2;etb:draw:1
+Soar|2|E|
+Social Climber|3|C|p:3
+Sokenzan Spellblade|5|C|p:2
+Sokka's Sword Training|2|I|
+Sol Grail|3|A|tap:mana:1
+Sold Out|4|I|
+Soldevi Heretic|3|C|p:2
+Soldevi Sage|2|C|p:1
+Soldevi Sentry|1|CA|p:1
+Soldevi Steam Beast|5|CA|p:4
+Soldier On|3|I|res:grow:2
+Soldier Replica|3|CA|p:1
+Solfatara|3|I|res:draw:1
+Soliton|5|CA|p:3
+Soltari Trooper|2|C|p:1
+Soltari Visionary|3|C|p:2
+Somberwald Vigilante|1|C|p:1
+Song of Blood|2|S|
+Song of Stupefaction|2|E|
+Songs of the Damned|1|I|res:mana:1
+Soothsayer Adept|2|C|p:1;act:2:drawnet:1:1
+Sootstoke Kindler|2|C|p:1;haste:self
+Sootwalkers|4|C|p:3
+Soratami Cloudskater|2|C|p:1;act:2:drawnet:1:1
+Soratami Mirror-Guard|4|C|p:3
+Soratami Rainshaper|3|C|p:2
+Sorcerer of the Fang|2|C|p:1;act:6:dmg:2
+Sorcerous Sight|1|S|res:draw:1
+Soul Barrier|3|E|
+Soul Bleed|3|E|
+Soul Charmer|3|C|p:2
+Soul Link|3|E|
+Soul Read|4|I|res:draw:2
+Soul Stair Expedition|1|E|
+Soul Warden|1|C|p:1
+Soul of Magma|5|C|p:2
+Soul of Migration|7|C|p:2;etb:tok:2:1:
+Soul's Attendant|1|C|p:1
+Soul's Might|5|S|
+Soul-Guide Lantern|1|A|
+Soulbright Flamekin|2|C|p:2
+Soulknife Spy|3|C|p:3;hit:cre>draw:1
+Soulmender|1|C|p:1
+Soulreaper of Mogis|3|CE|p:2;act:3:draw:1
+Soulshriek|1|I|
+Soulstinger|4|C|p:4
+Soulsworn Jury|3|C|p:1
+Sound the Call|3|S|res:tok:1:1:
+Sower of Chaos|4|C|p:4
+Spara's Adjudicators|5|C|p:4
+Spare Dagger|1|A|
+Spare Supplies|2|A|etb:draw:1
+Spark Elemental|1|C|p:3;haste:self
+Spark Reaper|3|C|p:2
+Sparksmith|2|C|p:1
+Sparkspitter|3|C|p:1
+Sparring Mummy|4|C|p:3
+Spartan Veteran|1|C|p:1
+Spawning Breath|2|I|res:tok:1:0:
+Speakeasy Server|5|C|p:3
+Spear Spewer|1|C|p:0
+Spectacle Mage|3|C|p:2
+Specter of the Fens|4|C|p:2
+Spectral Hunt-Caller|5|C|p:4;act:6:team:1
+Spectral Prison|2|E|
+Spectral Reserves|4|S|res:tok:2:1:
+Spectral Searchlight|3|A|tap:mana:1
+Spell Rupture|2|I|
+Spell Shrivel|3|I|
+Spell Snuff|3|I|res:draw:1
+Spell Stutter|2|I|
+Spell Syphon|2|I|
+Spelleater Wolverine|3|C|p:3
+Spellgorger Barbarian|4|C|p:3
+Spellgorger Weird|3|C|p:2;on:cast.nc>grow:1
+Spellkeeper Weird|3|C|p:1
+Spellstutter Sprite|2|C|p:1
+Sphinx's Approach|3|I|res:draw:2
+Sphinx's Disciple|5|C|p:2
+Sphinx's Insight|4|I|res:draw:2
+Spider Climb|1|E|
+Spider Food|3|S|res:food:1
+Spider Manifestation|2|C|p:2;tap:mana:1
+Spider-Gwen, Free Spirit|3|C|p:2
+Spider-Man, Hometown Hero|5|C|p:5
+Spider-Rex, Daring Dino|6|C|p:6
+Spidery Grasp|3|I|
+Spike Colony|5|C|p:4
+Spike Drone|1|C|p:1
+Spike Worker|3|C|p:2
+Spiked Baloth|4|C|p:4
+Spiked Pit Trap|1|A|
+Spikeshot Goblin|3|C|p:1;act:1:dmg:1
+Spindrift Drake|1|C|p:2
+Spined Megalodon|7|C|p:5
+Spinehorn Minotaur|3|C|p:2
+Spinewoods Paladin|5|C|p:5
+Spiral into Solitude|2|E|
+Spiraling Embers|4|S|
+Spire Barrage|5|S|
+Spire Tracer|1|C|p:1
+Spireside Infiltrator|3|C|p:3
+Spirit Link|1|E|
+Spirit Mascot|2|C|p:2
+Spirit Shackle|2|E|
+Spirit Summoning|3|S|res:tok:1:3:
+Spirit en-Kor|4|C|p:2
+Spirited Companion|2|CE|p:1;etb:draw:1
+Spiritual Visit|1|I|res:tok:1:1:
+Spiteful Bully|2|C|p:3
+Spiteful Shadows|2|E|
+Spitfire Lagac|4|C|p:3
+Spitting Earth|2|S|
+Split-Tail Miko|2|C|p:1
+Spoils of the Hunt|3|I|
+Spontaneous Mutation|1|E|
+Spooky Clown Mox|0||
+Spore Cloud|3|I|
+Spore Crawler|3|C|p:3
+Sporeback Troll|4|C|p:0;etb:grow:2
+Sporemound|5|C|p:3
+Sporoloth Ancient|5|C|p:4
+Spreading Seas|2|E|etb:draw:1
+Spring Splasher|2|C|p:2
+Springjack Knight|3|C|p:2
+Springjaw Trap|1|A|
+Springleaf Drum|1|A|tap:mana:1
+Sprout Swarm|2|I|res:tok:1:1:
+Sprouting Renewal|3|S|res:tok:1:2:
+Sprout|1|I|res:tok:1:1:
+Squad Captain|5|C|p:2
+Squad Rallier|4|C|p:3
+Squall Drifter|2|C|p:1
+Squash|5|I|
+Squeaking Pie Grubfellows|4|C|p:3
+Squee's Toy|1|A|
+Squid Fire Knight|0||
+Squire's Devotion|3|E|etb:tok:1:1:
+Stab Wound|3|E|
+Stadium Tidalmage|4|C|p:4;etb:draw:1
+Staff of Zegon|4|A|
+Staggering Size|2|I|
+Stalactite Dagger|2|A|etb:tok:1:1:
+Stalked Researcher|2|C|p:3
+Stalking Tiger|4|C|p:3
+Stall for Time|3|I|res:draw:1
+Stallion of Ashmouth|4|C|p:3
+Stalwarts of Osgiliath|5|C|p:4
+Stampede Rider|3|C|p:2
+Stampeding Elk Herd|5|C|p:5
+Stampeding Rhino|5|C|p:4
+Stampeding Scurryfoot|1|C|p:1
+Star Compass|2|A|tap:mana:1
+Star-Crowned Stag|4|C|p:3
+Starfighter Pilot|2|C|p:2
+Stark Industries Executive|1|C|p:1;act:2:mana:1
+Starlight Invoker|2|C|p:1
+Starlight Snare|3|E|
+Starlit Soothsayer|3|C|p:2
+Starnheim Courser|3|C|p:2;red:art:1
+Starport Security|1|CA|p:1
+Starting Column|3|A|tap:mana:1
+Startle|2|I|res:draw:1,tok:1:2:
+Stasis Cell|5|E|
+Statute of Denial|4|I|res:draw:1
+Staunch-Hearted Warrior|4|C|p:2
+Steadfast Cathar|2|C|p:2
+Steadfast Unicorn|1|C|p:1
+Steady Aim|2|I|
+Steady Progress|3|I|res:draw:1
+Stealer of Secrets|3|C|p:2;hit:cre>draw:1
+Stealth Mission|3|S|
+Steel Wrecking Ball|5|A|
+Steel of the Godhead|3|E|
+Steelclad Spirit|2|C|p:3
+Steelfin Whale|6|C|p:3
+Steelgaze Griffin|5|C|p:2
+Steeple Creeper|3|C|p:4
+Steer Clear|1|I|
+Stegron the Dinosaur Man|5|C|p:5
+Stensia Banquet|3|S|res:draw:1
+Stensia Innkeeper|4|C|p:3
+Steppe Lynx|1|C|p:0
+Sterling Keykeeper|2|C|p:2
+Stern Lesson|3|I|res:draw:1
+Steward of Valeron|2|C|p:2;tap:mana:1
+Sticky Fingers|1|E|
+Sticky Kavu Daredevil|0||
+Stinging Barrier|4|C|p:0
+Stinging Hivemaster|3|C|p:3
+Stingmoggie|4|C|p:0;etb:grow:2
+Stinkdrinker Daredevil|3|C|p:1
+Stinkweed Imp|3|C|p:1
+Stirge|1|C|p:1
+Stirring Bard|4|C|p:0
+Stitched Assistant|3|C|p:3
+Stitched Mangler|3|C|p:2
+Stitcher's Apprentice|2|C|p:1
+Stockman, Mad Fly-entist|5|C|p:3;etb:draw:1
+Stoic Grove-Guide|5|C|p:5
+Stoic Rebuttal|3|I|
+Stolen Vitality|2|I|
+Stomped by the Foot|2|I|
+Stomper Cub|5|C|p:5
+Stone Haven Medic|2|C|p:1
+Stone Retrieval Unit|4|CA|p:2
+Stone-Seeder Hierophant|4|C|p:1
+Stonebound Mentor|3|C|p:3
+Stonefare Crocodile|3|C|p:3
+Stonefury|5|I|
+Stonerise Spirit|2|C|p:1
+Stonewise Fortifier|2|C|p:2
+Stonewood Invoker|2|C|p:2
+Stonework Packbeast|2|CA|p:2;act:2:mana:1
+Stony Strength|1|I|res:grow:1
+Stonybrook Angler|2|C|p:1
+Stonybrook Banneret|2|C|p:1
+Stonybrook Schoolmaster|3|C|p:1
+Stop Cold|4|E|
+Storm God's Oracle|3|CE|p:1
+Storm Sculptor|4|C|p:3
+Stormkeld Prowler|2|C|p:2
+Stormscape Apprentice|1|C|p:1
+Stormscape Familiar|2|C|p:1
+Stratus Walk|2|E|etb:draw:1
+Stream of Unconsciousness|1|I|res:draw:1
+Streambed Aquitects|3|C|p:2
+Strength in Numbers|2|I|
+Strength of Arms|1|I|res:tok:1:1:
+Strength of Solidarity|1|S|
+Strength of Unity|4|E|
+String of Disappearances|1|I|
+Striped Bears|4|C|p:2;etb:draw:1
+Strix Lookout|2|C|p:1
+Stromkirk Patrol|5|C|p:4;hit:cre>grow:1
+Stronghold Discipline|4|S|
+Stuck in Summoner's Sanctum|3|E|
+Student of Ojutai|4|C|p:2
+Stuffed Bear|2|A|
+Stunning Strike|3|E|
+Stun|2|I|res:draw:1
+Stupefying Touch|2|E|etb:draw:1
+Subdue|1|I|
+Subterranean Scout|2|C|p:2
+Succumb to Temptation|3|I|res:draw:2
+Sudden Breakthrough|2|I|res:mana:1
+Sudden Spinnerets|1|I|
+Sudden Storm|4|I|
+Sudden Strength|4|I|res:draw:1
+Sugar Rush|2|I|res:draw:1
+Suit Up|3|I|res:draw:1
+Sulfurous Blast|4|I|
+Sultai Banner|3|A|tap:mana:1
+Sultai Devotee|2|C|p:2;act:1:mana:1
+Summary Judgment|2|I|
+Summit Sentinel|2|C|p:1
+Summon: Fat Chocobo|5|CE|p:4;res:tok:1:2:
+Summon: G.F. Ifrit|3|CE|p:3;res:mana:1
+Sun-Collared Raptor|2|C|p:1
+Sun-Crowned Hunters|6|C|p:5
+Sunbathing Rootwalla|2|C|p:2
+Sunbeam Spellbomb|1|A|
+Sunblade Samurai|5|CE|p:4
+Sunfire Torch|1|A|
+Sunflare Shaman|2|C|p:2
+Sunken City|2|E|
+Sunmane Pegasus|4|C|p:2
+Sunscape Apprentice|1|C|p:1
+Sunscape Familiar|2|C|p:0
+Sunspire Gatekeepers|4|C|p:2;etb:tok:1:2:
+Sunspring Expedition|1|E|
+Super Strength|5|E|
+Super Suit|2|A|
+Suplex|2|S|
+Supply Caravan|5|C|p:3;etb:tok:1:1:
+Supply Drop|3|A|act:4:draw:1
+Sureshot Sower|2|C|p:3
+Surge Node|1|A|
+Surge of Thoughtweft|2|I|res:team:1
+Surgical Precision|2|S|res:draw:1
+Surgical Skullbomb|1|A|act:1:draw:1
+Surly Farrier|2|C|p:2
+Surrakar Marauder|2|C|p:2
+Surrounded by Orcs|4|S|res:tok:1:3:
+Surveillance Phantasm|2|C|p:2
+Surveilling Sprite|2|C|p:1
+Survey the Wreckage|5|S|res:tok:1:1:
+Survival Cache|3|S|res:draw:1
+Survivor of Korlis|1|C|p:1
+Survivor of the Unseen|3|C|p:2;act:0:draw:1
+Suspicious Detonation|5|S|
+Suspicious Shambler|4|C|p:4
+Sustainer of the Realm|4|C|p:2
+Suture Priest|2|C|p:1
+Suurok-Class Science Vessel|3|A|etb:draw:1
+Suus Mahna Practitioner|3|C|p:3
+Swamp Mosquito|2|C|p:0
+Swampsnare Trap|3|E|
+Swarm Culler|4|C|p:2
+Swarm of Rats|2|C|
+Swarming Goblins|5|C|p:4
+Swarming of Moria|3|S|res:mana:1;res:tok:1:2:
+Sweep Away|3|I|
+Sweettooth Witch|3|C|p:3;etb:food:1
+Swift Maneuver|2|I|res:draw:1
+Sworn Companions|3|S|res:tok:2:1:
+Sylvan Might|2|I|
+Sylvan Shepherd|3|C|p:2
+Sylvok Explorer|2|C|p:1;tap:mana:1
+Sylvok Lifestaff|1|A|
+Symbiotic Beast|6|C|p:4
+Symbiotic Elf|4|C|p:2
+Symbol of Unsummoning|3|S|res:draw:1
+Synchronized Spellcraft|5|I|
+Syncopate|1|I|
+Syphon Essence|3|I|
+Syphon Mind|4|S|res:draw:1
+TVA Bureaucrat|2|C|p:1;on:cast.nc>selfpump:1
+Tablet of Epityr|1|A|
+Tackle Artist|4|C|p:4;on:cast.is>grow:1,grow:1@s5
+Tactical Officer|2|C|p:2
+Taigam's Strike|4|S|
+Tainted Well|3|E|etb:draw:1
+Tajuru Beastmaster|6|C|p:5;etb:team:1
+Tajuru Pathwarden|5|C|p:5
+Tajuru Stalwart|3|C|p:0
+Take Heart|1|I|
+Take Inventory|2|S|res:draw:1
+Take Out the Trash|2|I|res:draw:1
+Take into Custody|1|I|
+Take the Fall|1|I|res:draw:1
+Takeno's Cavalry|4|C|p:1
+Takenuma Bleeder|3|C|p:3
+Tal Shiar Analyst|3|C|p:3
+Tal Shiar Operative|2|C|p:2
+Talons of Falkenrath|2|E|
+Talons of Wildwood|2|E|
+Talruum Champion|5|C|p:3
+Tamiyo's Compleation|4|E|
+Tamiyo's Epiphany|4|S|res:draw:2
+Tandem Lookout|3|C|p:2
+Tangle Asp|2|C|p:1
+Tangle Hulk|5|CA|p:5
+Tangle Mantis|4|C|p:3
+Tanglebloom|1|A|
+Tanglesap|2|I|
+Tangle|2|I|
+Task Force|3|C|p:1
+Taste of Paradise|4|S|
+Tattered Apparition|4|C|p:2;act:2:selfpump:1
+Tattermunge Duo|3|C|p:2
+Tavern Brawler|3|E|
+Tavern Scoundrel|2|C|p:1
+Tawnos's Tinkering|4|I|
+Tawnos's Wand|4|A|
+Taxi Driver|2|C|p:3
+Tea, Earl Grey, Hot|2|A|etb:draw:1;act:2f:dmg:2
+Teach by Example|2|I|
+Teardrop Kami|1|C|p:1
+Teeterpeak Ambusher|2|C|p:1
+Teferi's Protege|3|C|p:2
+Teferi's Time Twist|2|I|
+Tel-Jilad Defiance|2|I|res:draw:1
+Tel-Jilad Exile|4|C|p:2
+Tel-Jilad Wolf|3|C|p:2
+Telekinesis|2|I|
+Teller of Tales|5|C|p:3
+Temperamental Oozewagg|4|C|p:4
+Tempest Angler|3|C|p:2;on:cast.nc>grow:1
+Tempest Harvester|2|C|p:2
+Tempest Hawk|3|C|p:2
+Temple Thief|2|C|p:2
+Temporal Conqueror|3|C|p:2
+Temporal Intervention|3|S|
+Temporal Machinations|3|S|res:draw:1@art
+Tempting Witch|3|C|p:1;etb:food:1
+Temur Banner|3|A|tap:mana:1
+Temur Battle Rage|2|I|
+Temur Devotee|2|C|p:3
+Temur Runemark|3|E|
+Temur Tawnyback|6|C|p:4;etb:draw:1
+Tenacious Drone|2|CA|p:2
+Tend the Sprigs|3|S|res:tok:1:3:
+Tendrils of Corruption|4|I|
+Tentative Connection|4|S|
+Tenth District Legionnaire|2|C|p:2;haste:self
+Tenth District Veteran|3|C|p:2
+Tenured Concocter|5|C|p:4
+Tenured Oilcaster|4|C|p:2
+Terraformer|3|C|p:2
+Terrarion|1|A|act:2:mana:2
+Territorial Baloth|5|C|p:4
+Territorial Boar|2|C|p:2
+Territorial Hammerskull|3|C|p:2
+Territorial Scythecat|3|C|p:2
+Territorial Witchstalker|2|C|p:2
+Test of Faith|2|I|
+Tethermage's Advantage|1|I|
+Tethmos High Priest|3|C|p:2
+Tezzeret's Ambition|5|S|res:draw:3
+Thalakos Seer|2|C|p:1
+Thallid Devourer|3|C|p:2
+Thallid Germinator|3|C|p:2
+Thallid Omnivore|4|C|p:3
+Thallid Shell-Dweller|2|C|p:0
+Thallid|1|C|p:1
+Thassa's Bounty|6|S|res:draw:3
+Thassa's Devourer|5|CE|p:2
+Thatcher Revolt|3|S|res:tok:3:1:he
+Thaumaton Torpedo|1|A|
+The Art of Tea|2|I|res:food:1
+The Howling Commandos|2|C|p:3;act:5:team:1
+Theft of Dreams|3|S|res:draw:1
+Theoretical Necromancer|3|C|p:4
+Thermal Blast|5|I|
+Thermal Flux|1|I|res:draw:1
+Thermo-Alchemist|2|C|p:0
+Thermopod|5|C|p:4
+Thicket Crasher|4|C|p:4
+Thief of Hope|3|C|p:2
+Thieves' Tools|2|A|etb:mana:1
+Thieving Otter|3|C|p:2;hit:cre>draw:1
+Thieving Sprite|3|C|p:1
+Thing Swing|4|I|
+Think Twice|2|I|res:draw:1
+Third Path Savant|3|C|p:2;act:7:draw:2
+Thirst for Meaning|3|I|res:drawnet:3:2
+Thirsting Shade|1|C|p:1;act:3:selfpump:1
+Thirst|3|E|
+Thistledown Duo|3|C|p:2
+Thistledown Players|3|C|p:3
+Thorn Thallid|3|C|p:2
+Thorn-Thrash Viashino|4|C|p:2
+Thornbow Archer|1|C|p:1;cmb:dmg:1
+Thornscape Apprentice|1|C|p:1
+Thornscape Familiar|2|C|p:2
+Thornwind Faeries|3|C|p:1
+Thought Courier|2|C|p:1
+Thought Scour|1|I|res:draw:1
+Thought Shucker|2|C|p:1
+Thought Vessel|2|A|tap:mana:1
+Thoughtcast|5|S|res:draw:2
+Thoughtpicker Witch|1|C|p:1
+Thousand Moons Crackshot|2|C|p:2
+Thousand Moons Infantry|3|C|p:2
+Thraben Standard Bearer|1|C|p:1
+Thrash of Raptors|4|C|p:3
+Thrashing Frontliner|2|C|p:2
+Thraxodemon|2|C|p:2
+Three Tree Mascot|2|CA|p:2
+Three Tree Rootweaver|2|C|p:1;tap:mana:1
+Thresher Beast|5|C|p:4
+Thrill of Possibility|2|I|res:draw:2
+Thrilling Discovery|2|S|res:drawnet:3:2
+Thriving Grubs|2|C|p:2
+Thriving Ibex|4|C|p:2
+Thriving Rats|2|C|p:1
+Thriving Rhino|3|C|p:2
+Thriving Skyclaw|4|C|p:3
+Thriving Turtle|1|C|p:0
+Throne Warden|2|C|p:2
+Throw from the Saddle|2|S|
+Thrull Surgeon|2|C|p:1
+Thrummingbird|2|C|p:1
+Thunder Drake|4|C|p:2
+Thunder Salvo|2|I|
+Thunderhead Gunner|5|C|p:4
+Thundering Ceratok|5|C|p:4
+Thundering Tanadon|6|CA|p:5
+Thunderscape Apprentice|1|C|p:1
+Thunderscape Familiar|2|C|p:1
+Thundersong Trumpeter|2|C|p:2
+Thundersteel Colossus|7|A|haste:self
+Ticked Off|2|S|
+Ticket Tortoise|2|CA|p:3;etb:mana:1
+Ticket Turbotubes|3|A|tap:mana:1
+Tidal Bore|2|I|
+Tidal Flats|1|E|
+Tidal Terror|6|C|p:5
+Tidal Visionary|1|C|p:1
+Tidal Warrior|1|C|p:1
+Tidal Wave|3|I|res:tok:1:5:e
+Tidepool Turtle|4|C|p:2
+Tideshaper Mystic|1|C|p:1
+Tidewater Minion|5|C|p:4
+Tidings of War|1|S|res:tok:1:1:
+Tidy Conclusion|5|I|
+Tiger Claws|3|E|
+Tilonalli's Crown|2|E|
+Tilonalli's Knight|2|C|p:2
+Timberland Ancient|6|C|p:6
+Timbermaw Larva|4|C|p:2
+Timberpack Wolf|2|C|p:2
+Timberwatch Elf|3|C|p:1
+Timely Interference|1|I|res:draw:1
+Timid Shieldbearer|2|C|p:2
+Tin Street Dodger|1|C|p:1;haste:self
+Tin Street Market|5|E|
+Tinder Wall|1|C|p:0
+Tinker's Tote|3|A|etb:tok:2:1:a
+Titanic Brawl|2|I|
+Titanic Bulvox|8|C|p:7
+Titanium Golem|5|CA|p:3
+Tithebearer Giant|6|C|p:4;etb:draw:1
+Toadstool Admirer|1|C|p:1
+Toil to Renown|2|S|
+Toils of Night and Day|3|I|
+Tolarian Geyser|3|S|res:draw:1
+Tolarian Terror|7|C|p:5
+Tolarian Winds|2|I|
+Tomb Hex|3|I|
+Tome Anima|4|C|p:3
+Tome Raider|3|C|p:1;etb:draw:1
+Tooth of Chiss-Goria|3|A|
+Topiary Panther|6|C|p:6
+Topple the Statue|3|I|res:draw:1
+Torch Drake|4|C|p:2;act:2:selfpump:1
+Torch the Tower|1|I|
+Tormented Soul|1|C|p:1
+Tormenting Voice|2|S|res:draw:2
+Tormentor's Helm|1|A|
+Torture|1|E|
+Touch of Brilliance|4|S|res:draw:2
+Touch of Death|3|S|res:dmg:1,draw:1
+Touch of Invisibility|4|S|res:draw:1
+Touch of Moonglove|1|I|
+Touch of the Void|3|S|res:dmg:3
+Towashi Songshaper|2|CA|p:2;on:enter.art>selfpump:1
+Tower Worker|3|CA|p:1;tap:mana:1
+Towering-Wave Mystic|2|C|p:2
+Town Sentry|3|C|p:2
+Toxic Stench|2|I|
+Trace of Abundance|2|E|
+Track Down|2|S|res:draw:1
+Trade Caravan|1|C|p:1
+Trade Route Envoy|4|C|p:4;etb:draw:1
+Tragic Fall|2|I|
+Tragic Lesson|3|I|res:draw:2
+Tragic Slip|1|I|
+Trailblazer's Torch|4|A|
+Trailblazing Historian|2|C|p:1;haste:self
+Train of Thought|2|S|res:draw:1
+Trained Arynx|2|C|p:3
+Trained Blessed Mind|0||
+Trained Condor|3|C|p:2
+Traitorous Blood|3|S|
+Traitorous Instinct|4|S|
+Tranquil Path|5|S|res:draw:1
+Transcendent Envoy|2|CE|p:1
+Transluminant|2|C|p:2
+Traproot Kami|1|C|p:0
+Traveler's Amulet|1|A|
+Traveler's Cloak|3|E|etb:draw:1
+Traveling Minister|1|C|p:1
+Tread Upon|2|I|
+Treasure Cruise|8|S|cost:5;res:draw:3
+Treefolk Mystic|4|C|p:2
+Treeguard Duo|4|C|p:3;etb:team:X
+Treetop Ambusher|2|C|p:2
+Treetop Bracers|2|E|
+Treetop Freedom Fighters|3|C|p:2;haste:self;etb:tok:1:1:
+Treetop Rangers|3|C|p:2
+Treetop Scout|1|C|p:1
+Treetop Sentries|4|C|p:2
+Treetop Snarespinner|4|C|p:1
+Trench Stalker|5|C|p:4
+Trendy Circus Pirate|0||
+Trespasser's Curse|2|E|
+Trespassing Souleater|3|CA|p:2
+Trestle Troll|3|C|p:1
+Tribal Flames|2|S|
+Tributary Vaulter|3|C|p:1
+Tribute to Urborg|2|I|
+Triceraton Regenta|3|C|p:2
+Tricks of the Trade|4|E|
+Trickster Mage|1|C|p:1
+Triclopean Sight|2|E|
+Tricorder|1|A|
+Triplicate Spirits|6|S|res:tok:3:1:
+Triton Shorestalker|1|C|p:1
+Triton Waverider|4|C|p:3
+Troll of Khazad-dûm|6|C|p:6
+Trollhide|3|E|
+Trove Tracker|3|C|p:2
+True Love's Kiss|4|I|res:draw:1
+Trumpeting Herd|4|S|res:tok:1:3:
+Trusted Pegasus|3|C|p:2
+Trustworthy Scout|2|C|p:2
+Tukatongue Thallid|1|C|p:1
+Tuktuk Grunts|5|C|p:2;haste:self;etb:grow:1
+Tumbleweed Rising|2|S|
+Tundra Kavu|3|C|p:2
+Tune the Narrative|1|I|res:draw:1
+Tunnel Rats|2|C|p:2
+Tunnel Surveyor|3|C|p:2;etb:tok:1:1:
+Tunnel Tipster|2|C|p:1;tap:mana:1
+Turf Wound|3|I|res:draw:1
+Turn to Dust|1|I|res:mana:1
+Turn to Mist|2|I|
+Turtle-Duck|1|C|p:0;act:3:selfpump:4
+Tuskeri Firewalker|3|C|p:3
+Tuskguard Captain|3|C|p:2
+Tweeze|3|I|res:draw:1,dmg:3
+Twiddle|1|I|
+Twin-Silk Spider|3|C|p:1;etb:tok:1:1:
+Twinned Vision|2|I|res:draw:1
+Twinscroll Shaman|3|C|p:1
+Twitch|3|I|res:draw:1
+Two-Headed Cerberus|3|C|p:1
+Tymora's Invoker|2|C|p:1;act:8:draw:2
+Tyrant's Machine|2|A|
+Tyrranax|6|C|p:5
+Uktabi Faerie|2|C|p:1
+Ultimate Alliance|1|I|
+Ultron Drone|3|CA|p:2;act:6:tok:1:2:a
+Umara Raptor|3|C|p:1;etb:grow:1
+Unagi's Spray|1|I|res:draw:1
+Unassuming Gelatinous Serpent|0||
+Unassuming Sage|2|C|p:2
+Unblinking Bleb|4|C|p:1
+Unblinking Observer|2|C|p:2;tap:mana:1
+Unbridled Growth|1|E|
+Unburied Earthcarver|2|C|p:2;act:2:grow:1
+Uncaged Fury|3|I|
+Uncomfortable Chill|3|I|res:draw:1
+Undead Servant|4|C|p:3;etb:tok:1:2:
+Undercellar Myconid|3|C|p:1;etb:tok:1:1:;tap:mana:1
+Undercity Dire Rat|2|C|p:2
+Undercity Scrounger|3|CA|p:1
+Undercover Crocodelf|6|C|p:5
+Undercover Skrull|2|C|p:1;tap:mana:1
+Underfoot Underdogs|3|C|p:1;etb:tok:1:1:
+Undergrowth Leopard|2|C|p:2
+Undergrowth Scavenger|4|C|p:0
+Undulating Witness|5|C|p:3
+Uneasy Alliance|2|E|
+Uneasy Partings|4|I|
+Unending Whisper|1|S|res:draw:1
+Unexpected Assistance|5|I|res:drawnet:3:1
+Unexpected Windfall|4|I|res:draw:2,mana:2
+Unexplained Vision|5|S|res:draw:3
+Unfathomable Truths|5|I|res:draw:3,tok:1:0:
+Unflinching Hortimancer|2|C|p:2
+Unforgiving Aim|3|I|res:tok:1:2:
+Unglued Pea-Brained Dinosaur|0||
+Unhinged Beast Hunt|0||
+Unhinge|3|S|res:draw:1
+Unholy Heat|1|I|
+Unholy Officiant|1|C|p:1
+Unified Strike|1|I|
+Union of the Third Path|3|I|res:draw:1
+Unique Charmed Pants|0||
+Universal Solvent|1|A|
+Unlawful Entry|2|I|
+Unliving Legionnaire|4|C|p:3
+Unnatural Aggression|3|I|
+Unnatural Predation|1|I|
+Unquenchable Thirst|2|E|
+Unruly Catapult|3|CA|p:0
+Unruly Mob|2|C|p:1
+Unsanctioned Ancient Juggler|0||
+Unstable Experiment|2|I|res:draw:1
+Unstable Mutation|1|E|
+Unstable Obelisk|3|A|tap:mana:1
+Unstable Robot Dragon|0||
+Unwilling Ingredient|1|C|p:1
+Unwind|3|I|
+Unyielding Krumar|4|C|p:3
+Updraft|2|I|res:draw:1
+Ur-Golem's Eye|4|A|tap:mana:2
+Urban Burgeoning|1|E|
+Urban Daggertooth|4|C|p:4
+Urban Utopia|2|E|etb:draw:1
+Urborg Elf|2|C|p:1;tap:mana:1
+Urborg Skeleton|1|C|p:0
+Urborg Syphon-Mage|3|C|p:2
+Urborg Uprising|5|S|res:draw:1
+Urn of Godfire|1|A|
+Ursine Champion|2|C|p:2
+Urza's Chalice|1|A|
+Utopia Sprawl|1|E|
+Utopia Vow|2|E|
+Utter Insignificance|2|E|
+Valakut Invoker|3|C|p:2
+Valakut Predator|3|C|p:2
+Valor Singer|3|C|p:2
+Valor of the Worthy|1|E|
+Valorous Steed|5|C|p:3;etb:tok:1:2:
+Vampire Champion Fury|0||
+Vampire Envoy|3|C|p:1
+Vampire Lacerator|1|C|p:2
+Vampire Neonate|1|C|p:0
+Vampire Opportunist|2|C|p:2
+Vampire Slayer|2|C|p:2
+Vampire's Kiss|2|S|
+Vampiric Link|1|E|
+Vanguard Seraph|4|C|p:3
+Varchild's Crusader|4|C|p:3
+Vault Plunderer|3|C|p:3;etb:draw:1
+Vault Robber|2|C|p:1
+Vault Skyward|1|I|
+Vayne's Treachery|2|I|
+Vectis Agents|5|CA|p:4
+Vectis Dominator|3|CA|p:0
+Vectis Silencers|3|CA|p:1
+Vedalken Certarch|1|C|p:1
+Vedalken Engineer|2|C|p:1;tap:mana:2
+Vedalken Entrancer|4|C|p:1
+Vedalken Ghoul|2|C|p:1
+Vedalken Infuser|4|C|p:1
+Vedalken Mesmerist|2|C|p:2
+Veil of Secrecy|2|I|
+Veiled Shade|3|C|p:2
+Veiling Oddity|4|C|p:2
+Veinfire Borderpost|3|A|tap:mana:1
+Veloheart Bike|3|A|tap:mana:1
+Venarian Gold|2|E|
+Vengeful Dead|4|C|p:3
+Vengeful Townsfolk|3|C|p:3
+Venom's Hunger|5|S|
+Venom, Evil Unleashed|5|C|p:4
+Venomous Dragonfly|4|C|p:1
+Venomous Fangs|3|E|
+Venomsac Lagac|2|C|p:2
+Venom|3|E|
+Vent Sentinel|4|C|p:2
+Verdant Automaton|2|CA|p:1;act:4:grow:1
+Verdant Eidolon|4|C|p:2
+Verdant Haven|3|E|
+Verdant Outrider|3|C|p:4
+Vessel of Endless Rest|3|A|tap:mana:1
+Vessel of Ephemera|2|E|act:3:tok:2:1:
+Vessel of Malignity|2|E|
+Vessel of Nascency|1|E|
+Vessel of Paramnesia|2|E|
+Vessel of Volatility|2|E|act:2:mana:4
+Vestige of Emrakul|4|C|p:3
+Veteran Guardmouse|4|C|p:3
+Veteran's Reflexes|1|I|
+Vex|3|I|res:draw:1
+Vial of Dragonfire|2|A|
+Viashino Branchrider|1|C|p:1;haste:self;act:3:selfpump:2
+Viashino Fangtail|4|C|p:3
+Viashino Grappler|3|C|p:3
+Viashino Racketeer|3|C|p:2;etb:drawnet:1:1
+Viashino Sandscout|2|C|p:2;haste:self
+Viashino Sandsprinter|3|C|p:4;haste:self
+Viashino Skeleton|4|C|p:2
+Viashino Slaughtermaster|2|C|p:1;act:2:selfpump:1
+Viashino Weaponsmith|4|C|p:2
+Vicious Battlerager|4|C|p:1
+Vicious Betrayal|5|S|
+Vicious Clown|3|C|p:2
+Vicious Offering|2|I|
+Vigean Graftmage|3|C|p:0
+Vigilant Drake|5|C|p:3
+Vigilant Sentry|3|C|p:2
+Vigorous Charge|1|I|
+Vigorspore Wurm|6|C|p:6
+Vile Deacon|4|C|p:2
+Vile Rebirth|1|I|res:tok:1:2:
+Village Bell-Ringer|3|C|p:1
+Village Rites|1|I|res:draw:2
+Vindictive Warden|3|C|p:2;act:3:dmg:1
+Vine Trellis|2|C|p:0;tap:mana:1
+Vines of the Recluse|1|I|
+Vineweft|1|E|
+Vintara Elephant|5|C|p:4
+Violet Pall|5|I|res:tok:1:1:
+Viridescent Wisps|1|I|res:draw:1
+Viridian Acolyte|1|C|p:1;tap:mana:1
+Viridian Joiner|3|C|p:1;tap:mana:1
+Viridian Longbow|1|A|
+Viridian Scout|4|C|p:1
+Viscerid Armor|2|E|
+Viscid Lemures|5|C|p:4
+Vision Skeins|2|I|res:draw:2
+Vision of Love|2|I|res:draw:2
+Visionary's Dance|7|S|res:tok:2:3:
+Visions of Villainy|3|I|res:draw:2
+Vitality Charm|1|I|res:tok:1:1:
+Vitalize|1|I|
+Vitaspore Thallid|2|C|p:1
+Vithian Stinger|3|C|p:0
+Vivien's Grizzly|3|C|p:2
+Vivisection|4|S|res:draw:3
+Vivisurgeon's Insight|5|S|res:draw:3
+Vizier of Tumbling Sands|3|C|p:1
+Voda Sea Scavenger|3|C|p:3
+Vodalian Arcanist|2|C|p:1;tap:mana:1
+Vodalian Mage|3|C|p:1
+Vodalian Merchant|2|C|p:1;etb:drawnet:1:1
+Voice of the Provinces|6|C|p:3;etb:tok:1:1:
+Voidpouncer|2|C|p:3
+Volatile Wanderglyph|2|CA|p:2
+Volcanic Rambler|6|C|p:6
+Volcanic Rush|5|I|res:team:2
+Volcanic Spite|2|I|res:draw:1
+Volcanic Villain|3|C|p:3;haste:self
+Volcano Imp|4|C|p:2
+Voldaren Epicure|1|C|p:1;etb:dmg:1
+Voldaren Stinger|1|C|p:1
+Volrath's Curse|2|E|
+Volshe Tideturner|2|C|p:1;tap:mana:1
+Volt Charge|3|I|res:dmg:3
+Voltage Surge|1|I|
+Voltaic Servant|2|CA|p:1
+Voltaic Whip|3|A|
+Voracious Null|3|C|p:2
+Voracious Varmint|2|C|p:2
+Voracious Vermin|3|C|p:2;etb:tok:1:1:
+Vorrac Battlehorns|2|A|
+Vortex Runner|3|C|p:2
+Votary of the Conclave|1|C|p:1
+Vow to Erebor|2|I|
+Voyager Quickwelder|3|CA|p:2;red:art:1
+Voyaging Satyr|2|C|p:1
+Vulpikeet|4|C|p:2
+Vulpine Goliath|6|C|p:6
+Vulshok Gauntlets|2|A|
+Vulshok Replica|3|CA|p:3;act:2:dmg:3
+Vulshok Sorcerer|3|C|p:1;haste:self
+Vulturous Aven|4|C|p:2
+Wakandan Royal Guard|5|C|p:4
+Wakandan Shield Guard|2|C|p:1;etb:tok:1:1:
+Wake of Vultures|4|C|p:3
+Wakedancer|3|C|p:2;etb:tok:1:2:
+Walker of the Grove|8|C|p:7
+Walking Atlas|2|CA|p:1
+Wall Off|4|I|res:tok:1:0:
+Wall of Caltrops|2|C|p:2
+Wall of Distortion|4|C|p:1
+Wall of Forgotten Pharaohs|2|CA|p:0
+Wall of Hope|1|C|p:0
+Wall of Kelp|2|C|p:0;act:2:tok:1:0:
+Wall of Resistance|2|C|p:0
+Wall of Roots|2|C|p:0
+Wanderbrine Preacher|2|C|p:2
+Wanderbrine Rootcutters|4|C|p:3
+Wanderer's Twig|1|A|
+Wandering Champion|2|C|p:3;hit:cre>drawnet:1:1
+Wandering Goblins|3|C|p:0
+Wandering Musicians|4|C|p:2;cmb:team:1
+Wandering Stream|3|S|
+Wanderlust|3|E|upk:dmg:1
+Wanderwine Distracter|4|C|p:4
+Wanted Griffin|4|C|p:3
+War Elephant|4|C|p:2
+War Flare|4|I|res:team:2
+War Mammoth|4|C|p:3
+War Report|4|I|
+War Screecher|2|C|p:1
+War-Trained Slasher|4|C|p:4
+War-Wing Siren|3|C|p:1
+Warbeast of Gorgoroth|5|C|p:5
+Warchanter of Mogis|5|C|p:3
+Ward of Lights|2|E|
+Warden of Evos Isle|3|C|p:2
+Warden of Geometries|4|C|p:2;tap:mana:1
+Warehouse Tabby|1|C|p:1
+Warehouse Thief|4|C|p:4
+Warg Tactics|2|I|
+Wargling|2|C|p:2
+Warlord's Fury|1|S|res:draw:1
+Warm Welcome|3|I|res:tok:1:1:
+Warmind Infantry|3|C|p:2
+Warp Artifact|2|E|upk:dmg:1
+Warp Core|2|A|
+Warped Tusker|7|C|p:6;res:tok:1:0:
+Warren Elder|2|C|p:2
+Warriors of Wakanda|4|C|p:4
+Warteye Witch|3|C|p:3
+Wary Farmer|3|C|p:3
+Watchful Automaton|3|CA|p:2
+Watchful Giant|6|C|p:3;etb:tok:1:1:
+Water Tribe Captain|3|C|p:3;act:5:team:1
+Waterbending Lesson|4|S|res:draw:3
+Waterkin Shaman|2|C|p:2
+Waterknot|3|E|
+Waterspout Warden|3|C|p:3
+Watertrap Weaver|3|C|p:2
+Waterwind Scout|3|C|p:2
+Watery Grasp|1|E|
+Wave-Wing Elemental|6|C|p:3
+Wavecrash Triton|3|C|p:1
+Wax-Wane Witness|4|C|p:2
+Waxing Moon|2|I|
+Waxmane Baku|3|C|p:2
+Way of the Thief|4|E|
+Wayfarer's Bauble|1|A|
+We Say Thee Nay!|2|I|
+Weakstone's Subjugation|1|E|
+Weapon Rack|4|A|
+Weapons Vendor|4|C|p:2;etb:draw:1
+Weaselback Redcap|1|C|p:1
+Weatherseed Elf|1|C|p:1
+Weave Fate|4|I|res:draw:2
+Wedding Invitation|2|A|etb:draw:1
+Wee Champion|1|C|p:0
+Wee Dragonauts|3|C|p:1;on:cast.is>selfpump:2
+Weed-Pruner Poplar|5|C|p:3
+Wei Ambush Force|2|C|p:1;cmb:selfpump:2
+Weird Angel Flame|0||
+Welder Automaton|2|CA|p:2;act:4:dmg:1
+Weldfast Wingsmith|4|C|p:3
+Welding Sparks|3|I|
+Wellgabber Apothecary|5|C|p:2
+Wellwisher|2|C|p:1
+Werebear|2|C|p:1;tap:mana:1
+Werewolf Lightning Mage|0||
+Whip Vine|3|C|p:1
+Whipgrass Entangler|3|C|p:1
+Whipstitched Zombie|2|C|p:2
+Whirling Strike|2|I|
+Whirlpool Rider|2|C|p:1
+Whirlpool Whelm|2|I|
+Whiskerquill Scribe|2|C|p:2
+Whisper Squad|1|C|p:1
+Whisperer of the Wilds|2|C|p:0;tap:mana:1
+Whispers of the Muse|1|I|res:draw:1
+Whispersilk Cloak|3|A|
+White Auracite|4|A|tap:mana:1
+White Mage's Staff|2|A|
+Whoosh!|2|I|res:draw:1
+Wibbly-wobbly, Timey-wimey|2|S|res:draw:1
+Wicked Guardian|4|C|p:4
+Wicked Visitor|2|C|p:2
+Widow's Bite|2|I|
+Wight of Precinct Six|2|C|p:1
+Wild Dogs|1|C|p:2
+Wild Elephant|4|C|p:3
+Wild Growth|1|E|
+Wild Guess|2|S|res:draw:2
+Wild Hunger|3|I|
+Wild Hypothesis|1|S|res:tok:1:0:
+Wild Leotau|4|C|p:5
+Wild Ogre Bupkis|0||
+Wild Pack Squad|3|C|p:2
+Wild-Field Scarecrow|3|CA|p:1
+Wilderness Hypnotist|4|C|p:1
+Wildfield Borderpost|3|A|tap:mana:1
+Wildfire Elemental|4|C|p:3
+Wildfire Emissary|4|C|p:2;act:2:selfpump:1
+Wildheart Invoker|4|C|p:4
+Wildsize|3|I|res:draw:1
+Wildvine Pummeler|7|C|p:6
+Wildwood Escort|5|C|p:3
+Wildwood Patrol|3|C|p:4
+Wildwood Tracker|1|C|p:1
+Will of the Naga|6|I|cost:3
+Wilt in the Heat|4|I|
+Wily Bandar|1|C|p:1
+Windrider Eel|4|C|p:2
+Windrider Wizard|3|C|p:2;on:cast.is>drawnet:1:1
+Winged Words|3|S|res:draw:2
+Wings of Hubris|2|A|
+Wings of the Cosmos|1|I|
+Wingspan Stride|1|E|
+Wingsteed Rider|3|C|p:2
+Winnower Patrol|3|C|p:3
+Winter's Rest|2|E|
+Wirewood Elf|2|C|p:1;tap:mana:1
+Wirewood Pride|1|I|
+Wirewood Savage|3|C|p:2
+Wishful Merfolk|2|C|p:3
+Witch's Cauldron|1|A|
+Witch's Mark|2|S|res:draw:2
+Witch's Web|2|I|
+Witching Well|1|A|
+Wither and Bloom|2|I|
+Witherbloom Pledgemage|5|C|p:5
+Withercrown|2|E|
+Withstand|3|I|res:draw:1
+Witness of Tomorrows|5|CE|p:3
+Witty Roastmaster|3|C|p:3
+Wizard Mentor|3|C|p:2
+Wizard's Rockets|1|A|
+Wizards of the _____|4|C|p:3
+Woeleecher|6|C|p:3
+Wojek Halberdiers|2|C|p:3
+Wolf in _____ Clothing|4|C|p:2
+Wolf's Quarry|6|S|res:tok:3:1:
+Wolfkin Bond|5|E|etb:tok:1:2:
+Wolfsbane, Highland Hero|2|C|p:2;act:3:selfpump:2
+Woodcloaker|6|C|p:3
+Wooden Stake|2|A|
+Woodland Liege|3|C|p:2
+Woodland Mystic|2|C|p:1;tap:mana:1
+Woodlurker Mimic|2|C|p:2
+Woodweaver's Puzzleknot|2|A|
+Woolly Mammoths|3|C|p:3
+Woolly Spider|3|C|p:2
+Words of Wisdom|2|I|res:draw:2
+World Map|1|A|
+Worldly Counsel|2|I|
+Wose Pathfinder|2|C|p:1;tap:mana:1
+Wrangle|2|S|
+Wrath of the Bloodmane|3|I|
+Wreck Remover|4|CA|p:3
+Wrecking Beast|7|C|p:6
+Wrecking Crew|5|C|p:4
+Wrecking Gecko|5|CA|p:5
+Wretched Anurid|2|C|p:3
+Wretched Gryff|7|C|p:3;res:draw:1
+Wrinkly Monkey Shenanigans|0||
+Writ of Passage|1|E|
+Writhing Chrysalis|4|C|p:2;res:tok:2:0:
+Writhing Necromass|7|C|p:5
+Wu Longbowman|3|C|p:1
+Wyluli Wolf|2|C|p:1
+Xenobotanist|2|C|p:1;tap:mana:1
+Xindi Surveyors|3|C|p:3
+Yamabushi's Flame|3|I|res:dmg:3
+Yamabushi's Storm|2|S|
+Yavimaya Elder|3|C|p:2
+Yavimaya Enchantress|3|C|p:2
+Yavimaya Sapherd|3|C|p:2;etb:tok:1:1:
+Yavimaya Sojourner|8|C|p:4
+Yavimaya Steelcrusher|2|C|p:2
+Yavimaya Wurm|6|C|p:6
+Yawgmoth Merfolk Soul|0||
+You Are Already Dead|1|I|res:draw:1
+You Come to a River|2|I|
+You Find a Cursed Idol|2|S|res:mana:1
+You Find the Villains' Lair|3|I|res:draw:2
+You're Confronted by Robbers|4|I|res:tok:3:1:
+You're Not Alone|1|I|
+You've Been Caught Stealing|2|S|res:mana:1
+Your Temple Is Under Attack|3|I|res:draw:2
+Yuan-Ti Fang-Blade|3|C|p:2
+Yuyan Archers|2|C|p:3
+Zap|3|I|res:draw:1
+Zarichi Tiger|4|C|p:2
+Zealot il-Vec|3|C|p:1
+Zealot of the God-Pharaoh|4|C|p:4
+Zealous Display|3|I|res:team:2
+Zealous Inquisitor|3|C|p:2
+Zektar Shrine Expedition|2|E|
+Zephyr Charge|2|E|
+Zephyr Scribe|3|C|p:2;act:1:draw:1
+Zephyr Winder|2|C|p:2
+Zerapa Minotaur|4|C|p:3
+Zhalfirin Shapecraft|2|I|res:draw:1
+Zhentarim Bandit|2|C|p:2;cmb:mana:1
+Zhur-Taa Druid|2|C|p:1;tap:mana:1
+Zhur-Taa Swine|5|C|p:5
+Zof Shade|4|C|p:2;act:3:selfpump:2
+Zog, Triceraton Castaway|5|C|p:5
+Zombie Boa|5|C|p:3
+Zombie Cannibal|1|C|p:1
+Zombie Cheese Magician|0||
+Zombie Ogre|5|C|p:3
+Zoo Escapees|2|C|p:2
+Zookeeper Mechan|2|CA|p:1;tap:mana:1
+Zuko's Exile|5|I|
+Zulaport Enforcer|1|C|p:1
+Zuran Enchanter|2|C|p:1
+Zuran Spellcaster|3|C|p:1
+_____ Bird Gets the Worm|5|C|p:2
+_____ Goblin|3|C|p:2
+_____-o-saurus|6|C|p:3
+Óin the Brave|2|C|p:1;act:1:draw:1
