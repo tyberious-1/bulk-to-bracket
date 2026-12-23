@@ -1,3 +1,12 @@
+# STATE 2026-12-22 night (read this first after any context reset; the older notes below are history)
+Goal (Seth): the app is done by AM 2026-12-23 Eastern; his 7-point definition of done is in GOAL.md. "No breaks tonight." He found the Shelob failure (no Spiders) himself: never say done without `tools/gate.js` and `tools/ui_test.js` passing.
+Run: `cd loop-builder && node tools/serve.js` then http://127.0.0.1:8765/ (server sends no-store; hard refresh if the page misbehaves).
+Tools: `build_from_csv.js` (CLI; env PARTNER, FORMAT=pauper), `gate.js` (builds a list of commanders or "A + B" pairs, checks count/legal/colours/lands + audit), `audit_deck.js`, `eval_deck.js`, `ui_test.js` (real clicks and screenshots in headless Chromium), `page_test.js` (headless Firefox URL hook), `compare_deck.js`.
+Engine: `pipeline.js` (prepare/buildDeck/analyze/audit/describe/partnersOf), `themes.js` (what a commander's text talks about: tokens, counters, sacrifice, Food, Clue, Vehicles, Spacecraft, Mounts, dungeon ...), typal reading (strong vs weak, Changelings low weight), fun picks, partners (two commanders in sim, lands, exports).
+Data: `data/labels.txt` (git-ignored, lists a collection) and `data/cards_cache.json` (git-ignored; made by build_from_csv from Scryfall).
+Measured so far: page runs real-click flow in Chromium (Shelob: 75 links, charts, no page errors); app-built Tellah in Forge pod: Tellah trigger 10.0/game over 8 games vs friend's real list 8.8 over 14; goldfish kill turn 9 vs 10 (Saheeli).
+Open: see the bottom of this section (updated as the night goes).
+
 # Overnight state (2026-12-21) - read this first after any context reset
 Goal (Seth): by morning a working new builder that reproduces decks like the friend's Tellah, or an honest "not possible". Haiku is approved for labelling (pilot first, 150 cards, scored against hand records). No questions to Seth while he sleeps. No 3-fix stop rule.
 Done: sim (engine/sim.js, colours+lands via opts.colors), search (engine/build.js, opts.landsFn), lands.js, records_tellah/saheeli, tools/build_deck.js (Tellah+Saheeli build with colours on), page (index.html, app.js, data/pools.js).

@@ -13,6 +13,6 @@ onmessage = (e) => {
     postMessage({ type: "stage", text: "Playing the finished deck alone 400 times…" });
     const stats = Sim.evaluate(built.spells.concat(built.lands), 400, 3, { turns: 8, commander: prep.commander, colors: true });
     const report = Pipe.describe(prep, built, d.cards, popts);
-    postMessage({ type: "done", names: built.names, landCounts: [...built.landCounts], stats, report, loop: Pipe.loopSentence(prep.commander), score: built.score, notes: prep.notes, forge: Pipe.toForge(prep, built, "LB"), moxfield: Pipe.toMoxfield(prep, built) });
+    postMessage({ type: "done", names: built.names, landCounts: [...built.landCounts], stats, report, loop: Pipe.planSentence(prep, report, !!(prep.commander.on.length || prep.commander.upk.length || prep.commander.cmb.length || prep.commander.etb.length)), score: built.score, notes: prep.notes, forge: Pipe.toForge(prep, built, "LB"), moxfield: Pipe.toMoxfield(prep, built) });
   } catch (err) { postMessage({ type: "error", message: String(err && err.message || err) }); }
 };

@@ -79,6 +79,12 @@
     }
     return out;
   }
+  // how much a commander cares about a type: strong when it is that type itself, or its text has a lord or a trigger on it (other/another/each T, whenever a T ...); weak when it only grants something ("Thopters you control have haste")
+  function typalStrong(cm, T) {
+    if (isReal(cm, T)) return true;
+    const t = text(cm).replace(/create[^.]*?token/gi, " "), P = plural(T);
+    return new RegExp("\\b(?:other|another|each other|each|all|every|whenever (?:a|an|one or more|another)(?: nontoken)?)\\s+" + P + "\\b").test(t) || new RegExp("\\b" + P + "\\b[^.]{0,30}?get [+-]\\d").test(t);
+  }
   const isChangeling = (c) => /Creature/.test(c.type_line.split("//")[0]) && /\bChangeling\b/.test(c.oracle_text);
   const isReal = (c, T) => { const first = c.type_line.split("//")[0]; return /Creature|Kindred|Tribal/.test(first) && (first.split("\u2014")[1] || "").split(/\s+/).includes(T); };
   const isTypal = (c, T) => { const first = c.type_line.split("//")[0]; return (/Creature|Kindred|Tribal/.test(first) && (first.split("\u2014")[1] || "").split(/\s+/).includes(T)) || (/Creature/.test(first) && /\bChangeling\b/.test(c.oracle_text)); };
@@ -115,10 +121,14 @@
     for (const c of by.values()) { if (!ok(c)) continue; if (isLandCard(c)) landCards.push(c); else spellCards.push(c); }
     const rec = new Map(spellCards.map((c) => [c.name, recordFor(c, labels)]));
     const typalTypes = [...new Set(typalOf(cmdrCard, creatureTypes(cards)).concat(cmdr2Card ? typalOf(cmdr2Card, creatureTypes(cards)) : []))].filter((T) => !(opts.typalOff || []).includes(T)), typalCards = [];
-    if (typalTypes.length) for (const c of spellCards) { if (typalTypes.some((T) => isTypal(c, T) || mentionsTypal(c, T))) { rec.get(c.name).typal = typalTypes.some((T) => isReal(c, T) || mentionsTypal(c, T)) ? 1 : 0.4; typalCards.push(c); } }
+    if (typalTypes.length) for (const c of spellCards) { if (typalTypes.some((T) => isTypal(c, T) || mentionsTypal(c, T))) { const real = typalTypes.some((T) => isReal(c, T) || mentionsTypal(c, T)); rec.get(c.name).typal = real ? 1 : 0.4; if (real) rec.get(c.name).typalReal = true; typalCards.push(c); } }
     // themes the commander's text names: each card that makes or uses one scores a point in the search (capped), like creature types
     const themes = Themes.themesOf(cmdrCard).concat(cmdr2Card ? Themes.themesOf(cmdr2Card) : []).filter((t, i, a) => a.findIndex((u) => u.name === t.name) === i).filter((t) => !(opts.themesOff || []).includes(t.name));
     if (themes.length) for (const c of spellCards) { const r = rec.get(c.name); r.themeIdx = themes.map((t, i) => (t.uses(c) ? i : -1)).filter((i) => i >= 0); r.theme = r.themeIdx.length; }
+    // quotas: what the commander's text calls for, scaled to what the collection holds (the audit uses the same numbers)
+    const quotas = [];
+    themes.forEach((t, i) => { if (t.name === "tokens" && typalTypes.length) return; const supply = spellCards.filter(t.uses).length, need = Math.min(8, Math.floor(supply * 0.8)); if (need > 0) quotas.push({ name: t.name, need, test: (r) => !!(r.themeIdx && r.themeIdx.includes(i)) }); });
+    for (const T of typalTypes) { if (!(typalStrong(cmdrCard, T) || (cmdr2Card && typalStrong(cmdr2Card, T)))) continue; const supply = spellCards.filter((c) => isReal(c, T) || mentionsTypal(c, T)).length, need = Math.min(12, Math.floor(supply * 0.8)); if (need > 0) { const ok2 = new Set(spellCards.filter((c) => isReal(c, T) || mentionsTypal(c, T)).map((c) => c.name)); quotas.push({ name: T, need, test: (r) => ok2.has(r.name) }); } }
     // a small prior from how widely a card is played anywhere (Scryfall's edhrec_rank, when the card has one): breaks ties between cards the simulator rates alike
     for (const c of spellCards) rec.get(c.name).prior = c.edhrec_rank ? Math.max(0, Math.min(1, 1 - Math.log10(c.edhrec_rank) / 4.5)) : 0.25;
     const cmdr = recordFor(cmdrCard, labels); cmdr.pips = Sim.pipsOf(cmdrCard.mana_cost);
@@ -145,11 +155,12 @@
     engine.sort((a, b) => weight(b) - weight(a) || a.mv - b.mv); plainCre.sort((a, b) => b.power / Math.max(1, b.mv) - a.power / Math.max(1, a.mv));
     const typalRecs = typalCards.map((c) => rec.get(c.name)).filter((r) => !used.has(r.name)).sort((a, b) => (b.typal && a.typal ? b.power / Math.max(1, b.mv) - a.power / Math.max(1, a.mv) : 0));
     const themed = themes.length ? spellCards.map((c) => rec.get(c.name)).filter((r) => r.theme && !used.has(r.name)).sort((a, b) => b.theme - a.theme || b.power - a.power).slice(0, 150) : [];
-    let pool = support.concat(typalRecs.slice(0, opts.maxTypal || 120), engine.slice(0, opts.maxEngine || 800), themed, plainCre.slice(0, opts.maxPlain || 90));
+    const quotaRecs = []; for (const q of quotas) quotaRecs.push(...spellCards.map((c) => rec.get(c.name)).filter((r) => !used.has(r.name) && q.test(r)).sort((a, b) => (b.prior || 0) - (a.prior || 0) || a.mv - b.mv).slice(0, 40));
+    let pool = support.concat(typalRecs.slice(0, opts.maxTypal || 120), engine.slice(0, opts.maxEngine || 800), themed, quotaRecs, plainCre.slice(0, opts.maxPlain || 90));
     { const seen = new Set(); pool = pool.filter((r) => (seen.has(r.name) ? false : (seen.add(r.name), true))); }
     const landPool = [];
     for (const c of landCards) { const r = Sim.plainRecord(c.name, 0, c.type_line, 0, extra(c)); if (r.produces.length && !/Basic/.test(c.type_line)) landPool.push(r); }
-    return { commander: cmdr, commander2: cmdr2, commanderCard: cmdrCard, commander2Card: cmdr2Card, pool, support, landPool, notes: { fun: funKept, funRejected, themes: themes.map((t) => t.name).join(", ") || undefined, typal: typalTypes.join("/") ? typalTypes.join("/") + " (" + typalCards.length + " owned)" : undefined, identity: ident.join(""), legalSpells: spellCards.length, engine: engine.length, plainBodies: plainCre.length, support: got, lands: landPool.length } };
+    return { quotas, commander: cmdr, commander2: cmdr2, commanderCard: cmdrCard, commander2Card: cmdr2Card, pool, support, landPool, notes: { typalStrong: typalTypes.filter((T) => typalStrong(cmdrCard, T) || (cmdr2Card && typalStrong(cmdr2Card, T))), fun: funKept, funRejected, themes: themes.map((t) => t.name).join(", ") || undefined, typal: typalTypes.join("/") ? typalTypes.join("/") + " (" + typalCards.length + " owned)" : undefined, identity: ident.join(""), legalSpells: spellCards.length, engine: engine.length, plainBodies: plainCre.length, support: got, lands: landPool.length } };
   }
 
   // what a commander's text talks about and how many cards of each the collection holds (no build needed)
@@ -175,7 +186,7 @@
     const T = (c) => text(c);
     const roles = { removal: spells.filter((c) => !/Creature/.test(c.type_line) && ROLE_RE.removal.test(T(c))).length, ramp: spells.filter((c) => c.cmc <= 4 && ROLE_RE.ramp.test(T(c))).length, draw: spells.filter((c) => ROLE_RE.draw.test(T(c))).length, creatures: spells.filter((c) => /Creature/.test(c.type_line)).length };
     const typal = [...new Set(typalOf(cmdrCard, types).concat(cm2 ? typalOf(cm2, types) : []))].filter((t) => !(opts.typalOff || []).includes(t));
-    for (const t of typal) { const supply = pool.filter((c) => isReal(c, t) || mentionsTypal(c, t)).length, n = spells.filter((c) => isReal(c, t) || mentionsTypal(c, t)).length; if (n < Math.min(12, Math.floor(supply * 0.8))) flags.push("Only " + n + " " + t + " cards in the deck; you own " + supply + " that fit."); }
+    for (const t of typal) { if (!(typalStrong(cmdrCard, t) || (cm2 && typalStrong(cm2, t)))) continue; const supply = pool.filter((c) => isReal(c, t) || mentionsTypal(c, t)).length, n = spells.filter((c) => isReal(c, t) || mentionsTypal(c, t)).length; if (n < Math.min(12, Math.floor(supply * 0.8))) flags.push("Only " + n + " " + t + " cards in the deck; you own " + supply + " that fit."); }
     for (const th of Themes.themesOf(cmdrCard).concat(cm2 ? Themes.themesOf(cm2) : []).filter((t, i, a) => a.findIndex((u) => u.name === t.name) === i)) { if ((opts.themesOff || []).includes(th.name) || (th.name === "tokens" && typal.length)) continue; const supply = pool.filter(th.uses).length, n = spells.filter(th.uses).length; if (n < Math.min(8, Math.floor(supply * 0.8))) flags.push("Only " + n + " '" + th.name + "' cards, though the commander talks about it and you own " + supply + "."); }
     if (roles.removal < 4) flags.push("Only " + roles.removal + " removal or counter spells."); if (roles.ramp < 4) flags.push("Only " + roles.ramp + " mana rocks, dorks or land search."); if (roles.creatures < 10) flags.push("Only " + roles.creatures + " creatures.");
     return { flags, roles };
@@ -190,10 +201,35 @@
     typeCount.Land = built.lands.length;
     const typalTypes = [...new Set(typalOf(prep.commanderCard, creatureTypes(cards)).concat(prep.commander2Card ? typalOf(prep.commander2Card, creatureTypes(cards)) : []))].filter((t) => !(opts.typalOff || []).includes(t));
     const themes = Themes.themesOf(prep.commanderCard).concat(prep.commander2Card ? Themes.themesOf(prep.commander2Card) : []).filter((t, i, a) => a.findIndex((u) => u.name === t.name) === i).filter((t) => !(opts.themesOff || []).includes(t.name));
-    const rows = built.spells.map((r) => { const c = by.get(r.name) || {}; const tags = []; for (const t of typalTypes) if (isTypal(c, t) || mentionsTypal(c, t)) tags.push(t); for (const th of themes) if (th.uses(c)) tags.push(th.name); return { name: r.name, cmc: c.cmc || 0, type: firstType(c), job: jobOf(r), tags, support: prep.support.some((s) => s.name === r.name), fun: (prep.notes.fun || []).includes(r.name) }; });
+    const rows = built.spells.map((r) => { const c = by.get(r.name) || {}; const tags = []; for (const t of typalTypes) if (isTypal(c, t) || mentionsTypal(c, t)) tags.push(t); for (const th of themes) if (th.uses(c)) tags.push(th.name); let job = jobOf(r); if (/^Plain|^Other/.test(job)) { const tx = c.oracle_text ? text(c) : ""; job = /Creature/.test(c.type_line || "") ? "Creatures (bodies)" : ROLE_RE.removal.test(tx) ? "Removal & interaction" : ROLE_RE.ramp.test(tx) ? "Mana" : ROLE_RE.draw.test(tx) ? "Card flow" : /Aura|Equipment/.test(c.type_line || "") ? "Auras & equipment" : "Other"; }
+      return { name: r.name, cmc: c.cmc || 0, type: firstType(c), job, tags, support: prep.support.some((s) => s.name === r.name), fun: (prep.notes.fun || []).includes(r.name) }; });
     const a = audit(prep.commanderCard, spells, cards, Object.assign({}, opts, { commander2Card: prep.commander2Card }));
     const avg = spells.length ? spells.reduce((s, c) => s + c.cmc, 0) / spells.length : 0;
     return { rows, curve, typeCount, roles: a.roles, warnings: a.flags, avgMv: Math.round(avg * 100) / 100, typal: typalTypes, themes: themes.map((t) => t.name) };
+  }
+
+  // after the search: any quota the deck misses is filled with the best cards for it, replacing the weakest unrelated cards (judged by the simulator)
+  function repair(prep, deck, o) {
+    const quotas = prep.quotas || [], mk = (s) => s.concat(o.landsFn(s)), pri = (r) => r.prior || 0;
+    const inAny = (r) => quotas.some((q) => q.test(r)), isSupport = (r) => prep.support.includes(r);
+    const cre = (s) => s.filter((r) => r.types.has("creature")).length;
+    let cur = deck.slice(); const repairs = [];
+    for (const q of quotas) {
+      let guard = 0;
+      while (cur.filter(q.test).length < q.need && guard++ < 14) {
+        const cands = prep.pool.filter((r) => !cur.includes(r) && q.test(r)).sort((a, b) => pri(b) - pri(a) || a.mv - b.mv).slice(0, 12);
+        if (!cands.length) { if (process.env.REPAIR_DEBUG) console.error("repair: no candidates for", q.name); break; }
+        const base = Build.score(mk(cur), o.games, o.scoreOpts), blank = Sim.plainRecord("blank", 3, "Sorcery", 0);
+        const counts = quotas.map((qq) => cur.filter(qq.test).length), removable = (r) => !isSupport(r) && quotas.every((qq, i) => !qq.test(r) || counts[i] > qq.need);
+        const victims = cur.filter(removable).map((r) => ({ r, v: base - Build.score(mk(cur.map((c) => (c === r ? blank : c))), o.games, o.scoreOpts) })).sort((a, b) => a.v - b.v).slice(0, 14);
+        if (!victims.length) { if (process.env.REPAIR_DEBUG) console.error("repair: no victims for", q.name, "deck", cur.length, "protected", cur.filter((r) => inAny(r)).length, "support", cur.filter(isSupport).length); break; }
+        let best = null;
+        for (const c of cands) for (const { r } of victims) { const t = cur.map((x) => (x === r ? c : x)); if (cre(t) < Math.min(o.minCreatures, cre(cur))) continue; const s = Build.score(mk(t), o.games, o.scoreOpts); if (!best || s > best.s) best = { s, r, c }; }
+        if (!best) { if (process.env.REPAIR_DEBUG) console.error("repair: no legal swap for", q.name); break; }
+        cur = cur.map((x) => (x === best.r ? best.c : x)); repairs.push(q.name + ": +" + best.c.name + " -" + best.r.name);
+      }
+    }
+    cur.repairs = repairs; return cur;
   }
 
   const BASIC_NAME = { W: "Plains", U: "Island", B: "Swamp", R: "Mountain", G: "Forest", C: "Wastes" };
@@ -205,13 +241,15 @@
     const landsFn = (spells) => Lands.chooseLands(spells, [prep.commander].concat(prep.commander2 || []), prep.landPool, total - spells.length, basicRec);
     const land = Sim.plainRecord("Land", 0, "Basic Land", 0);
     const res = Build.build(prep.pool, {
-      weights: { dmg: 1, ctrig: 6, typal: prep.notes.typal ? 1.5 : 0, theme: themesLen(prep) ? 1.6 : 0, prior: opts.prior == null ? 0.8 : opts.prior }, dmgCap: 45, castCap: 14, drawCap: 20, ctrigCap: 6, typalCap: 26, themeCap: 24, minCreatures: opts.minCreatures == null ? 16 : opts.minCreatures, landsFn, games: opts.games || 80, rounds: opts.rounds || 3,
+      weights: { dmg: 1, ctrig: 6, typal: prep.notes.typalStrong && prep.notes.typalStrong.length ? 1.5 : prep.notes.typal ? 0.4 : 0, theme: themesLen(prep) ? 2.6 : 0, prior: opts.prior == null ? 0.8 : opts.prior }, dmgCap: 45, castCap: 14, drawCap: 20, ctrigCap: 6, typalCap: 26, themeCap: 24, minCreatures: opts.minCreatures == null ? 16 : opts.minCreatures, landsFn, games: opts.games || 80, rounds: opts.rounds || 3,
       size, land, support: prep.support, commander: prep.commander, commander2: prep.commander2, seed: opts.seed || 5, onProgress: opts.onProgress,
     });
+    const deck = repair(prep, res.deck, { landsFn, land, games: Math.max(30, Math.round((opts.games || 80) / 2)), seed: opts.seed || 5, minCreatures: opts.minCreatures == null ? 16 : opts.minCreatures, scoreOpts: { weights: { dmg: 1, ctrig: 6, typal: 0, theme: 0, prior: 0 }, dmgCap: 45, castCap: 14, drawCap: 20, ctrigCap: 6, landsFn, commander: prep.commander, commander2: prep.commander2, seed: opts.seed || 5 } });
+    res.deck = deck; res.repairs = deck.repairs || [];
     const lands = landsFn(res.deck);
     const counts = new Map();
     for (const l of lands) { const n = /^Basic /.test(l.name) ? BASIC_NAME[l.name.slice(6)] : l.name; counts.set(n, (counts.get(n) || 0) + 1); }
-    return { spells: res.deck, lands, names: res.deck.map((r) => r.name), landCounts: counts, log: res.log, score: res.score };
+    return { spells: res.deck, lands, names: res.deck.map((r) => r.name), landCounts: counts, log: res.log, score: res.score, repairs: res.repairs };
   }
 
   // export: Moxfield text, Forge .dck
@@ -225,6 +263,14 @@
   }
 
   // the loop in words, from the commander's own record
+  function planSentence(prep, report, simulated) {
+    const bits = [];
+    if (report.typal.length) bits.push("the creature types " + report.typal.join(", "));
+    if (report.themes.length) bits.push("the themes " + report.themes.join(", "));
+    const names = [prep.commanderCard.name].concat(prep.commander2Card ? [prep.commander2Card.name] : []).join(" and ");
+    const around = bits.length ? "Built around " + bits.join(" and ") + " that " + names + " talks about, with ramp, removal and a mana base chosen for the colours." : "Nothing in the commander's text names a creature type or theme the builder knows, so it is built around the commander's body and the cards that do something on their own.";
+    return (simulated ? loopSentence(prep.commander) + " " : "The commander's own trigger is not simulated. ") + around;
+  }
   function loopSentence(rec) {
     const bits = [];
     const EV = { "cast.nc": "you cast a noncreature spell", "cast.is": "you cast an instant or sorcery", "cast.art": "you cast an artifact spell", "cast.any": "you cast a spell", "enter.art": "an artifact enters", "enter.tok": "a token enters", "sac.food": "you sacrifice a Food" };
@@ -246,6 +292,6 @@
     if (!r.listed) return "Plain cards (bodies, removal, counters)";
     return "Other";
   }
-  const api = { partnersOf, analyze, audit, describe, creatureTypes, typalOf, loopSentence, jobOf, normCard, prepare, buildDeck, toMoxfield, toForge, isLandCard };
+  const api = { planSentence, partnersOf, analyze, audit, describe, creatureTypes, typalOf, loopSentence, jobOf, normCard, prepare, buildDeck, toMoxfield, toForge, isLandCard };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LoopPipeline = api;
 })(typeof window !== "undefined" ? window : globalThis);

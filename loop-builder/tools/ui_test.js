@@ -49,7 +49,7 @@ const shot = async (name) => { const r = await send("Page.captureScreenshot", { 
   }
   console.log("plan options:", await ev("document.getElementById('planIntro').innerText.replace(/\\s+/g, ' ') + ' || ' + document.getElementById('planOptions').innerText.replace(/\\s+/g, ' ')"));
   if (fun) await ev("document.getElementById('funPicksInput').value = " + JSON.stringify(fun.replace(/\|/g, "\n")));
-  await ev("document.getElementById('effortSelect').value = " + JSON.stringify(effort));
+  await ev("document.getElementById('effortSelect').value = " + JSON.stringify(effort)); if (!(await ev("document.getElementById('effortSelect').value"))) throw new Error("effort must be one of 30,2 | 60,3 | 100,3");
   await shot("1_plan_options");
   // 3. generate
   await ev("document.getElementById('generateBtn').click()");
