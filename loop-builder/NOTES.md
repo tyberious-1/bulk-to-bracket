@@ -5,7 +5,7 @@ Tools: `build_from_csv.js` (CLI; env PARTNER, FORMAT=pauper), `gate.js` (builds 
 Engine: `pipeline.js` (prepare/buildDeck/analyze/audit/describe/partnersOf), `themes.js` (what a commander's text talks about: tokens, counters, sacrifice, Food, Clue, Vehicles, Spacecraft, Mounts, dungeon ...), typal reading (strong vs weak, Changelings low weight), fun picks, partners (two commanders in sim, lands, exports).
 Data: `data/labels.txt` (git-ignored, lists a collection) and `data/cards_cache.json` (git-ignored; made by build_from_csv from Scryfall).
 Measured so far: page runs real-click flow in Chromium (Shelob: 75 links, charts, no page errors); app-built Tellah in Forge pod: Tellah trigger 10.0/game over 8 games vs friend's real list 8.8 over 14; goldfish kill turn 9 vs 10 (Saheeli).
-Open: see the bottom of this section (updated as the night goes).
+Status 00:50 Dec 23: 33 Commander + 15 Pauper commanders pass gate.js; ui_test.js passes (partner, pauper, via-tab, fun picks, regenerate). Forge goldfish kill 6/6 (turn 9-10) for Shelob, Kotori, Vastra+Flint; pods: new decks run their plan (Shelob 19 spells/game, both Vastra+Flint cast, 33 Clue/Food made) but win 1/8 and 0/8 against the friend Picard (7/8 in the Vastra pod). Known gaps: sim has no opponent; a commander trigger is only simulated if labelled; breakdown by job disagrees with the Removal stat (job uses plain-card tags only).
 
 # Overnight state (2026-12-21) - read this first after any context reset
 Goal (Seth): by morning a working new builder that reproduces decks like the friend's Tellah, or an honest "not possible". Haiku is approved for labelling (pilot first, 150 cards, scored against hand records). No questions to Seth while he sleeps. No 3-fix stop rule.
