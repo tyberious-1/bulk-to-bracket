@@ -33,6 +33,14 @@ const shot = async (name) => { const r = await send("Page.captureScreenshot", { 
   console.log("status:", await ev("document.getElementById('statusText').textContent + ' | ' + document.getElementById('subStatusText').textContent"));
   console.log("binder options:", await ev("document.getElementById('binderOptions').innerText.replace(/\\n+/g, ' / ').slice(0, 300)"));
   if (format) { await ev("(() => { const s = document.getElementById('formatSelect'); s.value = '" + format + "'; s.onchange(); })()"); }
+  if (opt("viatab")) {
+    await ev("document.querySelector('.tab-btn[data-tab=commanders]').click()"); await sleep(1500);
+    await ev("(() => { const i = document.getElementById('cmdrFilter'); i.value = " + JSON.stringify(commander) + "; i.oninput && i.oninput(); i.dispatchEvent(new Event('input')); })()"); await sleep(1000);
+    const ok = await ev("(() => { const b = document.querySelector('#commandersPanel button[data-i]'); if (!b) return false; b.click(); return true; })()");
+    if (!ok) throw new Error("no Build this button for " + commander);
+    await until("!document.getElementById('planOptionsPanel').classList.contains('hidden')", "plan options after Build this", 20000);
+    console.log("via Your Commanders tab: commander box now shows", await ev("document.getElementById('commanderInput').value")); await shot("0_via_tab");
+  } else {
   // 2. type the commander and click its entry
   await ev("(() => { const i = document.getElementById('commanderInput'); i.focus(); i.value = " + JSON.stringify(commander) + "; i.oninput(); })()");
   await until("document.querySelectorAll('#autocompleteList .autocomplete-item').length > 0", "autocomplete", 10000);
@@ -40,6 +48,7 @@ const shot = async (name) => { const r = await send("Page.captureScreenshot", { 
   const clicked = await ev("(() => { const el = [...document.querySelectorAll('#autocompleteList .autocomplete-item')].find((d) => d.innerText.trim().toLowerCase().startsWith(" + JSON.stringify(commander.toLowerCase()) + ")); if (!el) return false; el.click(); return true; })()");
   if (!clicked) throw new Error("commander not in the autocomplete list: " + commander);
   await until("!document.getElementById('planOptionsPanel').classList.contains('hidden')", "plan options", 20000);
+  }
   if (partner) {
     console.log("partner row visible:", await ev("!document.getElementById('partnerRow').classList.contains('hidden')"), "| partner label:", await ev("document.getElementById('partnerLabel').textContent"));
     await ev("(() => { const i = document.getElementById('partnerInput'); i.focus(); i.value = " + JSON.stringify(partner) + "; i.oninput(); })()");
@@ -62,6 +71,16 @@ const shot = async (name) => { const r = await send("Page.captureScreenshot", { 
   console.log(JSON.stringify(info, null, 1));
   await shot("2_report");
   fs.writeFileSync(path.join(outDir, "moxfield.txt"), await ev("document.getElementById('moxfieldExport').value"));
+  const regen = opt("regen");
+  if (regen) {
+    const before = await ev("document.getElementById('deckStats').innerText.replace(/\\s+/g, ' ')");
+    await ev("document.querySelector('#priorityButtons [data-k=" + regen + "]').click()");
+    await ev("document.getElementById('regenBtn').click()"); await sleep(3000);
+    await until("/Done|Built in/.test(document.getElementById('statusText').textContent + document.getElementById('subStatusText').textContent) && !document.getElementById('generateBtn').disabled", "the regenerate", 1500000); await sleep(2500);
+    const after = await ev("document.getElementById('deckStats').innerText.replace(/\\s+/g, ' ')");
+    console.log("regenerate (" + regen + ") before:", before, "| after:", after);
+    await shot("2b_regenerated");
+  }
   // 4. the commanders tab
   await ev("document.querySelector('.tab-btn[data-tab=commanders]').click()"); await sleep(3000);
   console.log("commanders tab:", await ev("document.querySelector('#commandersPanel > p').innerText + ' | rows ' + document.querySelectorAll('.cmdr-row').length"));
