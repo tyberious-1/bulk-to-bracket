@@ -55,7 +55,9 @@
     ["life gain/loss", /gain[^.]* life|(?:opponent|player|defending player)[^.]* loses?[^.]* life|\blifelink\b/i, (x) => /gains? (?:\d+|x|that much|an amount of|twice)[^.]* life|you gain life|lifelink|each opponent loses|target (?:player|opponent) loses|defending player loses|drain/i.test(T(x))],
     ["draw", /\bdraws?\b/i, (x) => /\bdraws?\b/i.test(T(x))],
     ["discard", /\bdiscard/i, (x) => /discard/i.test(T(x))],
-    ["equipment/aura", /\b(?:Equipment|Aura|equipped|enchanted|attach)/i, (x) => /Equipment|Aura/.test(x.type_line) || /equip|attach/i.test(T(x))],
+    ["Equipment", /\bEquipment\b|\bequipped\b|\bequip\b|reconfigure/i, (x) => /\bEquipment\b/.test(x.type_line) || /equip (?:abilities|costs?)|equip \{0\}|reconfigure|living weapon|attach (?:it|target equipment|an equipment|this|that) |equipment you control|equipped creature/i.test(T(x))],
+    ["Auras", /\bAura\b|enchanted creature|enchant creature/i, (x) => /\bAura\b/.test(x.type_line) || /aura (?:spell|you control)|enchanted creature|bestow|attach (?:it|target aura|an aura)/i.test(T(x))],
+    ["attach (both)", /\battach/i, (x) => /\b(?:Equipment|Aura)\b/.test(x.type_line) || /attach/i.test(T(x))],
     ["artifacts", /artifacts? you control|artifact spell|artifact card|artifacts? enters?|for each artifact|number of artifacts/i, (x) => /Artifact/.test(x.type_line) || /artifact/i.test(T(x))],
     ["enchantments", /enchantments? you control|enchantment spell|enchantment card|enchantments? enters?|\bconstellation\b|\bAuras? you control/i, (x) => /Enchantment/.test(x.type_line) || /enchantment/i.test(T(x))],
     ["instants/sorceries", /\binstants?\b|\bsorcer/i, (x) => /Instant|Sorcery/.test(x.type_line)],
@@ -69,7 +71,7 @@
     ["extra combat / attackers", /extra combat|additional combat|attack each|whenever (?:one or more |another |a )?(?:other )?(?:\w+ )?creatures? you control attacks?/i, (x) => /extra combat|additional combat|goad|whenever (?:one or more |another |a )?(?:other )?(?:\w+ )?creatures? you control attacks?|creatures you control (?:get|have|gain)[^.]* haste/i.test(T(x))],
   ];
   // topics the commander's text names -> [{ name, uses }]
-  function themesOf(commanderCard) { const ct = T(commanderCard); return TOPICS.filter(([, re]) => re.test(ct)).map(([name, , uses]) => ({ name, uses })); }
+  function themesOf(commanderCard) { const ct = T(commanderCard); return TOPICS.filter(([, re]) => re.test(ct)).map(([name, re, uses]) => ({ name, uses, hits: (ct.match(new RegExp(re.source, "gi")) || []).length })); }
   const api = { TOPICS, themesOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LoopThemes = api;
 })(typeof window !== "undefined" ? window : globalThis);
