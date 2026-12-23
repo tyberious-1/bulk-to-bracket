@@ -27,17 +27,46 @@
   const subset = (a, b) => a.every((x) => b.includes(x));
   const ENGINE_ITEM = /(on:|upk:|cmb:|etb:|res:|act:|hit:|tap:|dbl:|anth|pa:)/;
 
+  // a label is a model's reading of a card; it must be backed by the card's own text, or the card is treated as plain (The Endstone was labelled "draw on every cast": its text has no draw)
+  function labelProblem(c, spec) {
+    const t = c.oracle_text || ""; spec = spec || "";
+    const need = (re, rx, what) => (re.test(spec) && !rx.test(t) ? what : null);
+    return need(/\bdraw:|drawnet:/, /\b(draw|investigate|Clue|connive|loot|discard|cycling)/i, "draw") || need(/\btok:|food:/, /\b(create|token|populate|amass|investigate|Food|Clue|Treasure|incubate|manifest|offspring)/i, "tokens")
+      || need(/tap:mana|mana:/, /\bAdd\b|add (?:one|two|three|X)/i, "mana") || need(/\bdmg:/, /damage|loses? (?:\d|X|that)|each opponent loses|drain|life/i, "damage") || need(/on:cast/, /\bcast/i, "cast trigger")
+      || need(/on:enter|etb:/, /\benters?\b/i, "enter trigger") || need(/upk:/, /upkeep/i, "upkeep") || need(/cmb:/, /attack|combat/i, "combat trigger") || need(/hit:/, /combat damage/i, "hit trigger") || need(/red:/, /cost[^.]*less|less to cast/i, "cost reducer")
+      || (/tap:mana/.test(spec) && /Spend this mana only/i.test(t) ? "restricted mana" : null);
+  }
   function recordFor(c, labels) {
     const line = labels && labels.get(c.name);
     const plain = Sim.plainRecord(c.name, c.cmc, c.type_line, c.power, extra(c));
     if (!line) return plain;
     const r = Sim.parseRecords(line).get(c.name);
     if (!r) return plain;
+    if (labelProblem(c, line.split("|")[3])) return plain;
     r.mv = c.cmc; r.pips = plain.pips; r.types = plain.types;          // the card's own numbers and types beat the label's
     if (r.types.has("creature") && !r.power) r.power = Number(c.power) || 0;
     return r;
   }
 
+  // cards that cannot help this deck whatever the simulator says: they need something it does not have, or work against it
+  function deadFor(c, x) {
+    const t = text(c), first = c.type_line.split("//")[0];
+    if (/Spend this mana only/i.test(t) && /\bAdd\b/.test(t)) return true;                       // restricted mana is not ramp for a general deck
+    if (/your life total becomes/i.test(t)) return true;
+    if (/search your library for a card named/i.test(t)) return true;                          // a tutor for specific cards the deck does not hold
+    if (/target opponent draws|each player draws|you and target opponent each draw|each player discards? (?:their|a) hand|each player shuffles/i.test(t)) return true;
+    if (/blocked or was blocked by an? [A-Z]/.test(t)) return true;                            // needs a creature type it does not have
+    for (const m of t.matchAll(/\b(White|Blue|Black|Red|Green) (?:creature )?spells you cast cost/g)) if (!x.ident.includes({ White: "W", Blue: "U", Black: "B", Red: "R", Green: "G" }[m[1]])) return true;   // a cost cut for a colour the deck is not
+    if (x.gyCmd && /exile all graveyards|exile target player's graveyard|exile (?:up to one )?target cards? from a graveyard|cards in graveyards can't be the targets|shuffle your graveyard into your library|exile all cards from (?:all )?graveyards/i.test(t)) return true;   // graveyard hate in a graveyard deck
+    if (/Creature/.test(first) && /^Defender\s*$/i.test(t.trim())) return true;               // a wall with no text
+    // a lord or payoff for a creature type the deck is not built on ("Goblins you control ..." in a deck with no Goblins)
+    if (!/Changeling/.test(t)) for (const w of new Set(t.match(/\b[A-Z][a-z]+(?:-[A-Za-z]+)?\b/g) || [])) {
+      const T = types0has(x.types, w); if (!T || x.typal.includes(T) || new RegExp("\\b" + T + "\\b").test(first.split("\u2014")[1] || "")) continue;
+      if (new RegExp("\\b" + plural(T) + "\\b[^.:;]{0,40}?(?: you control| spells?)").test(t) && T.length > 3) return true;
+    }
+    return false;
+  }
+  const types0has = (types, w) => (types.has(w) ? w : types.has(w.replace(/es$/, "")) ? w.replace(/es$/, "") : types.has(w.replace(/s$/, "")) ? w.replace(/s$/, "") : null);
   // support roles from the card text. Each returns a quality number (lower is better) or null.
   const text = (c) => c.oracle_text.replace(/\([^)]*\)/g, "");
   const ROLE = {
@@ -73,12 +102,12 @@
   function typalOf(commanderCard, types) {
     const t = text(commanderCard), out = [];
     for (const T of types) {
-      const re = new RegExp("(?:\\b(?:other|another|each|all|every|each other|target|a|an|nontoken|non-token|attacking|untapped|tapped)\\s+)?\\b" + plural(T) + "\\b[^.,;:]{0,14}?(?:you control|you controlled|an opponent controls|spells?|cards?|enters|attacks|dies|in your graveyard)");
+      const re = new RegExp("(?:\\b(?:other|another|each|all|every|each other|target|a|an|nontoken|non-token|attacking|untapped|tapped)\\s+)?\\b" + plural(T) + "\\b[^.,;:]{0,14}?(?:you control|your team controls|you controlled|an opponent controls|spells?|cards?|enters|attacks|dies|in your graveyard)");
       const noTok = t.replace(/create[^.]*?token/gi, " ");   // a type it only makes is not a type it cares about
       if (re.test(noTok)) out.push(T);
     }
     // a list of types: "Insect, Leech, Slug, or Worm you control attacks" names every one of them
-    const listRe = /\b((?:[A-Z][a-z-]+(?:, or |,? or |,? and\/or |, and |,? and |, ))+[A-Z][a-z-]+)\b[^.,;:]{0,14}?(?:you control|you controlled|an opponent controls|spells?|cards?|enters|attacks|dies|in your graveyard)/g;
+    const listRe = /\b((?:[A-Z][a-z-]+(?:, or |,? or |,? and\/or |, and |,? and |, ))+[A-Z][a-z-]+)\b[^.,;:]{0,14}?(?:you control|your team controls|you controlled|an opponent controls|spells?|cards?|enters|attacks|dies|in your graveyard)/g;
     const noTok2 = t.replace(/create[^.]*?token/gi, " "); let m;
     while ((m = listRe.exec(noTok2))) for (const w of m[1].split(/, or |,? or |,? and\/or |, and |,? and |, /)) { for (const T of [w, w.replace(/es$/, ""), w.replace(/s$/, "")]) if (types.has(T) && !out.includes(T)) { out.push(T); break; } }
     return out;
@@ -123,7 +152,10 @@
     const pauper = opts.format === "pauper";
     const ok = (c) => !bothNames.includes(c.name) && c.legal && subset(c.color_identity, ident) && (!pauper || c.rarity === "common");
     const spellCards = [], landCards = [];
-    for (const c of by.values()) { if (!ok(c)) continue; if (isLandCard(c)) landCards.push(c); else spellCards.push(c); }
+    const types0 = creatureTypes(cards), cmdText = text(cmdrCard) + " " + (cmdr2Card ? text(cmdr2Card) : "");
+    const typal0 = [...new Set(typalOf(cmdrCard, types0).concat(cmdr2Card ? typalOf(cmdr2Card, types0) : []))];
+    const gyCmd = /graveyard/i.test(cmdText), fun0 = new Set((opts.fun || []).map((n) => n.trim()));
+    for (const c of by.values()) { if (!ok(c)) continue; if (isLandCard(c)) landCards.push(c); else if (fun0.has(c.name) || !deadFor(c, { ident, typal: typal0, types: types0, gyCmd, cmdText })) spellCards.push(c); }
     const rec = new Map(spellCards.map((c) => [c.name, recordFor(c, labels)]));
     const typalTypes = [...new Set(typalOf(cmdrCard, creatureTypes(cards)).concat(cmdr2Card ? typalOf(cmdr2Card, creatureTypes(cards)) : []))].filter((T) => !(opts.typalOff || []).includes(T)), typalCards = [];
     if (typalTypes.length) for (const c of spellCards) { if (typalTypes.some((T) => isTypal(c, T) || mentionsTypal(c, T))) { const real = typalTypes.some((T) => isReal(c, T) || mentionsTypal(c, T)); rec.get(c.name).typal = real ? 1 : 0.4; if (real) rec.get(c.name).typalReal = true; typalCards.push(c); } }
@@ -154,8 +186,12 @@
       if (used.has(c.name)) continue;
       const r = rec.get(c.name), line = labels && labels.get(c.name);
       if (r.listed && line && ENGINE_ITEM.test(line.split("|")[3] || "")) engine.push(r);
-      else if (r.types.has("creature") && r.mv <= 6 && r.power >= 2) plainCre.push(r);
+      else if (r.types.has("creature") && r.mv <= 6 && r.power >= 2 && !/\bDefender\b/.test(text(by.get(r.name) || { oracle_text: "" }))) plainCre.push(r);
     }
+    const cmdLine = labels && labels.get(commanderName), cmdSim = !!(cmdLine && ENGINE_ITEM.test((cmdLine.split("|")[3] || ""))) || (cmdr2Card && !!((labels && labels.get(cmdr2Card.name)) && ENGINE_ITEM.test((labels.get(cmdr2Card.name).split("|")[3] || ""))));
+    // a loop that never touches the commander's text is a different deck: keep engine cards only when they share a theme or type with the commander, or are plain value (draw or mana), unless the commander's own trigger is simulated (then the sim judges the link)
+    const linked = (r) => cmdSim || (r.themeIdx && r.themeIdx.length) || r.typal || !/(tok:|food:|dmg:|dbl:|anth)/.test(((labels.get(r.name) || "").split("|")[3]) || "");
+    for (let i = engine.length - 1; i >= 0; i--) if (!linked(engine[i])) engine.splice(i, 1);
     const weight = (r) => r.on.length * 3 + r.upk.length * 2 + r.cmb.length * 2 + r.res.length + r.etb.length + (r.act ? r.act.length : 0) + (r.tapMana ? 2 : 0) + (r.hasteAll ? 1 : 0) + r.hit.length * 2 + (r.dblArt || r.dblEnter || r.dblCastIs || r.dblCastCre ? 5 : 0) + (r.pa || r.anth || r.anthT ? 3 : 0);
     engine.sort((a, b) => weight(b) - weight(a) || a.mv - b.mv); plainCre.sort((a, b) => b.power / Math.max(1, b.mv) - a.power / Math.max(1, a.mv));
     const typalRecs = typalCards.map((c) => rec.get(c.name)).filter((r) => !used.has(r.name)).sort((a, b) => (b.typal && a.typal ? b.power / Math.max(1, b.mv) - a.power / Math.max(1, a.mv) : 0));
@@ -297,6 +333,6 @@
     if (!r.listed) return "Plain cards (bodies, removal, counters)";
     return "Other";
   }
-  const api = { ROLE, firstType, planSentence, partnersOf, analyze, audit, describe, creatureTypes, typalOf, loopSentence, jobOf, normCard, prepare, buildDeck, toMoxfield, toForge, isLandCard };
+  const api = { labelProblem, deadFor, ROLE, firstType, planSentence, partnersOf, analyze, audit, describe, creatureTypes, typalOf, loopSentence, jobOf, normCard, prepare, buildDeck, toMoxfield, toForge, isLandCard };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.LoopPipeline = api;
 })(typeof window !== "undefined" ? window : globalThis);
