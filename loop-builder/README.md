@@ -4,7 +4,7 @@ Builds a Commander (or Pauper Commander) deck from YOUR collection for the comma
 It reads what the commander's text talks about, plays candidate decks alone in a simulator, keeps the cards that make the plan run, and checks the result against the commander's text.
 
 ## Use it (the page, laid out like the live builder)
-1. In this folder: `node tools/serve.js`, then open http://127.0.0.1:8765/ in Firefox or Chrome. (A plain static server also works; opening the file directly does not, because of the worker. If the page misbehaves after an update, hard-refresh with Ctrl+Shift+R.)
+1. In this folder: `./start.sh` (same as `node tools/serve.js`), then open http://127.0.0.1:8765/ in Firefox or Chrome. (A plain static server also works; opening the file directly does not, because of the worker. If the page misbehaves after an update, hard-refresh with Ctrl+Shift+R.)
 2. Upload your ManaBox CSV. Choose which binders count (the "temp out" binder starts off; wish and buy lists never count; a box counts cards that sit in ManaBox decks).
    First time only: card data is read from Scryfall (card names only are sent, about 125 requests for 9,000 cards, about a minute) and kept in this browser.
 3. Type a commander (autocomplete lists only commanders you own). If it has a Partner, Partner with, Friends forever, Background or Doctor's companion, a partner box appears.
