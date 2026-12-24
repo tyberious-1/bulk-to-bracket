@@ -236,3 +236,30 @@ runSuite("plans: commander plan read", {
     assertEqual(applyCommanderPlanRead([a, b], ["voltron"], new Map(), ["W", "U"])[0], b);
   }
 });
+
+// Commander plan from the text's own engines (2026-12-24): promote an offered plan that names one when EDHREC's first does not.
+const MELIRA_TEXT = "If you would get one or more poison counters, instead you get one poison counter and you can't get additional poison counters this turn.\nExile Melira: Choose another target creature or artifact. When it's put into a graveyard this turn, return that card to the battlefield under its owner's control.";
+runSuite("plans: text engine read", {
+  "the default plan names none of the commander's engines: an offered plan that does leads": () => {
+    const counters = { themes: ["plus 1 plus 1 counters"], owned: 10, light: false };
+    const reanimator = { themes: ["reanimator"], owned: 380, light: false };
+    const infect = { themes: ["infect"], owned: 27, light: false };
+    assertEqual(applyTextEngineRead([counters, reanimator, infect], [MELIRA_TEXT], new Map(), ["W"])[0], infect);
+  },
+  "the default plan already names an engine: unchanged": () => {
+    const infect = { themes: ["infect"], owned: 27, light: false };
+    const counters = { themes: ["plus 1 plus 1 counters"], owned: 10, light: false };
+    assertEqual(applyTextEngineRead([infect, counters], [MELIRA_TEXT], new Map(), ["W"])[0], infect);
+  },
+  "a default that names the commander's trigger stays even when a rarer engine word shows (Aang: counters, not Lessons)": () => {
+    const counters = { themes: ["plus 1 plus 1 counters"], owned: 40, light: false };
+    const lessons = { themes: ["lessons"], owned: 20, light: false };
+    const aang = "Aang has vigilance as long as there's a Lesson card in your graveyard.\nWhenever another creature you control dies, put a +1/+1 counter on Aang.";
+    assertEqual(applyTextEngineRead([counters, lessons], [aang], new Map(), ["W"])[0], counters);
+  },
+  "a generic word is not an engine (card draw, etb, a creature type)": () => {
+    assertEqual(getCommanderEngineThemes(["Whenever Sokka and at least one other creature attack, draw a card."]).length, 0);
+    const plans = [{ themes: ["control"], owned: 29, light: false }];
+    assertEqual(applyTextEngineRead(plans, ["Vigilance\nWhenever Sokka and at least one other creature attack, draw a card."], new Map(), ["W"])[0], plans[0]);
+  }
+});

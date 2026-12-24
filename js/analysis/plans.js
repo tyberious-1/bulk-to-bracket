@@ -371,6 +371,33 @@ function applyCommanderPlanRead(plans, read, allOwnedCardData, commanderColors, 
   return [own, ...list];
 }
 
+// When readCommanderPlan has no hand-written read, the commander's own engines (getCommanderEngineThemes) still count
+// (2026-12-24, 52 builds on Seth's collection): the text reader found infect (Melira), clues (Azula), blink (Rhys) and lessons
+// (Gran-Gran) while EDHREC's first plan named none of them (Counters, Aristocrats, Combo). If the default plan already names an
+// engine, or any theme the text reader finds, nothing changes; otherwise an offered plan that names one leads, else the engines become a plan when the collection
+// supports it (not light). Never replaces a plan the hand-written read chose.
+function applyTextEngineRead(plans, commanderTexts, allOwnedCardData, commanderColors, commanderName = "") {
+  const list = Array.isArray(plans) ? plans.slice() : [];
+  const engines = getCommanderEngineThemes(commanderTexts);
+  if (!engines.length) return list;
+  const first = list.find((plan) => !plan.light);
+  // Counts every theme the text reader finds, generic ones too: a default that names the commander's trigger (Aang: counters,
+  // Verazol: kicker) is a plan the text supports even when an engine word like Lessons or Spell Copy also shows. Measured
+  // 2026-12-24: promoting over such a default made Aang, Verazol and Ran and Shaw worse.
+  if (first && planTextMatches(first.themes, [...engines, ...getCommanderTextThemes(commanderTexts)])) return list;
+  let best = null, bestHits = 0;
+  for (const plan of list) {
+    if (plan.light) continue;
+    const hits = planTextMatches(plan.themes, engines);
+    if (hits > bestHits) { best = plan; bestHits = hits; }
+  }
+  if (best) return [best, ...list.filter((p) => p !== best)];
+  const own = buildComboPlan(engines, allOwnedCardData, commanderColors, commanderName);
+  if (!own || own.light) return list;
+  own.fromRead = true;
+  return [own, ...list];
+}
+
 // The plan a build starts on when the player has not chosen one (2026-11-17): the first offered plan the collection supports
 // (not "light"), in the order the plans were ranked. With no tags for the commander the first plan is the best-read one. A blend
 // of every theme builds a deck that serves no plan. When every plan is light the best supported wins, unless even that is thin

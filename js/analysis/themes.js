@@ -426,6 +426,32 @@ function getCommanderTextThemes(commanderTexts) {
   return Array.from(new Set([...types, ...keywords, ...terms, ...thinTerms, ...plays, ...read].map(normalizeThemeName).filter(Boolean)));
 }
 
+// Words the text reader finds in almost any commander (a trigger, a draw, a token): they say how a card works, not what
+// the 99 should be. Left out of getCommanderEngineThemes so they never decide a default plan (2026-12-24: Sokka read as
+// "card draw", Inga as "etb", Klaw as "etb").
+const GENERIC_TEXT_THEMES = new Set(["etb", "card draw", "tokens", "sacrifice", "graveyard", "counters", "attack triggers", "tap untap",
+  "self damage", "group slug", "burn", "scry", "surveil", "topdeck", "lands", "exile", "bounce", "anthems", "power matters",
+  "unblockable", "stun", "speed", "hatebears", "legends", "prowess", "extra upkeeps", "pingers", "saboteurs", "lifedrain",
+  "self discard", "modal spells", "stax", "prison", "looting", "voltron", "deathtouch", "flying", "haste", "control", "combo",
+  "aggro", "midrange", "ramp", "counterspells"]);
+
+// The named engines in a commander's own words, reading order: what its text asks of the 99 (infect, clues, blink, lessons,
+// firebending, spell copy ...). A creature type, a keyword the commander merely has and a generic word are not engines.
+// Used to promote a plan when the EDHREC default names none of them (applyTextEngineRead in plans.js).
+function getCommanderEngineThemes(commanderTexts) {
+  const texts = (commanderTexts || []).filter(Boolean);
+  if (!texts.length) return [];
+  const { terms, thinTerms, plays, read } = getCommanderThemeGroups(texts);
+  const out = [];
+  for (const theme of [...plays, ...terms, ...thinTerms, ...read].map(normalizeThemeName)) {
+    if (!theme || out.includes(theme) || GENERIC_TEXT_THEMES.has(theme) || /\btribal$/.test(theme)) continue;
+    // A creature type or token type (thopters, elementals) is the typal reading's business, not an engine.
+    if (theme.split(" ").length === 1 && [theme, theme.replace(/ies$/, "y").replace(/ves$/, "f").replace(/s$/, "")].some((w) => CATALOG_CREATURE_TYPES.has(w))) continue;
+    out.push(theme);
+  }
+  return out;
+}
+
 function deriveCommanderThemes(commanderTexts, collectionData, allOwnedCardData, commanderColors) {
   const texts = (commanderTexts || []).filter(Boolean);
   if (!texts.length) return [];
