@@ -357,12 +357,16 @@ function applyCommanderPlanRead(plans, read, allOwnedCardData, commanderColors, 
   const need = Math.min(2, themes.length);
   // Ties go to the plan more of whose own themes fit the read: Geist's "Tokens + Aggro + Equipment" names voltron only through
   // the Equipment alias, "Equipment + Voltron + Auras" in all three.
-  let best = null, bestHits = 0, bestFit = 0;
+  // A plan that names a read theme outright beats one that only reaches it through an alias (Ivy: "Tokens + Aggro + Voltron"
+  // matched "auras" through the Voltron alias ahead of "Auras + Clones + Mutate", 2026-12-24).
+  const readNames = new Set(themes.map((t) => normalizeThemeName(t)));
+  let best = null, bestHits = 0, bestExact = 0, bestFit = 0;
   for (const plan of list) {
     if (plan.light) continue;
     const hits = themes.filter((t) => planTextMatches(plan.themes, [t])).length;
+    const exact = plan.themes.filter((t) => readNames.has(normalizeThemeName(t))).length;
     const fit = planTextMatches(plan.themes, themes);
-    if (hits > bestHits || (hits === bestHits && hits && fit > bestFit)) { best = plan; bestHits = hits; bestFit = fit; }
+    if (hits > bestHits || (hits === bestHits && hits && (exact > bestExact || (exact === bestExact && fit > bestFit)))) { best = plan; bestHits = hits; bestExact = exact; bestFit = fit; }
   }
   if (best && bestHits >= need) return [best, ...list.filter((p) => p !== best)];
   const own = buildComboPlan(themes, allOwnedCardData, commanderColors, commanderName);

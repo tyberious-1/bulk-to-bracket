@@ -383,7 +383,16 @@ function readCommanderPlan(commanderTexts, commanderColors = []) {
     if (/enchantment/.test(m)) fuel.push("enchantress");
     else if (/artifact/.test(m)) fuel.push("artifacts");
     else if (/instant|sorcery|noncreature/.test(m)) fuel.push("spellslinger");
+    // Historic is an artifact, a legendary or a Saga: the artifacts plan holds most of them (Jhoira, Teshar; 2026-12-24 Jhoira
+    // defaulted to Burn + Card Draw + Tokens).
+    else if (/historic/.test(m)) fuel.push("artifacts");
   }
+  // A commander that copies or rewards spells aimed at one creature (Ivy; Pearl-Ear's Aura spells; Colleen Wing, Mockingbird)
+  // runs on Auras and target pumps: the Auras plan holds both (Ivy's default was Spellslinger + Cantrips + Aggro, 2 Auras of 211 owned).
+  if (/spell that targets (?:only )?(?:a |an )?(?:single )?(?:other )?creature|whenever you cast an? [a-z ]*spell that targets/.test(own)) fuel.push("auras");
+  // "Whenever X and at least one other creature attack" (Sokka), "whenever you attack with three or more creatures" (Gallia):
+  // the payoff needs a wide attack, so the go-wide plan.
+  if (/whenever [^.]*and at least one other creature attack|whenever you attack with (?:two|three|four|five|six|x) or more creatures/.test(own)) payout.push("tokens");
   if (/whenever an? (?:nontoken )?enchantment (?:you control )?enters/.test(own)) fuel.push("enchantress");
   // A creature type the commander rewards is fuel too: an anthem ("other Dwarves you control get"), a trigger on it, a cost
   // cut. Only letting the type be cast (Hakoda: "cast Ally spells from the top") is not a reward: Seth 2026-12-10, Hakoda's

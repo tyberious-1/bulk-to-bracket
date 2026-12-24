@@ -237,6 +237,27 @@ runSuite("plans: commander plan read", {
   }
 });
 
+// Reader rules added 2026-12-24 (Ivy, Jhoira, Sokka).
+runSuite("plans: commander plan read, engines", {
+  "spells aimed at one creature read as the Auras plan (Ivy)": () => {
+    assertEqual(readCommanderPlan(["Flying\nWhenever a player casts a spell that targets only a single creature other than Ivy, Gleeful Spellthief, you may copy that spell. The copy targets Ivy."], ["G", "U"]).join(","), "auras");
+  },
+  "a historic cast trigger reads as artifacts (Jhoira)": () => {
+    assertEqual(readCommanderPlan(["Whenever you cast a historic spell, draw a card."], ["U", "R"]).join(","), "artifacts");
+  },
+  "a group attack trigger reads as the go-wide plan (Sokka)": () => {
+    assertEqual(readCommanderPlan(["Vigilance\nWhenever Sokka and at least one other creature attack, draw a card."], ["W", "U"]).join(","), "tokens");
+  },
+  "a plan that names the read theme beats one that reaches it through an alias (Voltron is an alias of auras)": () => {
+    const viaAlias = { themes: ["tokens", "aggro", "voltron"], owned: 11, light: false };
+    const named = { themes: ["auras", "clones", "mutate"], owned: 41, light: false };
+    assertEqual(applyCommanderPlanRead([viaAlias, named], ["auras"], new Map(), ["G", "U"])[0], named);
+  },
+  "a lone attack trigger is not go wide": () => {
+    assertEqual(readCommanderPlan(["Whenever Kotori attacks, draw a card."], ["W"]).length, 0);
+  }
+});
+
 // Commander plan from the text's own engines (2026-12-24): promote an offered plan that names one when EDHREC's first does not.
 const MELIRA_TEXT = "If you would get one or more poison counters, instead you get one poison counter and you can't get additional poison counters this turn.\nExile Melira: Choose another target creature or artifact. When it's put into a graveyard this turn, return that card to the battlefield under its owner's control.";
 runSuite("plans: text engine read", {
