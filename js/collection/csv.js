@@ -60,8 +60,13 @@ function getCollectionEntries(collectionData) {
 // are never counted; deck rows are owned but already built into a deck, so
 // whether to count them is the player's call (includeDecks, off by default).
 //
-// Rows keep their binder type so that choice can change without re-reading the
-// file.
+// The player also picks which binders count. "temp out" starts unticked: those
+// cards are out of the collection for now.
+//
+// Rows keep their binder name and type so those choices can change without
+// re-reading the file.
+const DEFAULT_OFF_BINDERS = ["temp out"];
+
 function parseCsvText(text) {
   const lines = String(text || "").split(/\r?\n/).filter(Boolean);
 
@@ -71,6 +76,7 @@ function parseCsvText(text) {
   const nameIndex = header.findIndex((h) => h === "name");
   const qtyIndex = header.findIndex((h) => h === "quantity");
   const typeIndex = header.findIndex((h) => h === "binder type");
+  const binderIndex = header.findIndex((h) => h === "binder name");
 
   if (nameIndex === -1 || qtyIndex === -1) {
     throw new Error("CSV must contain Name and Quantity columns.");
@@ -89,7 +95,8 @@ function parseCsvText(text) {
 
     // No column, or an unrecognised value, means a plain binder row.
     const type = typeIndex === -1 ? "binder" : String(cols[typeIndex] || "").trim().toLowerCase();
-    rows.push({ rawName, quantity, binderType: type === "deck" || type === "list" ? type : "binder" });
+    const binder = binderIndex === -1 ? "" : String(cols[binderIndex] || "").trim();
+    rows.push({ rawName, quantity, binder, binderType: type === "deck" || type === "list" ? type : "binder" });
   }
 
   return rows;
@@ -97,7 +104,9 @@ function parseCsvText(text) {
 
 function buildCollectionFromRows(rows, options = {}) {
   const includeDecks = options.includeDecks === true;
+  const offBinders = (options.offBinders || DEFAULT_OFF_BINDERS).map((name) => name.toLowerCase());
   const summary = { binder: 0, deck: 0, list: 0 };
+  const binders = new Map();
   const byNormalized = new Map();
   const firstSeenName = new Map();
 
@@ -105,6 +114,10 @@ function buildCollectionFromRows(rows, options = {}) {
     summary[row.binderType] += row.quantity;
     if (row.binderType === "list") continue;
     if (row.binderType === "deck" && !includeDecks) continue;
+    if (row.binderType === "binder" && row.binder) {
+      binders.set(row.binder, (binders.get(row.binder) || 0) + row.quantity);
+      if (offBinders.includes(row.binder.toLowerCase())) continue;
+    }
 
     const normalizedName = normalizeCardName(row.rawName);
     byNormalized.set(normalizedName, (byNormalized.get(normalizedName) || 0) + row.quantity);
@@ -133,10 +146,11 @@ function buildCollectionFromRows(rows, options = {}) {
     entries,
     originals: entries,
     uniqueRawNames: entries.map((entry) => entry.rawName),
-    // For the "count my decks" choice: the rows to rebuild from, and what the
+    // For the deck and binder choices: the rows to rebuild from, and what the
     // export held.
     sourceRows: rows,
-    binderSummary: summary,
+    binderSummary: { ...summary, binders: Array.from(binders, ([name, quantity]) => ({ name, quantity })) },
+    offBinders,
     includesDecks: includeDecks
   };
 }
