@@ -4,8 +4,14 @@
 // Depends on: cards.js, constants.js, deck.js, hover-preview.js, report.js,
 //   status.js, text.js
 
-function scryfallCardUrl(cardName) {
-  return `${SCRYFALL_CARD_SEARCH}${encodeURIComponent(`"${cardName}"`)}`;
+// The card's own page when the caller has it (deck entries do not carry it), else a search by exact name. That search also
+// returns a two-part card with this name on one half (Joined Researchers // Secret Rendezvous for Secret Rendezvous), so a
+// one-part name leaves two-part names out.
+function scryfallCardUrl(cardName, card) {
+  const page = String(card?.scryfallUrl || "");
+  if (page.startsWith("https://scryfall.com/")) return page;
+  const onePart = String(cardName).includes("//") ? "" : ' -name:"//"';
+  return `${SCRYFALL_CARD_SEARCH}${encodeURIComponent(`"${cardName}"${onePart}`)}`;
 }
 
 // Scryfall searches that list the commander(s) and every nonland pick, so the player
@@ -13,37 +19,46 @@ function scryfallCardUrl(cardName) {
 // is worth spot-checking. Scryfall cuts a query off near 1,000 characters, so a full deck
 // comes back as a few searches, each covering a share of the cards. Empty array when
 // there is nothing to show.
+//
+// A one-part card is searched with two-part names left out, because an exact name also matches either half of a two-part
+// card. Two-part picks are searched by front face; commanders stay plain since their name may be a front face alone.
 function scryfallDeckSearchUrls(deck, commanderNames) {
   if (!deck?.length) return [];
   const leaders = (Array.isArray(commanderNames) ? commanderNames : [commanderNames]).filter(Boolean);
-  const terms = [];
+  const plain = [];
+  const onePart = [];
   const seen = new Set();
-  const add = (name) => {
+  const add = (name, isLeader) => {
     const front = getPrimaryCardName(name);
     const key = normalizeCardName(front);
     if (!key || seen.has(key)) return;
     seen.add(key);
-    terms.push(`!"${front}"`);
+    (isLeader || String(name).includes("//") ? plain : onePart).push(`!"${front}"`);
   };
-  leaders.forEach(add);
+  leaders.forEach((name) => add(name, true));
   for (const item of mergeDeckCounts(deck)) {
     if (/\bland\b/.test(item.type)) continue;
-    add(item.name);
+    add(item.name, false);
   }
 
-  const separator = " or ";
+  const buildQuery = (group) => [
+    ...group.plain,
+    ...(group.onePart.length ? [`((${group.onePart.join(" or ")}) -name:"//")`] : [])
+  ].join(" or ");
   const queries = [];
-  let current = "";
-  for (const term of terms) {
-    const next = current ? current + separator + term : term;
-    if (current && next.length > SCRYFALL_QUERY_LIMIT) {
-      queries.push(current);
-      current = term;
-    } else {
-      current = next;
+  let group = { plain: [], onePart: [] };
+  for (const [kind, terms] of [["plain", plain], ["onePart", onePart]]) {
+    for (const term of terms) {
+      const next = { ...group, [kind]: [...group[kind], term] };
+      if (buildQuery(group) && buildQuery(next).length > SCRYFALL_QUERY_LIMIT) {
+        queries.push(buildQuery(group));
+        group = { plain: [], onePart: [], [kind]: [term] };
+      } else {
+        group = next;
+      }
     }
   }
-  if (current) queries.push(current);
+  if (buildQuery(group)) queries.push(buildQuery(group));
   return queries.map((query) => `${SCRYFALL_SEARCH_BASE}${encodeURIComponent(query)}&unique=cards&order=name`);
 }
 
