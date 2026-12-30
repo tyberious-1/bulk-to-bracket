@@ -89,7 +89,7 @@ function buildCardData(collection) {
       const roleEntry = bySupportRole.get(roleKey);
       roleEntry.count += entry.quantity;
       roleEntry.unique += 1;
-      roleEntry.cards.push({ name: entry.rawName, quantity: entry.quantity, imageUrl: getCardImageUrl(card) });
+      roleEntry.cards.push({ name: entry.rawName, quantity: entry.quantity, imageUrl: getCardImageUrl(card), scryfallUrl: card?.scryfallUrl });
     }
   }
 
@@ -381,7 +381,7 @@ function renderCardsList(entries) {
   allCards.sort((a, b) => a.name.localeCompare(b.name));
 
   allCards.forEach(card => {
-    const link = renderPreviewCardLink(card.name, scryfallCardUrl(card.name), card.imageUrl);
+    const link = renderPreviewCardLink(card.name, scryfallCardUrl(card.name, card), card.imageUrl);
     html += `<li>${link}${card.quantity > 1 ? ` ×${card.quantity}` : ''}</li>`;
   });
   html += '</ul>';
