@@ -51,6 +51,19 @@ function setMachineBuildEnabled(enabled) {
   machineBuildEnabled = Boolean(enabled);
 }
 
+// Support sliders: how many more or fewer ramp, draw, removal and wipe cards the player wants than the normal number.
+// 0 is the middle. Like the build-mode switches, they hold for the session and reset on reload.
+const supportAdjust = { ramp: 0, draw: 0, removal: 0, wipe: 0 };
+
+function getSupportAdjust() {
+  return { ...supportAdjust };
+}
+
+function setSupportAdjust(role, value) {
+  if (!(role in supportAdjust)) return;
+  supportAdjust[role] = Math.max(-SUPPORT_ADJUST_MAX, Math.min(SUPPORT_ADJUST_MAX, Math.round(Number(value) || 0)));
+}
+
 // Deck colors picked for a hybrid commander (getHybridColorOptions), as { key: "<commander names joined by |>", colors }.
 // Kept only while the same commander(s) are built; null means the full color identity.
 let deckColorChoice = null;

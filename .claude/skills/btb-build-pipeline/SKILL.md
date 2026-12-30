@@ -118,6 +118,10 @@ fall back to the old count over the first 80 pool cards (which ignores the comma
 table gets a tribal alias in `getThemeAliases`. `main.js` starts a build on `pickDefaultPlanFocus(planOptions)` (the first plan not "light") unless a focus is already set.
 Do not add center-linked cards to `addEngineCandidates`: tried, it cost Fynn cheap carriers (a test records it). Spec: `dev/docs/superpowers/specs/2026-11-17-owned-plan-cards-shelob-sethron.md`.
 
+**Support sliders (2026-12-30).** `getSupportTargets` (`js/utils/deck-stats.js`) gives the ramp/draw/removal/wipe targets: the defaults, then Curve First,
+then the player's sliders (`modePrefs.supportAdjust`, -5 to +5, from `state.js`). The builder and the report both read it. Every step and the report count
+every job a card does (`roles`), not only its main job. A low slider is a target, not a wall: theme cards that also do the job still go in.
+
 ### Build modes
 
 Four independent toggles in `main.js`/`state.js`/`dom.js` fold into a single

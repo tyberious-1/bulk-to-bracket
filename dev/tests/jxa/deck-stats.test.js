@@ -29,5 +29,22 @@ runSuite("deck-stats", {
     const result = applyCurveFirstRoleTargets(targets, { curveFirst: true });
     assertEqual(result.ramp, 2);
     assertEqual(result.wipe, 0);
+  },
+
+  "getSupportTargets: sliders in the middle leave the targets alone": function () {
+    const result = getSupportTargets({ ramp: 11, draw: 12, removal: 9, wipe: 2 }, { supportAdjust: { ramp: 0, draw: 0, removal: 0, wipe: 0 } });
+    assertEqual(JSON.stringify(result), JSON.stringify({ ramp: 11, draw: 12, removal: 9, wipe: 2 }));
+    assertEqual(JSON.stringify(getSupportTargets(null, {})), JSON.stringify(normalizeRoleTargets(null)));
+  },
+
+  "getSupportTargets: a slider moves its own target and stops at zero": function () {
+    const result = getSupportTargets({ ramp: 11, draw: 12, removal: 9, wipe: 2 }, { supportAdjust: { ramp: -5, draw: 5, removal: 0, wipe: -5 } });
+    assertEqual(JSON.stringify(result), JSON.stringify({ ramp: 6, draw: 17, removal: 9, wipe: 0 }));
+  },
+
+  "getSupportTargets: sliders apply on top of Curve First": function () {
+    const result = getSupportTargets({ ramp: 10, draw: 10, removal: 8, wipe: 3 }, { curveFirst: true, supportAdjust: { ramp: 2 } });
+    assertEqual(result.ramp, 6);
+    assertEqual(result.draw, 14);
   }
 });

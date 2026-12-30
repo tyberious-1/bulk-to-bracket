@@ -1343,6 +1343,36 @@ button:disabled {
 }
 
 /* Support package breakdown */
+.support-sliders {
+  margin-top: 16px;
+}
+
+.support-slider-heading {
+  margin: 0 0 8px;
+}
+
+.support-slider {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) 4.5em;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.support-slider input {
+  width: 100%;
+  margin: 0;
+}
+
+.support-slider-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.support-slider-room {
+  margin: 8px 0 12px;
+}
+
 .support-grid {
   display: grid;
   gap: 8px;

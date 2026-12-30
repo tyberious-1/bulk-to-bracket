@@ -44,7 +44,7 @@ function makeSeedCandidate(card, score) {
   return { name: card.name, score, type: card.type, cmc: card.cmc, colors: card.colors };
 }
 
-function buildFixture(minimalBuild, funPicks = [], extraOwned = []) {
+function buildFixture(minimalBuild, funPicks = [], extraOwned = [], supportAdjust = null) {
   const commanderCard = makeCard(TEST_COMMANDER_NAME, "legendary creature — treefolk", "", 4, ["G"]);
   const ownedCards = [TEST_RAMP_CARD, TEST_DRAW_CARD, TEST_REMOVAL_CARD, TEST_WIPE_CARD, ...TEST_FILLER_CARDS, ...extraOwned];
 
@@ -62,6 +62,7 @@ function buildFixture(minimalBuild, funPicks = [], extraOwned = []) {
   const commanderThemes = [];
   const strategyProfile = getCommanderStrategyProfile(TEST_COMMANDER_NAME, commanderThemes, ["G"]);
   const modePrefs = getModePreferences(minimalBuild ? "minimal" : "", strategyProfile);
+  modePrefs.supportAdjust = supportAdjust;
   const roleTargets = { ramp: 1, draw: 1, removal: 1, wipe: 1 };
 
   return buildDeckFromScoredPool(
@@ -590,6 +591,16 @@ runSuite("deck", {
     for (let i = 0; i < 8; i += 1) extras.push(makeCard("Test Fun " + i, "creature — bear", "", 3, ["G"]));
     const finalDeck = buildFixture(false, extras.map((c) => c.name), extras);
     assertEqual(finalDeck.filter((c) => c.source === "fun-pick").length, FUN_PICK_MAX);
+  },
+
+  "buildDeckFromScoredPool: the support sliders change how many cards a job gets": function () {
+    const wipes = [];
+    for (let i = 0; i < 12; i += 1) wipes.push(makeCard("Test Extra Wipe " + i, "sorcery", "destroy all creatures.", 4, ["G"]));
+    // Minimal Build stops at the support package, so the count is the target itself.
+    const count = (adjust) => buildFixture(true, [], wipes, adjust).filter((c) => (c.roles || []).includes("wipe")).length;
+    assertEqual(count(null), 1);
+    assertEqual(count({ wipe: 5 }), 6);
+    assertEqual(count({ wipe: -5 }), 0);
   },
 
   "buildDeckFromScoredPool: Minimal Build skips fun picks": function () {

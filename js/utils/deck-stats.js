@@ -75,6 +75,21 @@ function applyCurveFirstRoleTargets(targets, modePrefs) {
   };
 }
 
+// How far a support slider moves a job's target from its normal number, either way.
+const SUPPORT_ADJUST_MAX = 5;
+
+// The support targets a build aims for: the commander's defaults, then Curve First, then the player's sliders
+// (modePrefs.supportAdjust, 0 in the middle). The builder and the report both read this, so the page never judges a
+// deck against a number it was not built for. A target of 0 is a real answer: do not pass the result through
+// normalizeRoleTargets again.
+function getSupportTargets(edhrecRoleTargets, modePrefs) {
+  const targets = applyCurveFirstRoleTargets(normalizeRoleTargets(edhrecRoleTargets), modePrefs);
+  const adjust = modePrefs?.supportAdjust || {};
+  return Object.fromEntries(
+    Object.entries(targets).map(([role, target]) => [role, Math.max(0, target + (Number(adjust[role]) || 0))])
+  );
+}
+
 // Two readings of the same deck.
 //
 // `primary` is the role the builder assigned each card, one apiece, so the four
