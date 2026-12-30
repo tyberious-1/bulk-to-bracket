@@ -227,7 +227,7 @@ function updateSupportSliderText(wrap, moved) {
   const nonland = Number(wrap.dataset.nonland);
   wrap.querySelector(".support-slider-room").textContent = moved
     ? `Asking for ${asked} support cards out of about ${nonland} nonland cards.`
-    : `This deck: ${wrap.dataset.themeOnly} of ${nonland} nonland cards are there only for the theme; the rest do a support job, and some do both.`;
+    : `This deck: ${wrap.dataset.themeOnly} of ${nonland} nonland cards do no support job: they are there for the theme or because they are popular with this commander. The rest do a support job, and some do both.`;
 }
 
 function bindSupportSliders(onChange) {
