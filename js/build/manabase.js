@@ -325,7 +325,7 @@ function estimateLandCount(candidatePool, commanderColors, roleTargets, modePref
   }
   const pipIntensity = sample.length ? totalPips / sample.length : 0;
 
-  const rampTarget = Number(roleTargets?.ramp) || 10;
+  const rampTarget = Number(roleTargets?.ramp ?? 10);
   const baseline = recommendLandCount(commanderColors);
   // Curve First caps ramp low on purpose (applyCurveFirstRoleTargets) and
   // leans on a cheap curve instead, so a low ramp target there isn't a

@@ -140,22 +140,22 @@ const SUPPORT_ROLE_LABELS = {
 
 // Two numbers per row: the cards whose main job this is, and -- where they
 // differ -- how many contribute to it at all, counting cards that do two jobs.
-function displaySupportPackage(deck, edhrecRoleTargets) {
+// targets: what this build aimed for (getSupportTargets), sliders included.
+function displaySupportPackage(deck, targets) {
   const el = document.getElementById("supportPackage");
   if (!el) return;
 
   const counts = getSupportPackageCounts(deck);
-  const targets = normalizeRoleTargets(edhrecRoleTargets);
 
   el.innerHTML = `
     <div class="info-card fade-up">
       <div class="info-card-title">Support Package</div>
-      <div class="info-card-copy">How many cards do each job, against what EDHREC's decks average.</div>
+      <div class="info-card-copy">How many cards do each job, against what this build aimed for. A card that does two jobs counts for both.</div>
       <div class="support-grid">
         ${Object.keys(SUPPORT_ROLE_LABELS).map((role) => {
           const { primary, total } = counts[role];
           const target = targets[role];
-          const short = primary < target;
+          const short = total < target;
           const cards = getCardsForRole(deck, role);
           return `
             <details class="support-row">
@@ -163,9 +163,9 @@ function displaySupportPackage(deck, edhrecRoleTargets) {
                 <span class="support-arrow">▼</span>
                 <span class="support-label">${escapeHtml(SUPPORT_ROLE_LABELS[role])}</span>
                 <span class="support-counts">
-                  <strong class="${short ? "support-short" : ""}">${primary}</strong>
+                  <strong class="${short ? "support-short" : ""}">${total}</strong>
                   <span class="support-target">of ${target}</span>
-                  ${total > primary ? `<span class="support-secondary">${total} incl. secondary</span>` : ""}
+                  ${total > primary ? `<span class="support-secondary">${primary} as main job</span>` : ""}
                 </span>
               </summary>
               <div class="support-cardlist">
@@ -179,6 +179,76 @@ function displaySupportPackage(deck, edhrecRoleTargets) {
       </div>
     </div>
   `;
+}
+
+// The sliders in the Build Mode panel. baseTargets: the numbers with every slider in the middle.
+function renderSupportSliders(baseTargets, deck) {
+  const wrap = document.getElementById("supportSliders");
+  if (!wrap) return;
+  const adjust = getSupportAdjust();
+  const nonland = (deck || []).filter((card) => card.role !== "land");
+
+  // Built once and updated after that, so a rebuild does not take the slider out from under a finger or the keyboard.
+  if (!wrap.querySelector("input")) {
+    wrap.innerHTML = `
+      <h3 class="support-slider-heading">Support cards</h3>
+      ${Object.keys(SUPPORT_ROLE_LABELS).map((role) => `
+        <label class="support-slider">
+          <span class="support-slider-label">${escapeHtml(SUPPORT_ROLE_LABELS[role])}</span>
+          <input type="range" step="1" data-support-role="${role}" />
+          <output class="support-slider-value"></output>
+        </label>`).join("")}
+      <p class="support-slider-room"></p>
+      <button type="button" class="mode-toggle-btn" data-support-reset>Back to normal</button>`;
+  }
+  for (const input of wrap.querySelectorAll("[data-support-role]")) {
+    const base = baseTargets[input.dataset.supportRole];
+    input.dataset.base = base;
+    input.min = -Math.min(SUPPORT_ADJUST_MAX, base);
+    input.max = SUPPORT_ADJUST_MAX;
+    input.value = adjust[input.dataset.supportRole];
+  }
+  wrap.dataset.nonland = nonland.length;
+  wrap.dataset.themeOnly = nonland.filter((card) => !(card.roles || []).length).length;
+  updateSupportSliderText(wrap, false);
+}
+
+// moved: the player is dragging, so the deck on screen no longer matches the sliders.
+function updateSupportSliderText(wrap, moved) {
+  let asked = 0;
+  for (const input of wrap.querySelectorAll("[data-support-role]")) {
+    const value = Number(input.value);
+    const target = Number(input.dataset.base) + value;
+    asked += target;
+    const text = value ? `${target} (${value > 0 ? "+" : ""}${value})` : `${target}`;
+    input.closest(".support-slider").querySelector("output").textContent = text;
+    input.setAttribute("aria-valuetext", `${target} cards`);
+  }
+  const nonland = Number(wrap.dataset.nonland);
+  wrap.querySelector(".support-slider-room").textContent = moved
+    ? `Asking for ${asked} support cards out of about ${nonland} nonland cards.`
+    : `This deck: ${wrap.dataset.themeOnly} of ${nonland} nonland cards are there only for the theme; the rest do a support job, and some do both.`;
+}
+
+function bindSupportSliders(onChange) {
+  const wrap = document.getElementById("supportSliders");
+  if (!wrap) return;
+  wrap.addEventListener("input", () => updateSupportSliderText(wrap, true));
+  wrap.addEventListener("change", (event) => {
+    const role = event.target.dataset.supportRole;
+    if (!role) return;
+    setSupportAdjust(role, event.target.value);
+    onChange();
+  });
+  wrap.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-support-reset]")) return;
+    for (const input of wrap.querySelectorAll("[data-support-role]")) {
+      setSupportAdjust(input.dataset.supportRole, 0);
+      input.value = 0;
+    }
+    updateSupportSliderText(wrap, true);
+    onChange();
+  });
 }
 
 function displayBuildBreakdown(deck, engineNote, eventNote = null) {

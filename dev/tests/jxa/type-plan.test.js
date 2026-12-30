@@ -153,6 +153,20 @@ runSuite("type-plan", {
     assertEqual(counts.ramp, 1);
     assertEqual(counts.synergy, 2);
   },
+  "getRoleCounts: a card that does two jobs counts for both": function () {
+    const counts = getRoleCounts([
+      { role: "removal", roles: ["removal", "draw"] },
+      { role: "draw", roles: ["draw"] },
+      { role: "synergy", roles: [] }
+    ]);
+    assertEqual(counts.draw, 2);
+    assertEqual(counts.removal, 1);
+    assertEqual(counts.synergy, 1);
+  },
+  "adjustCurveShares: a ramp target of zero is not read as the default": function () {
+    const none = adjustCurveShares(DEFAULT_CURVE_SHARES, { ramp: 0 }, {});
+    assertTrue(none[2] > DEFAULT_CURVE_SHARES[2], "no ramp should mean a lower curve");
+  },
   "chooseBestFlexibleCard: prefers a card whose role is short over one whose type is short": function () {
     const plan = {
       roleBuckets: { ramp: { target: 10, min: 8, max: 12 }, draw: { target: 10, min: 8, max: 12 }, removal: { target: 8, min: 6, max: 10 }, wipe: { target: 3, min: 1, max: 5 }, synergy: { target: 2, min: 0, max: 5 } },

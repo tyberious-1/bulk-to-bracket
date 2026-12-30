@@ -346,6 +346,24 @@ async function toggleMachineBuild() {
   await runRegeneration();
 }
 
+// One rebuild at a time: a slider moved during a rebuild is picked up by one more rebuild after it.
+let supportRebuildRunning = false;
+let supportRebuildWanted = false;
+async function rebuildForSupportSliders() {
+  if (!currentRunContext) return;
+  supportRebuildWanted = true;
+  if (supportRebuildRunning) return;
+  supportRebuildRunning = true;
+  try {
+    while (supportRebuildWanted) {
+      supportRebuildWanted = false;
+      await runRegeneration();
+    }
+  } finally {
+    supportRebuildRunning = false;
+  }
+}
+
 async function performBuildFromContext() {
   const { commanders } = currentRunContext || {};
   setCommanderCastBlock(commanders ? readCommanderCastBlock([commanders.primary?.text, commanders.partner?.text], commanders.names) : null);
@@ -377,6 +395,7 @@ async function performBuildFromContextInner() {
   );
 
   const modePrefs = getModePreferences(getCurrentBuildMode(), strategyProfile);
+  modePrefs.supportAdjust = getSupportAdjust();
   modePrefs.planSignature = getActivePlanSignature(modePrefs.themeFocus, currentRunContext?.planOptions);
   modePrefs.engineNeeds = applyEventSwitch(parseCommanderNeeds([commanders.primary?.text, commanders.partner?.text]), modePrefs);
   attachSharedTerms(modePrefs.engineNeeds, [commanders.primary?.text, commanders.partner?.text], allOwnedCardData, modePrefs);
@@ -623,7 +642,8 @@ async function performBuildFromContextInner() {
     engineItems.length ? { label: describeEngineNeeds(modePrefs.engineNeeds), items: engineItems } : null,
     describeEventProducers(sanitizedFinalDeck, allOwnedCardData, modePrefs.engineNeeds)
   );
-  displaySupportPackage(sanitizedFinalDeck, roleTargets);
+  displaySupportPackage(sanitizedFinalDeck, getSupportTargets(roleTargets, modePrefs));
+  renderSupportSliders(getSupportTargets(roleTargets, { ...modePrefs, supportAdjust: null }), sanitizedFinalDeck);
   displayMinimalBuildHint(fallbackGenericRatio, modePrefs.minimalBuild);
   displayWarnings(warnings);
   displayMoxfieldExport(sanitizedFinalDeck, commanders.names, commanderThemes, strategyProfile, commanders.colors);
@@ -828,6 +848,7 @@ if (machineBuildToggle) {
   });
 }
 
+bindSupportSliders(rebuildForSupportSliders);
 bindPreviewHoverImages();
 bindCommandersTab();
 bindThemeTab();

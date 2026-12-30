@@ -134,7 +134,7 @@ const DEFAULT_CURVE_SHARES = { 1: 0.12, 2: 0.30, 3: 0.20, 4: 0.14, 5: 0.10, 6: 0
 // strategy wants a low, wide curve. Bounded (+/-0.02 to +/-0.05 of total
 // share) so this stays a nudge, not a new curve model.
 function adjustCurveShares(shares, roleTargets, strategyProfile) {
-  const rampTarget = Number(roleTargets?.ramp) || 10;
+  const rampTarget = Number(roleTargets?.ramp ?? 10);
   const rampShift = Math.max(-0.02, Math.min(0.05, (rampTarget - 10) * 0.01));
   const lowCurveFlag = Boolean(
     strategyProfile?.wantsGoWide || strategyProfile?.wantsTribal || strategyProfile?.wantsCantrips
@@ -367,12 +367,15 @@ function clearsTypeTargetFloor(card, source, deck, ratio = TYPE_TARGET_FLOOR_RAT
   return (Number(card.score) || 0) >= ratio * average;
 }
 
+// Every job a card does counts, the same as the support phase (deck.js getDeckRoleCounts) and the report: counting only
+// the main job here made this fill see a shortage the support phase had already met and add more of it.
 function getRoleCounts(deck) {
+  const does = (role) => deck.filter((card) => (card.roles ? card.roles.includes(role) : card.role === role)).length;
   return {
-    ramp: deck.filter((card) => card.role === "ramp").length,
-    draw: deck.filter((card) => card.role === "draw").length,
-    removal: deck.filter((card) => card.role === "removal").length,
-    wipe: deck.filter((card) => card.role === "wipe").length,
+    ramp: does("ramp"),
+    draw: does("draw"),
+    removal: does("removal"),
+    wipe: does("wipe"),
     synergy: deck.filter((card) => card.role === "synergy").length
   };
 }
