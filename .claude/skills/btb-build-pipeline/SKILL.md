@@ -80,7 +80,8 @@ strong link into the commander's center, `centerWeight` 14+, replace the lowest-
 card with a center bonus under `CENTER_LINK_KEEP`; never a fun pick, equipment or a card a
 support role still needs; a victim with no link at all is replaced even if it outscores the
 candidate, because scores from different sources are not on one scale: a Dinosaur theme card
-beat a power-6 card with an 18-point link; a weakly linked victim must lose on score). Phase 1b
+beat a power-6 card with an 18-point link; a weakly linked victim must lose on score; **changed 2026-12-30**: every swap now needs the new
+card to be on the picked theme and to score higher, `centerUpgradeWins`). Phase 1b
 exists because Phase 2 asks the theme tier first and stops at the first tier
 that returns any card: a creature-rich theme tier never let the generic tier's
 spells in (Kaza, Roil Chaser built 36 creatures against EDHREC's 24). Phase 1b

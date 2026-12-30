@@ -592,6 +592,13 @@ runSuite("deck", {
     assertEqual(finalDeck.filter((c) => c.source === "fun-pick").length, FUN_PICK_MAX);
   },
 
+  "centerUpgradeWins: a strong link to the commander is not enough without the theme and the score": function () {
+    const victim = { name: "In deck", score: 40, centerWeight: 0 };
+    assertTrue(centerUpgradeWins({ score: 41 }, true, victim), "on theme and better: swap");
+    assertTrue(!centerUpgradeWins({ score: 41 }, false, victim), "off theme: no swap");
+    assertTrue(!centerUpgradeWins({ score: 40 }, true, victim), "no better: no swap");
+  },
+
   "buildDeckFromScoredPool: Minimal Build skips fun picks": function () {
     const odd = makeCard("Test Odd Favourite", "creature — squid", "", 7, ["G"]);
     const finalDeck = buildFixture(true, ["Test Odd Favourite"], [odd]);
