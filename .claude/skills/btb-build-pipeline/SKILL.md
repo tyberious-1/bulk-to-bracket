@@ -66,6 +66,11 @@ Skipped on this path: Phases -1 to 4 and 6. A change to them does not reach a de
 - **Seth's rule (2026-12-16), not built yet:** every theme or typal offered must match a card tag from a trusted source, Scryfall
   first, then EDHREC. Scryfall's bulk file `oracle_tags` holds them all.
 
+**One score, and a clicked theme's own cards (2026-12-30).** `scoreCard` is gone: since 2026-11-25 its number was overwritten in `buildDeckFromScoredPool`
+before anything read it. A clicked theme that is not an offered plan now boosts the cards that set its EDHREC page apart
+(`getThemeSignatures`, `getActivePlanSignature` in `plans.js`), the same boost offered plans had. Only themes whose page was loaded have
+one: about 6 of the 60 themes offered per commander.
+
 ## The older phase builder (Machine Build off, or Minimal Build)
 
 It differs from a default build by about 34 of 60 cards. Phase 5, ties and role reading below also apply to the default path.
@@ -117,11 +122,6 @@ creature types, keywords and non-thin terms, kept when the collection owns 5+ ma
 fall back to the old count over the first 80 pool cards (which ignores the commander: Shelob and Sethron both got "human tribal"). A creature type outside the fixed tribal
 table gets a tribal alias in `getThemeAliases`. `main.js` starts a build on `pickDefaultPlanFocus(planOptions)` (the first plan not "light") unless a focus is already set.
 Do not add center-linked cards to `addEngineCandidates`: tried, it cost Fynn cheap carriers (a test records it). Spec: `dev/docs/superpowers/specs/2026-11-17-owned-plan-cards-shelob-sethron.md`.
-
-**One score, and a clicked theme's own cards (2026-12-30).** `scoreCard` is gone: since 2026-11-25 its number was overwritten in `buildDeckFromScoredPool`
-before anything read it. A clicked theme that is not an offered plan now boosts the cards that set its EDHREC page apart
-(`getThemeSignatures`, `getActivePlanSignature` in `plans.js`), the same boost offered plans had. Only themes whose page was loaded have
-one: about 6 of the 60 themes offered per commander.
 
 ### Build modes
 
