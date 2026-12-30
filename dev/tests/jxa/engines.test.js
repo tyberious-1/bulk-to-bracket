@@ -406,18 +406,14 @@ runSuite("engines", {
     assertEqual(getEngineBonus(spell, needs), 0);
     assertEqual(getEngineBonus(land, needs), 0);
   },
-  "scoreCard and scoreFallbackCard: an engine enabler scores higher than with no active need": function () {
+  "scoreFallbackCard: an engine enabler scores higher than with no active need": function () {
     const card = { name: "Outlet", type: "artifact", text: "{1}, discard a card: draw a card.", cmc: 2, colors: [] };
     const profile = getCommanderStrategyProfile("Test Commander", [], []);
     const base = getModePreferences("", profile);
-    const edhrec = { synergy: 0, decks: 0, potential_decks: 0, label: "Collection Fallback", labels: ["Collection Fallback"] };
     const needs = { payloadType: "vehicle", graveyard: true, devotionColors: [] };
     const off = scoreFallbackCard(card, [], profile, [], Object.assign({}, base));
     const on = scoreFallbackCard(card, [], profile, [], Object.assign({}, base, { engineNeeds: needs }));
     assertTrue(on > off, "bonus must reach the fallback score outside theme focus");
-    const offCard = scoreCard(card, edhrec, [], profile, [], Object.assign({}, base));
-    const onCard = scoreCard(card, edhrec, [], profile, [], Object.assign({}, base, { engineNeeds: needs }));
-    assertTrue(onCard > offCard, "bonus must reach the EDHREC score outside theme focus");
   },
   "addEngineCandidates: adds enabler cards to the theme tier, skips lands and illegal colors": function () {
     const needs = { payloadType: "vehicle", graveyard: true, devotionColors: [] };

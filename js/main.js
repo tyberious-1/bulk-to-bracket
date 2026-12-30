@@ -246,6 +246,7 @@ async function generateDeck() {
       typeAverages: edhrecData?.typeAverages || null,
       roleTargets: edhrecData?.roleTargets || null,
       themeCardLists: edhrecData?.themeCardLists || {},
+      themeSignatures: getThemeSignatures(edhrecData?.themeCardStats, edhrecData?.coreCards),
       planOptions
     };
 
@@ -395,7 +396,7 @@ async function performBuildFromContextInner() {
   );
 
   const modePrefs = getModePreferences(getCurrentBuildMode(), strategyProfile);
-  modePrefs.planSignature = getActivePlanSignature(modePrefs.themeFocus, currentRunContext?.planOptions);
+  modePrefs.planSignature = getActivePlanSignature(modePrefs.themeFocus, currentRunContext?.planOptions, currentRunContext?.themeSignatures);
   modePrefs.engineNeeds = applyEventSwitch(parseCommanderNeeds([commanders.primary?.text, commanders.partner?.text]), modePrefs);
   attachSharedTerms(modePrefs.engineNeeds, [commanders.primary?.text, commanders.partner?.text], allOwnedCardData, modePrefs);
   modePrefs.supportAdjust = getSupportAdjust();
@@ -421,7 +422,7 @@ async function performBuildFromContextInner() {
   // fallback pool is only reached once it runs dry), so a card that never
   // gets scored here never gets picked no matter how large its theme bonus
   // would be. Widen the pool to the full collection for theme matches only
-  // when a theme is actually focused, so the bonus in scoreCard has cards to
+  // when a theme is actually focused, so the theme bonus has cards to
   // apply to.
   if (modePrefs.themeFocus) {
     const alreadyIncluded = new Set(ownedCandidates.map((c) => normalizeCardName(c.name)));
@@ -511,26 +512,11 @@ async function performBuildFromContextInner() {
       continue;
     }
 
-    const referenceBonus = getEdhrecReferenceBonus(edhrecCard, modePrefs);
-    if (modePrefs.themeFocus && referenceBonus <= -16) {
-      maybeUpdateScoringProgress(processed, totalToScore);
-      continue;
-    }
-
     const role = detectRole(card, isTribalDeck);
-    const score = scoreCard(
-      card,
-      edhrecCard,
-      commanderThemes,
-      strategyProfile,
-      commanders.colors,
-      modePrefs
-    );
-
+    // No score here: buildDeckFromScoredPool scores both pools on one scale.
     scoredNonlands.push({
       name: card.name,
       role,
-      score,
       type: getCardType(card),
       cmc: card.cmc,
       colors: card.colors,

@@ -728,7 +728,7 @@ function countDevotionPips(card, colorLetter) {
   return pips;
 }
 
-// Initial weights, in the same point scale as scoreCard's theme bonuses (a
+// Initial weights, in the same point scale as scoreFallbackCard's theme bonuses (a
 // plan signature card gets 20-40). Tuned against the baseline in the
 // measurement pass. Repeatable discard and direct self-mill rank first for
 // graveyard engines, then recursion, then payload, then surveil (slow but

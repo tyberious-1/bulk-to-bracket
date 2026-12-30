@@ -123,7 +123,6 @@ async function buildForCommander(key, mode) {
     scoredNonlands.push({
       name: card.name,
       role: detectRole(card, isActiveBuildTribal(strategyProfile, modePrefs)),
-      score: scoreCard(card, edhrecCard, commanderThemes, strategyProfile, commanders.colors, modePrefs),
       type: getCardType(card),
       cmc: card.cmc,
       colors: card.colors,

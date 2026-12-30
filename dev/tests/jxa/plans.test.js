@@ -284,3 +284,36 @@ runSuite("plans: text engine read", {
     assertEqual(applyTextEngineRead(plans, ["Vigilance\nWhenever Sokka and at least one other creature attack, draw a card."], new Map(), ["W"])[0], plans[0]);
   }
 });
+
+// A theme page as getEDHREC hands it over: entries with deck counts. "Staple" is on the commander's main page at the same
+// rate, so only "Theme Card" sets the theme apart.
+const THEME_PAGE = [
+  { name: "Theme Card", decks: 60, potentialDecks: 100, synergy: 0.4, label: "Creatures" },
+  { name: "Staple", decks: 90, potentialDecks: 100, synergy: 0, label: "Creatures" }
+];
+const OTHER_PAGE = [{ name: "Other Card", decks: 50, potentialDecks: 100, synergy: 0.3, label: "Creatures" }];
+const MAIN_PAGE = [{ name: "Staple", decks: 900, potentialDecks: 1000, synergy: 0, label: "Top Cards" }];
+
+runSuite("plans: clicked theme signature", {
+  "a clicked theme uses the cards that set its EDHREC page apart, not the staples": function () {
+    // Three better-played themes keep "sagas" out of the dominant-theme rule.
+    const big = (n) => [{ name: "Big " + n, decks: 900, potentialDecks: 1000, synergy: 0.3, label: "Creatures" }];
+    const signatures = getThemeSignatures({ sagas: THEME_PAGE, a: big(1), b: big(2), c: big(3) }, MAIN_PAGE);
+    const active = getActivePlanSignature("sagas", [], signatures);
+    assertTrue(active.has(normalizeCardName("Theme Card")), "theme card is boosted");
+    assertTrue(!active.has(normalizeCardName("Staple")), "staple is not");
+  },
+  "a combined focus uses every theme that has a page": function () {
+    const signatures = getThemeSignatures({ sagas: THEME_PAGE, wheels: OTHER_PAGE }, MAIN_PAGE);
+    const active = getActivePlanSignature("sagas~wheels~nothing", [], signatures);
+    assertTrue(active.has(normalizeCardName("Theme Card")) && active.has(normalizeCardName("Other Card")), "both themes");
+  },
+  "an offered plan keeps its own list, and a theme with no page adds nothing": function () {
+    const signatures = getThemeSignatures({ sagas: THEME_PAGE }, MAIN_PAGE);
+    const plan = { themes: ["sagas"], signature: [["Plan Card", 0.5]] };
+    const active = getActivePlanSignature(planFocusMode(plan), [plan], signatures);
+    assertEqual(Array.from(active.keys()).join(), normalizeCardName("Plan Card"));
+    assertEqual(getActivePlanSignature("dragons", [], signatures).size, 0);
+    assertEqual(getActivePlanSignature("", [], signatures).size, 0);
+  }
+});
