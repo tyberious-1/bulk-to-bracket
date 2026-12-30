@@ -41,6 +41,18 @@ cut before that commit still has `MACHINE_BUILD_DEFAULT = true` in `js/state.js`
 | a rules question (stack, triggers, timing) | `.claude/skills/btb-mtg-rules/SKILL.md` |
 | writing ANY new tool or reader (log, goldfish, deck) | `dev/tools/TOOLS.md` first (one line per tool; regenerate with `node dev/tools/tools_index.js`) |
 
+## Skills are required, not optional
+
+- Before explaining how the builder works, editing, measuring or judging, load EVERY `btb-*` skill whose "Use when" line
+  matches the task, not just the main one. Builder work that also runs tests or measures decks needs `btb-build-pipeline`
+  AND `btb-testing-harness`. Changes to commander reading add `btb-center-reader`. Judging a card, pick or deck always
+  adds `btb-deck-thinking`.
+- Skip skills only for quick side questions (for example "which branch am I on?") that touch no code, build or deck.
+  When unsure, load the skill.
+- End every report on code, builds or decks with one line: `Skills used: <names>`. If a matching skill was not loaded,
+  say which one and load it before calling the work done.
+- If you notice mid-task that you skipped a matching skill, stop, load it, and re-check the work done so far against it.
+
 ## Autonomy in this repo
 
 This directory is a local, static hobby app with no ripple effects, so agents get more freedom
