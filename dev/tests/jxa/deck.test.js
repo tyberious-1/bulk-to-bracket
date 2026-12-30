@@ -541,6 +541,13 @@ runSuite("deck", {
     );
   },
 
+  "centerUpgradeWins: a strong link to the commander is not enough without the theme and the score": function () {
+    const victim = { name: "In deck", score: 40, centerWeight: 0 };
+    assertTrue(centerUpgradeWins({ score: 41 }, true, victim), "on theme and better: swap");
+    assertTrue(!centerUpgradeWins({ score: 41 }, false, victim), "off theme: no swap");
+    assertTrue(!centerUpgradeWins({ score: 40 }, true, victim), "no better: no swap");
+  },
+
   "buildDeckFromScoredPool: minimal build stops well short of deckSize": function () {
     const finalDeck = buildFixture(true);
     assertTrue(finalDeck.length < 60, "expected a short list, got " + finalDeck.length + " cards");
@@ -590,13 +597,6 @@ runSuite("deck", {
     for (let i = 0; i < 8; i += 1) extras.push(makeCard("Test Fun " + i, "creature — bear", "", 3, ["G"]));
     const finalDeck = buildFixture(false, extras.map((c) => c.name), extras);
     assertEqual(finalDeck.filter((c) => c.source === "fun-pick").length, FUN_PICK_MAX);
-  },
-
-  "centerUpgradeWins: a strong link to the commander is not enough without the theme and the score": function () {
-    const victim = { name: "In deck", score: 40, centerWeight: 0 };
-    assertTrue(centerUpgradeWins({ score: 41 }, true, victim), "on theme and better: swap");
-    assertTrue(!centerUpgradeWins({ score: 41 }, false, victim), "off theme: no swap");
-    assertTrue(!centerUpgradeWins({ score: 40 }, true, victim), "no better: no swap");
   },
 
   "buildDeckFromScoredPool: Minimal Build skips fun picks": function () {
