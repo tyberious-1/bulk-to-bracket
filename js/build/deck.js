@@ -202,6 +202,14 @@ function isPlanCard(card) {
   return Boolean(card && (card.themeMatch || card.planTagged || Number(card.centerWeight || 0) >= CENTER_LINK_KEEP));
 }
 
+// Phase 5 swap rule (2026-12-30, Seth: fitting the commander and fitting the deck should be the same thing). The link to the
+// commander is already in the score (getEngineBonus includes getCenterBonus), so on its own it must not win a slot a second
+// time: the new card has to be on the deck's theme and score higher. Before, a card with no link was replaced whatever it
+// scored; over 36 builds 59 swaps took out 46 on-theme cards and put in 37.
+function centerUpgradeWins(candidate, onTheme, victim) {
+  return onTheme && Number(candidate.score || 0) > Number(victim.score || 0);
+}
+
 function pickRoleCandidate(entries) {
   if (!entries.length) return null;
   const top = Math.max(...entries.map((e) => e.adjusted));
@@ -1241,12 +1249,17 @@ function buildDeckFromScoredPool(
 
     // Phase 5: center upgrades. A card that links strongly into the commander's center (engines.js getCenterLinks)
     // replaces the lowest-scoring deck card that has no such link, when a type target or the plan-card cap
-    // was already full. A victim must not be a fun pick, equipment, or a card a support role still needs.
+    // was already full, if it is on theme and scores higher (centerUpgradeWins). A victim must not be a fun pick, equipment, or a card a support role still needs.
     if (hasCenterNeeds(modePrefs.engineNeeds)) {
       const strong = [scoredNonlands, themeFallbackPool, genericFallbackPool]
         .flatMap((pool, i) => pool.map((c) => ({ card: c, source: i === 0 ? "edhrec" : null })))
         .filter(({ card }) => Number(card.centerWeight || 0) >= CENTER_STRONG_LINK)
         .sort((a, b) => b.card.centerWeight - a.card.centerWeight || (b.card.score || 0) - (a.card.score || 0));
+      // On the picked theme by its text, or named by the plan's own card list; with no theme picked every card passes.
+      const isOnTheme = (card) => {
+        const owned = getRedundancySource(card);
+        return Boolean(owned && (cardMatchesThemeFocus(owned, modePrefs) || modePrefs.planSignature?.has(normalizeCardName(owned.name))));
+      };
       let swaps = 0;
       for (const { card: cand, source } of strong) {
         if (swaps >= CENTER_UPGRADE_MAX) break;
@@ -1262,11 +1275,7 @@ function buildDeckFromScoredPool(
           if (existingRoles.some((r) => supportRoles.includes(r) && roleCounts[r] <= Number(plan.roleBuckets[r]?.target || 0))) continue;
           if ((existing.score || 0) < victimScore) { victimScore = existing.score || 0; victimIndex = i; }
         }
-        // A card with no link at all (centerWeight 0) holds its slot on score alone, and the scores come from
-        // different sources: a Dinosaur theme card outscored a power-6 card with an 18-point link. So against
-        // a victim with no link the candidate's strong link is enough; a weakly linked victim still has to lose on score.
-        if (victimIndex === -1) continue;
-        if (Number(deck[victimIndex].centerWeight || 0) > 0 && (cand.score || 0) <= victimScore) continue;
+        if (victimIndex === -1 || !centerUpgradeWins(cand, isOnTheme(cand), deck[victimIndex])) continue;
         usedNames.delete(normalizeCardName(deck[victimIndex].name));
         releaseDeckPick(deck[victimIndex]);
         adjustRedundancy(deck[victimIndex], -1);
