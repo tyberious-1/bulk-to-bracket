@@ -1,12 +1,13 @@
 // Card classification and scoring.
 //
 // detectRole / detectCardTags read oracle text to decide what a card *does*;
-// scoreCard and scoreFallbackCard turn that plus commander themes, EDHREC
-// synergy and the active mode preferences into a single sortable number.
+// scoreFallbackCard turns that plus commander themes and the active mode
+// preferences into a single sortable number, and getEdhrecEvidenceScore adds
+// what EDHREC knows about the card.
 //
 // Depends on: cards.js, constants.js, edhrec.js, text.js, themes.js
 
-// Weights for the two EDHREC signals in scoreCard, sized against the theme/tag
+// Weights for the two EDHREC signals in getEdhrecEvidenceScore, sized against the theme/tag
 // term, which spans roughly 25 points. Inclusion rate is the broad "do decks
 // for this commander play this" measure; synergy is narrower but sharper, and
 // tops out near 0.5 on a theme page against 0.3 on a commander page.
@@ -1142,51 +1143,13 @@ function getThemeFocusAdjustment(card, tags, modePrefs) {
   const signatureRate = modePrefs.planSignature?.get(normalizeCardName(card.name));
   if (signatureRate !== undefined) adjustment += PLAN_SIGNATURE_BONUS + PLAN_SIGNATURE_BONUS * signatureRate;
 
-  // No per-tribe addition here: scoreCard/scoreFallbackCard's own tribal loop
+  // No per-tribe addition here: scoreFallbackCard's own tribal loop
   // already adds 10-12 * tribalBias for a focused-tribe match (tribalBonusAllowed
   // gates it to fire only once that focus is active), so adding it again here
   // double-counted the same signal and skewed focused tribal builds toward far
   // more creatures than their type target.
 
   return adjustment;
-}
-
-function edhrecLabelMatchesTheme(label, modePrefs) {
-  if (!modePrefs.themeFocus) return true;
-  const normalizedLabel = normalizeThemeName(label);
-  return (modePrefs.themeFocusAliases || []).some((alias) => normalizedLabel.includes(alias));
-}
-
-function getEdhrecReferenceBonus(edhrecCard, modePrefs) {
-  if (!edhrecCard) return 0;
-  const labels = Array.isArray(edhrecCard.labels) && edhrecCard.labels.length
-    ? edhrecCard.labels
-    : [edhrecCard.label || ""];
-  const normalizedLabels = labels.map((label) => normalizeThemeName(label)).filter(Boolean);
-  if (!normalizedLabels.length) return 0;
-
-  let themeMatch = false;
-  let averageDeckSection = false;
-
-  for (const label of normalizedLabels) {
-    if (!themeMatch && edhrecLabelMatchesTheme(label, modePrefs)) themeMatch = true;
-
-    if (label.includes("average deck") || label.includes("average decks")) {
-      averageDeckSection = true;
-    }
-  }
-
-  let bonus = 0;
-  if (modePrefs.themeFocus) {
-    bonus += themeMatch ? 12 : -10;
-    // When a theme is focused, don't boost non-matching cards even if they're
-    // from the average deck section. This prevents cards like Cankerbloom (removal)
-    // from being picked over focused theme matches like Elves.
-    if (!themeMatch) return bonus;
-  }
-  if (averageDeckSection) bonus += 6;
-
-  return bonus;
 }
 
 // What EDHREC adds on top of a card's own score (2026-11-25): how much more this commander's decks play it than
@@ -1291,68 +1254,6 @@ function getCurveTerm(cmc) {
   if (cmc <= 4) return 3;
   if (cmc <= 6) return 1;
   return 0;
-}
-
-function scoreCard(card, edhrecCard, commanderThemes, strategyProfile, commanderColors, modePrefs) {
-  // Both EDHREC terms used to contribute almost nothing. decks/1200 spanned a
-  // third of a point for a commander with a few hundred decks and pinned at
-  // the cap for one with tens of thousands, so it carried no ordering either
-  // way; the rate fixes that the same way it did for lands. Synergy at x6 was
-  // a +-2 nudge against a ~25 point theme term, which is far too quiet for the
-  // one number that measures "played more with *this* commander than usual".
-  const inclusionRate = getEdhrecInclusionRate(edhrecCard);
-  const popularityScore = inclusionRate === null ? 0 : inclusionRate * EDHREC_CARD_INCLUSION_WEIGHT;
-  const synergyScore = Number(edhrecCard.synergy || 0) * EDHREC_CARD_SYNERGY_WEIGHT;
-
-  let roleBonus = 0;
-  const role = detectRole(card, isActiveBuildTribal(strategyProfile, modePrefs));
-
-  if (role === "ramp") roleBonus = 4;
-  else if (role === "draw") roleBonus = 4;
-  else if (role === "removal") roleBonus = 4;
-  else if (role === "wipe") roleBonus = 3;
-
-  // Curve First mode: cheap removal leaves mana free to develop the board or
-  // hold up a second response in the same turn, so it outranks removal that
-  // costs the whole turn -- see applyCurveFirstRoleTargets's linked spec.
-  if (modePrefs.curveFirst && role === "removal" && card.cmc <= 2) roleBonus += 4;
-
-  const curveBonus = getCurveTerm(card.cmc);
-
-  const tags = detectCardTags(card);
-  const themeSignals = buildThemeSignalSet(commanderThemes);
-  let themeBonus = 0;
-
-  for (const tag of tags) {
-    if (themeSignals.has(normalizeThemeName(tag))) themeBonus += 5;
-  }
-
-  if (strategyProfile.wantsCreatures && isCreatureCard(card)) themeBonus += 5 * modePrefs.creatureBias;
-  if (strategyProfile.wantsTokens && tokenMakerPaysOff(card, themeSignals) && strategyBonusAllowed(modePrefs, ["tokens", "gowide"])) themeBonus += 7 * modePrefs.synergyBias;
-  if (strategyProfile.wantsSacrifice && isSacrificeCard(card) && strategyBonusAllowed(modePrefs, ["sacrifice", "aristocrats"])) themeBonus += 6 * modePrefs.synergyBias;
-  if (strategyProfile.wantsGoWide && isCreatureCard(card) && strategyBonusAllowed(modePrefs, ["tokens", "gowide"])) themeBonus += 3 * modePrefs.creatureBias;
-
-  if (strategyProfile.wantsTribal) {
-    for (const tribe of strategyProfile.tribalTypes) {
-      if (hasTribalType(card, tribe) && tribalBonusAllowed(modePrefs, tribe)) themeBonus += 10 * modePrefs.tribalBias;
-    }
-  }
-
-  if (themeSignals.has("group hug") && tags.includes("opponent draw")) themeBonus += 4;
-  if (themeSignals.has("counters") && tags.includes("counters")) themeBonus += 4;
-  if (themeSignals.has("cantrips") && tags.includes("cantrips")) themeBonus += 3;
-  themeBonus += getThemeFocusAdjustment(card, tags, modePrefs);
-  // Commander-driven, so it sits outside the theme-focus gate: the engine a
-  // commander needs does not depend on which plan the player picked.
-  themeBonus += getEngineBonus(card, modePrefs.engineNeeds);
-  themeBonus += getEdhrecReferenceBonus(edhrecCard, modePrefs);
-
-  let penalty = 0;
-  if (isLowPriorityMonoColorRock(card, commanderColors, strategyProfile)) penalty += 8;
-  if (modePrefs.casualBias > 1 && isGameChanger(card.name)) penalty += 10 * modePrefs.casualBias;
-  if (modePrefs.fewerStaplesBias > 1 && isGenericStaple(card)) penalty += 6 * modePrefs.fewerStaplesBias;
-
-  return synergyScore * modePrefs.synergyBias + popularityScore + roleBonus + curveBonus + themeBonus - penalty;
 }
 
 function scoreFallbackCard(card, commanderThemes, strategyProfile, commanderColors, modePrefs) {

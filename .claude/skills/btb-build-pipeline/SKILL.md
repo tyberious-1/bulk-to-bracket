@@ -118,6 +118,11 @@ fall back to the old count over the first 80 pool cards (which ignores the comma
 table gets a tribal alias in `getThemeAliases`. `main.js` starts a build on `pickDefaultPlanFocus(planOptions)` (the first plan not "light") unless a focus is already set.
 Do not add center-linked cards to `addEngineCandidates`: tried, it cost Fynn cheap carriers (a test records it). Spec: `dev/docs/superpowers/specs/2026-11-17-owned-plan-cards-shelob-sethron.md`.
 
+**One score, and a clicked theme's own cards (2026-12-30).** `scoreCard` is gone: since 2026-11-25 its number was overwritten in `buildDeckFromScoredPool`
+before anything read it. A clicked theme that is not an offered plan now boosts the cards that set its EDHREC page apart
+(`getThemeSignatures`, `getActivePlanSignature` in `plans.js`), the same boost offered plans had. Only themes whose page was loaded have
+one: about 6 of the 60 themes offered per commander.
+
 ### Build modes
 
 Four independent toggles in `main.js`/`state.js`/`dom.js` fold into a single

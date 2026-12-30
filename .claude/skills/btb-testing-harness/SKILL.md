@@ -59,7 +59,7 @@ When in doubt about a suite's full dependency chain, just pass the complete
 `dev/tools/jxa-harness/build_harness.sh` script list ahead of the test file —
 slower to run, never wrong.
 
-`engines` needs `js/api/http.js` and `js/api/edhrec.js` in its chain too (its `scoreCard`
+`engines` needs `js/api/http.js` and `js/api/edhrec.js` in its chain too (its old `scoreCard`
 test calls `getEdhrecInclusionRate`); run it under `bash -c` so the file list word-splits.
 `dev/tools/jxa-harness/baselines/` holds saved `dump_decks.js` outputs (the current
 reference builds are `2026-11-11-13-builds-center-kinds-events-on.json` and `-events-off.json`, saved after the center-kinds

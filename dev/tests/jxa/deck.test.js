@@ -128,7 +128,7 @@ function buildPauperFixture() {
 // while a CMC-1 ramp candidate with plenty of band room sits far behind them
 // on raw score, so a flat score penalty for being over-cap is never enough
 // to prefer it once the gap exceeds that penalty -- exactly how EDHREC-pool
-// cards (scored via scoreCard/scoreFallbackCard's curve + role + popularity
+// cards (scored via scoreFallbackCard's curve + role + popularity
 // terms, which routinely swing 20+ points) can out-score an in-budget
 // alternative by far more than deck.js's flat -8.
 const TEST_BAND3_DORK_ONE = makeCard("Test Band3 Dork One", "creature — bear", "{t}: add {g}.", 3, ["G"]);

@@ -290,7 +290,7 @@ function popularityOf(card) {
   return Number.isFinite(rank) && rank > 0 ? rank : UNRANKED_POPULARITY;
 }
 
-// The curve term scoreCard and scoreFallbackCard give a card by mana value (scoring.js).
+// The curve term scoreFallbackCard gives a card by mana value (scoring.js).
 function curveTermOf(cmc) {
   return getCurveTerm(cmc);
 }
@@ -481,19 +481,17 @@ function buildDeckFromScoredPool(
       candidate.planTagged = Boolean(owned && isPlanTagged(owned));
     }
   }
-  if (options.unifiedScores !== false) {
-    for (const entry of scoredNonlands) {
-      const key = normalizeCardName(entry.name);
-      const card = allOwnedCardData.get(key);
-      if (!card) continue;
-      const fit = classifyBackfillModeFit(card, modePrefs, isTribalDeck);
-      entry.themeMatch = themeCardNames.get(key) || null;
-      entry.planTagged = isPlanTagged(card);
-      entry.score = scoreFallbackCard(card, commanderThemes, strategyProfile, commanderColors, modePrefs)
-        + (fit.tier === 0 ? 12 : -10)
-        + getThemeFitBonus(themeCardNames.get(key) || null)
-        + getEdhrecEvidenceScore(edhrecCardLookup.get(key), modePrefs);
-    }
+  for (const entry of scoredNonlands) {
+    const key = normalizeCardName(entry.name);
+    const card = allOwnedCardData.get(key);
+    if (!card) continue;
+    const fit = classifyBackfillModeFit(card, modePrefs, isTribalDeck);
+    entry.themeMatch = themeCardNames.get(key) || null;
+    entry.planTagged = isPlanTagged(card);
+    entry.score = scoreFallbackCard(card, commanderThemes, strategyProfile, commanderColors, modePrefs)
+      + (fit.tier === 0 ? 12 : -10)
+      + getThemeFitBonus(themeCardNames.get(key) || null)
+      + getEdhrecEvidenceScore(edhrecCardLookup.get(key), modePrefs);
   }
 
   // Asked in order, so a generic card is only ever reached once the on-theme

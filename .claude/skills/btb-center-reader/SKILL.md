@@ -23,7 +23,7 @@ description: Use when editing js/analysis/engines.js or abilities.js, a center l
   target to 15 and returns a ceiling of one vehicle per 1.25 creatures; `deck.js` picks vehicles freely and
   `dropSpareVehicles` removes the rest from the pools once the ceiling is reached (a pick-time cap: rejecting
   inside `addCard` would loop the pick loops).
-  `modePrefs.engineNeeds` carries the needs; `scoreCard`/`scoreFallbackCard` add the bonus
+  `modePrefs.engineNeeds` carries the needs; `scoreFallbackCard` adds the bonus
   outside the theme-focus gate. Loaded right after `scoring.js`. A commander with no
   recognized need gets bonus 0 and builds unchanged. `getEngineClassDetails` returns
   `{ cls, weak, flaws }` per class: a flaw (sorcery speed above {2}, discarding two,

@@ -160,6 +160,11 @@ using sacrifice and mana-sink abilities (K6), or enter-creatures whose body idle
 | K5 | (2026-12-18) A game against builder decks is softer than one against the friend pod: they carry less creature removal (F7) and fewer wipes (F9), so a win there says little. The friend pod is one C deck (Picard or FFX) + Tellah + Squirrels | M (games 13-14) |
 | K6 | (2026-12-20) Forge's AI rarely uses sacrifice outlets and mana sinks (Pyre of Heroes 4 of 4 games idle, Skyclave Shadowcat, Dai Li Censor, Collector's Vault) and never activated Yisan's search in 4 games, though Yisan stayed 3-4 own turns. `forge_fit.js` flags Goblin Bombardment; since 2026-12-20 it also flags these as aiIdle (sacrifice outlets that cost mana, self-counter costs; commander aiIdle = RED). A Yisan deck, or one built around sacrifice outlets, cannot be judged in Forge | M (pods), I (cause) |
 
+## Known small bug, not fixed (2026-12-30)
+
+- Some two-faced cards lose their EDHREC score: EDHREC lists the front face, the collection the full "Front // Back" name, and
+  `edhrecCardLookup` in `deck.js` matches the full name only (M). Fixing it in a trial changed 8 cards in 3 of 36 decks.
+
 ## Not checked yet
 
 - Two-commander decks (partners, Backgrounds): in the code, but not built or judged in this scan.

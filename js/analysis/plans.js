@@ -100,8 +100,8 @@ function planThemeIsLands(slug, entries) {
   return named.length >= PLAN_LAND_NAMED_MIN;
 }
 
-function buildPlanOptions(themeCardStats, coreCards, isOwned, textThemes = []) {
-  const core = planWantedCards(coreCards);
+// Each theme page's own cards: [{ slug, wanted, full, size }], wanted being the ones that set the theme apart.
+function readThemePages(themeCardStats, core, textThemes = []) {
   const themes = [];
   // A theme page's potentialDecks is the number of decks behind it, so the largest value ranks themes by play.
   const themeDecks = (entries) => (entries || []).reduce((top, e) => Math.max(top, Number(e?.potentialDecks || 0)), 0);
@@ -127,6 +127,19 @@ function buildPlanOptions(themeCardStats, coreCards, isOwned, textThemes = []) {
       themes.push({ slug, wanted: distinctive, full: wanted, size: entries.length });
     }
   }
+  return themes;
+}
+
+// The cards that set each theme's EDHREC page apart, for a theme the player clicks rather than an offered plan:
+// Map of normalized theme name -> [[card name, inclusion]].
+function getThemeSignatures(themeCardStats, coreCards) {
+  return new Map(readThemePages(themeCardStats, planWantedCards(coreCards))
+    .map((theme) => [normalizeThemeName(theme.slug), Array.from(theme.wanted, ([name, v]) => [name, v.inc])]));
+}
+
+function buildPlanOptions(themeCardStats, coreCards, isOwned, textThemes = []) {
+  const core = planWantedCards(coreCards);
+  const themes = readThemePages(themeCardStats, core, textThemes);
   // Theme pages arrive in deck-count order, so keep that as the seed order.
   const coreOwned = Array.from(core.keys()).filter((name) => isOwned(name)).length;
 
@@ -338,9 +351,18 @@ function addCollectionPlans(plans, detectedThemes, allOwnedCardData, commanderCo
 // Signature cards of the plan whose focus string is `themeFocus`: Map of
 // normalized name -> inclusion rate. Empty when the focus is not an offered plan
 // (a priority button, a custom plan) so only offered plans steer by name.
-function getActivePlanSignature(themeFocus, plans) {
+function getActivePlanSignature(themeFocus, plans, themeSignatures = null) {
   const plan = (plans || []).find((p) => p.signature && planFocusMode(p) === themeFocus);
-  return new Map((plan?.signature || []).map(([name, inc]) => [normalizeCardName(name), inc]));
+  if (plan) return new Map(plan.signature.map(([name, inc]) => [normalizeCardName(name), inc]));
+  // Not an offered plan: the picked themes' own EDHREC pages, the best inclusion where two share a card.
+  const active = new Map();
+  for (const theme of splitFocusThemes(themeFocus)) {
+    for (const [name, inc] of themeSignatures?.get(normalizeThemeName(theme)) || []) {
+      const key = normalizeCardName(name);
+      active.set(key, Math.max(inc, active.get(key) || 0));
+    }
+  }
+  return active;
 }
 
 function planFocusMode(plan) {
