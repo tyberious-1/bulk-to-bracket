@@ -5,15 +5,16 @@ description: Use when changing js/build/deck.js, loop-deck.js, type-plan.js or j
 
 # Commander-first deck builder
 
-> **Summary:** The default builder is **Loop Build**: it fills every nonland slot by what the deck is shortest of. The older
-> phase builder (role quotas, then type targets) runs only when the Machine Build toggle is off or Minimal Build is on.
+> **Summary:** Since 2026-12-30 the live default is the **older phase builder** (role quotas, then type targets): Seth found it
+> better on the site than Loop Build. **Loop Build** (fills each nonland slot by what the deck is shortest of) runs when the
+> Machine Build toggle is on. Branches cut before 9d8a02a still default to Loop Build.
 > **Know its limits before you trust or explain a build:** the Loop reads a need from only 188 of 629 owned commanders, and a
 > theme the player picks is never one of its needs. Gaps and open conflicts: `dev/docs/builder-gaps.md`.
 > **STOP here unless** you are editing the fill, a score, a role wording or a build mode.
 
 Checked against the code on 2026-12-16. Offline measurements: no EDHREC theme pages or Scryfall lookups.
 
-## What runs by default (Loop Build)
+## Loop Build (Machine Build on; not the live default)
 
 `MACHINE_BUILD_DEFAULT` is true (`state.js`) -> mode token `machine` -> `PC` in `buildDeckFromScoredPool`. `LOOP` is on inside that
 unless `options.loopBuild === false` or `window.BTB_LOOP === false`.
@@ -124,7 +125,7 @@ pipe-joined `mode` string (plus an optional `theme:<name>` segment) that
 `getModePreferences` (`js/analysis/themes.js`) parses into a `modePrefs`
 object read throughout `js/analysis/` and `js/build/`:
 
-- **Machine Build** (`modePrefs.machineBuild`, token `machine`, on by default since 2026-12-06): the Loop Build path above. Off
+- **Machine Build** (`modePrefs.machineBuild`, token `machine`, on by default 2026-12-06 to 2026-12-30, off on the live site since): the Loop Build path above. Off
   gives the older phase builder. Minimal Build overrides it.
 - **Minimal Build** (`modePrefs.minimalBuild`) — skips theme-based
   collection backfill entirely and stops the list at commander + mana base

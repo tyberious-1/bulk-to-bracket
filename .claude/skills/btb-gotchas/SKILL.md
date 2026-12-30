@@ -42,7 +42,7 @@ description: Use when something behaves oddly in the bulk-to-bracket repo (wrong
   reintroduces the bug where niche themes either never qualify or always do.
 - (Older phase builder only.) Generic backfill only kicks in once theme-tier backfill runs dry for a
   slot — don't make generic backfill compete with theme fit by default.
-- (Older phase builder only, not the default Loop Build.) Phase 0 (`deck.js`'s support-role fill) never looks at a theme-match card
+- (Older phase builder only, not Loop Build.) Phase 0 (`deck.js`'s support-role fill) never looks at a theme-match card
   that carries no ramp/draw/removal/wipe tag, no matter its CMC — left alone
   it spends the entire cheap end of the curve on generic role cards before
   later phases ever reach the theme tier. `pickCheapThemeSeeds` reserves a
