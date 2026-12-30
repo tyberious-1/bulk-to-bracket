@@ -395,10 +395,10 @@ async function performBuildFromContextInner() {
   );
 
   const modePrefs = getModePreferences(getCurrentBuildMode(), strategyProfile);
-  modePrefs.supportAdjust = getSupportAdjust();
   modePrefs.planSignature = getActivePlanSignature(modePrefs.themeFocus, currentRunContext?.planOptions);
   modePrefs.engineNeeds = applyEventSwitch(parseCommanderNeeds([commanders.primary?.text, commanders.partner?.text]), modePrefs);
   attachSharedTerms(modePrefs.engineNeeds, [commanders.primary?.text, commanders.partner?.text], allOwnedCardData, modePrefs);
+  modePrefs.supportAdjust = getSupportAdjust();
   const isTribalDeck = isActiveBuildTribal(strategyProfile, modePrefs);
 
   updateProgress(78, "Checking legality and scoring cards...");
