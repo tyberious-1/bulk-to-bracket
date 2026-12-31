@@ -64,6 +64,11 @@ collection data only, through the same "Collection Fallback" path that
 already exists for any commander EDHREC has no data for.
 
 
+**Pauper commanders** need one uncommon printing, but a card record holds one printing's rarity. `loadPauperCommanderNames`
+(`scryfall.js`, Pauper page only) loads the creatures that qualify through another printing (Scryfall `is:paupercommander`, about 970
+names, 6 requests, kept a week in localStorage); `getCommander` and the batch loader wait for it. If it fails, only the record's rarity
+counts. Creatures only: Vehicles and Spacecraft are not offered (the PDH rules page allows them, its comprehensive rules 5.3.2 do not).
+
 ## ManaBox exports
 
 A single-binder export has no `Binder Type` column; a full export has binder /

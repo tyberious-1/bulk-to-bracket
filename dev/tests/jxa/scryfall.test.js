@@ -14,6 +14,16 @@ runSuite("scryfall", {
     assertTrue(isNonDeckLayout({ layout: "front_card" }));
   },
 
+  "readPauperCommanderPayload: a saved list goes stale after a week but stays usable": function () {
+    const now = 1000 * 24 * 60 * 60 * 1000;
+    const saved = (days) => JSON.stringify({ savedAt: now - days * 24 * 60 * 60 * 1000, names: ["Anarchist"] });
+    assertEqual(readPauperCommanderPayload(saved(1), now), { names: ["Anarchist"], fresh: true });
+    assertEqual(readPauperCommanderPayload(saved(8), now), { names: ["Anarchist"], fresh: false });
+    assertEqual(readPauperCommanderPayload("not json", now), null);
+    assertEqual(readPauperCommanderPayload(JSON.stringify({ savedAt: now, names: [] }), now), null);
+    assertEqual(readPauperCommanderPayload(null, now), null);
+  },
+
   "convertScryfallCard: captures rarity, lowercased": function () {
     const card = convertScryfallCard({ name: "Llanowar Elves", type_line: "Creature — Elf Druid", rarity: "Common", cmc: 1, color_identity: ["G"] });
     assertEqual(card.rarity, "common");

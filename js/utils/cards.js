@@ -215,9 +215,20 @@ function canBeCommander(card) {
 // Pauper Commander (PDH): any uncommon creature, legendary or not. No
 // COMMANDER_PERMITTED_SUBTYPES escape hatch and no "can be your commander"
 // text rule -- PDH's own rule is literally "any uncommon creature."
+//
+// One uncommon printing is enough, but a card record holds the rarity of a single printing. pauperCommanderNames holds the
+// creatures whose other printings qualify them (loadPauperCommanderNames in scryfall.js); while it is empty only the
+// record's own rarity counts.
+let pauperCommanderNames = new Set();
+
+function setPauperCommanderNames(names) {
+  pauperCommanderNames = new Set((names || []).map(normalizeCardName));
+}
+
 function canBePauperCommander(card) {
   const frontType = getCardType(card).split("//")[0];
-  return card?.rarity === "uncommon" && frontType.includes("creature");
+  if (!frontType.includes("creature")) return false;
+  return card?.rarity === "uncommon" || pauperCommanderNames.has(normalizeCardName(card?.name || ""));
 }
 
 // A card whose own ability keys on a color the deck lacks ("Black creature spells you cast cost
