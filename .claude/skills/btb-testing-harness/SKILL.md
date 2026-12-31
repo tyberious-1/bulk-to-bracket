@@ -37,7 +37,7 @@ from the list, not that `X` doesn't exist. Last arg is the test file. Look
 at an existing `*.test.js` file for the `runSuite({ "name": fn, ... })` /
 `assertEqual` / `assertTrue` pattern before writing a new one.
 
-Suites: `smoke`, `collection-summary`, `archetypes`, `terms`, `bottom-up-deck`, `bottom-up`, `commander-fit`, `abilities`, `engines`, `export` (the Scryfall deck-search link), `scoring`, `manabase`, `type-plan`, `bracket`, `deck-stats`,
+Suites: `smoke`, `pairing` (which two commanders may go together), `collection-summary`, `archetypes`, `terms`, `bottom-up-deck`, `bottom-up`, `commander-fit`, `abilities`, `engines`, `export` (the Scryfall deck-search link), `scoring`, `manabase`, `type-plan`, `bracket`, `deck-stats`,
 `mode-prefs`, `deck`, `deck:pickCheapThemeSeeds`, `scryfall`, `format`, `csv`, `discovery`, `plans`, `reliability`,
 `commanders-tab`, `theme-tab` (the last two cover the Pauper Commander
 rarity/format-switch logic and its two tab-rendering call sites — both also

@@ -46,8 +46,8 @@ runSuite("commanders-tab", {
       card("Viconia, Drow Apostate", "Legendary Creature — Elf Cleric", "Choose a Background (You can have a Background as a second commander.)", ["B"]),
       card("Scion of Halaster", "Legendary Enchantment — Background", "Commander creatures you own have ...", ["B"]),
       card("Cloakwood Hermit", "Legendary Enchantment — Background", "Commander creatures you own have ...", ["G"]),
-      card("Tana, the Bloodsower", "Legendary Creature — Elf Druid", "Trample. Partner", ["G"]),
-      card("Tymna the Weaver", "Legendary Creature — Human Cleric", "Lifelink. Partner", ["W", "B"]),
+      card("Tana, the Bloodsower", "Legendary Creature — Elf Druid", "Trample\nPartner", ["G"]),
+      card("Tymna the Weaver", "Legendary Creature — Human Cleric", "Lifelink\nPartner", ["W", "B"]),
       card("Sakashima of a Thousand Faces", "Legendary Creature — Human Rogue", "Partner", ["U"]),
       card("Grizzly Bears", "Creature — Bear", "", ["G"])
     ];

@@ -1,15 +1,15 @@
 // Commander pairing rules.
 //
-// Five printed mechanics let a deck have two commanders. Each is detected from
+// Several printed mechanics let a deck have two commanders. Each is detected from
 // rules text -- which survives the persistent card cache -- plus the type line
 // for the two "is a" checks.
 //
 // Scryfall's `keywords` array is deliberately NOT used: it tags every Friends
 // forever card as "Partner", which would permit illegal pairs.
 //
-// Ordering matters. Friends forever prints as "Partner-Friends forever", so its
-// text contains the word "partner" and it must be recognised first and excluded
-// from the plain Partner rule.
+// Partner abilities never mix (rule 702.124f): plain Partner pairs with plain
+// Partner, "Partner with X" only with X, and "Partner-[text]" only with the same
+// text. So each is read from its own line, not from the word "partner" anywhere.
 //
 // Depends on: cards.js, text.js
 
@@ -21,20 +21,26 @@ function isTimeLordDoctor(card) {
   return getCardType(card).includes("time lord doctor");
 }
 
-function hasFriendsForever(card) {
-  return /\bfriends forever\b/.test(getCardText(card));
+// The [text] of a "Partner-[text]" ability: "friends forever", "survivors",
+// "character select", "father & son". Empty when the card has none.
+function getPartnerVariant(card) {
+  const match = getCardText(card).match(/^partner\s*[\u2014\u2013-]\s*([^(\n]+)/m);
+  return match ? match[1].trim() : "";
 }
 
 function hasPartnerWith(card) {
-  return /\bpartner with\b/.test(getCardText(card));
+  return Boolean(getNamedCommanderPartner(card));
 }
 
-// "Partner with X" also grants plain Partner, so such a card may pair with any
-// Partner card, not only its named mate.
+// Plain Partner only: the word alone on its line, before any reminder text.
 function hasPartnerAbility(card) {
-  if (hasFriendsForever(card)) return false;
-  if (isBackgroundCard(card)) return false;
-  return /\bpartner\b/.test(getCardText(card));
+  return /^partner\s*(?:\(|$)/m.test(getCardText(card));
+}
+
+// "Partner with X" on both cards, each naming the other.
+function areNamedPartners(a, b) {
+  const nameOf = (card) => normalizeCardName(getPrimaryCardName(card.name));
+  return getNamedCommanderPartner(a) === nameOf(b) && getNamedCommanderPartner(b) === nameOf(a);
 }
 
 function hasChooseABackground(card) {
@@ -48,8 +54,9 @@ function hasDoctorsCompanion(card) {
 
 function canHaveCommanderPartner(card) {
   if (!card) return false;
-  return hasFriendsForever(card) ||
-    hasPartnerAbility(card) ||
+  return hasPartnerAbility(card) ||
+    hasPartnerWith(card) ||
+    Boolean(getPartnerVariant(card)) ||
     hasChooseABackground(card) ||
     isBackgroundCard(card) ||
     isTimeLordDoctor(card) ||
@@ -60,7 +67,9 @@ function isLegalCommanderPair(primary, partner) {
   if (!primary || !partner) return false;
   if (normalizeCardName(primary.name) === normalizeCardName(partner.name)) return false;
 
-  if (hasFriendsForever(primary) && hasFriendsForever(partner)) return true;
+  const variant = getPartnerVariant(primary);
+  if (variant && variant === getPartnerVariant(partner)) return true;
+  if (areNamedPartners(primary, partner)) return true;
   if (hasPartnerAbility(primary) && hasPartnerAbility(partner)) return true;
   if (hasChooseABackground(primary) && isBackgroundCard(partner)) return true;
   if (isBackgroundCard(primary) && hasChooseABackground(partner)) return true;
@@ -77,15 +86,14 @@ function getCommanderPartnerLabel(card) {
   if (isBackgroundCard(card)) return "Commander";
   if (isTimeLordDoctor(card)) return "Companion";
   if (hasDoctorsCompanion(card)) return "Doctor";
-  if (hasFriendsForever(card)) return "Friends forever partner";
-  if (hasPartnerAbility(card)) return "Partner";
+  if (getPartnerVariant(card) === "friends forever") return "Friends forever partner";
+  if (hasPartnerAbility(card) || hasPartnerWith(card) || getPartnerVariant(card)) return "Partner";
   return "";
 }
 
 // "Partner with X" names its mate, so the UI can pre-fill it. Returns the name
 // lowercased as it appears in rules text; Scryfall lookups are case-insensitive.
 function getNamedCommanderPartner(card) {
-  if (!card || !hasPartnerWith(card)) return "";
-  const match = getCardText(card).match(/\bpartner with ([^(\n]+)/);
+  const match = getCardText(card).match(/^partner with ([^(\n]+)/m);
   return match ? match[1].trim() : "";
 }
