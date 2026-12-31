@@ -1,4 +1,37 @@
 runSuite("format", {
+  "legalForCommander: a card banned or not legal in Commander is refused": function () {
+    const card = (commander) => ({ name: "Sample", type: "sorcery", rarity: "uncommon", legality: { commander, pauperCommander: "not_legal" } });
+    assertTrue(!legalForCommander(["G"], ["G"], card("banned")), "banned");
+    assertTrue(!legalForCommander(["G"], ["G"], card("not_legal")), "not legal");
+    assertTrue(legalForCommander(["G"], ["G"], card("legal")), "legal");
+  },
+
+  "legalForCommander: pauper goes by Scryfall's legality, not the rarity of one printing": function () {
+    setActiveFormat("pauperCommander");
+    try {
+      const card = (rarity, pauperCommander) => ({ name: "Sample", type: "artifact", rarity, legality: { commander: "legal", pauperCommander } });
+      assertTrue(legalForCommander([], ["G"], card("uncommon", "legal")), "once printed at common");
+      assertTrue(!legalForCommander([], ["G"], card("common", "banned")), "banned in the format");
+      assertTrue(!legalForCommander([], ["G"], card("common", "not_legal")), "not legal in the format");
+    } finally {
+      setActiveFormat("commander");
+    }
+  },
+
+  "canBeActiveCommander: a banned commander is refused, and pauper only refuses a banned one": function () {
+    const lord = (commander, pauperCommander) => ({ type: "legendary creature — elf", rarity: "uncommon", legality: { commander, pauperCommander } });
+    assertTrue(!canBeActiveCommander(lord("banned", "not_legal")), "banned");
+    assertTrue(canBeActiveCommander(lord("legal", "not_legal")), "legal");
+    setActiveFormat("pauperCommander");
+    try {
+      // An uncommon-only creature is "not_legal" on Scryfall because it cannot be in the 99; it can still lead.
+      assertTrue(canBeActiveCommander(lord("legal", "not_legal")), "an uncommon creature leads a pauper deck");
+      assertTrue(!canBeActiveCommander(lord("legal", "banned")), "banned in pauper");
+    } finally {
+      setActiveFormat("commander");
+    }
+  },
+
   "canBePauperCommander: accepts an uncommon creature": function () {
     assertTrue(canBePauperCommander({ type: "creature — elf", rarity: "uncommon" }));
   },

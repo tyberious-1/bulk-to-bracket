@@ -15,14 +15,18 @@
 // Bumped to v5: persisted cards now keep rarity and a slimmed `raw`, which v4
 // entries lack (a warm v4 cache built Pauper decks without rarity and ranked
 // ties without keywords or popularity).
-const CARD_CACHE_STORAGE_KEY = "mtg_commander_builder_card_cache_v5";
+// Bumped to v6: persisted cards now keep Scryfall's format legality; without it a warm cache would go on allowing banned cards
+// and judging Pauper by one printing's rarity.
+const CARD_CACHE_STORAGE_KEY = "mtg_commander_builder_card_cache_v6";
 const LEGACY_CARD_CACHE_STORAGE_KEYS = [
   "mtg_commander_builder_card_cache_v1",
   "mtg_commander_builder_card_cache_v2",
   "mtg_commander_builder_card_cache_v3",
-  "mtg_commander_builder_card_cache_v4"
+  "mtg_commander_builder_card_cache_v4",
+  "mtg_commander_builder_card_cache_v5"
 ];
-const CARD_DB_NAME = "mtg_commander_builder_cards_v5";
+const CARD_DB_NAME = "mtg_commander_builder_cards_v6";
+const LEGACY_CARD_DB_NAMES = ["mtg_commander_builder_cards_v5"];
 const CARD_DB_STORE = "cards";
 const CARD_DB_TIMEOUT_MS = 8000;
 const MAX_PERSISTED_CACHE_ENTRIES = 8000;
@@ -61,6 +65,7 @@ function trimCardForPersistentCache(card) {
     colors: Array.isArray(card.colors) ? card.colors : [],
     rarity: card.rarity || "",
     layout: card.layout || "",
+    legality: card.legality || null,
     producedMana: Array.isArray(card.producedMana) ? card.producedMana : [],
     imageUrl: card.imageUrl || "",
     manaCost: card.manaCost || "",
@@ -83,6 +88,7 @@ function restoreCardFromPersistentCache(value) {
     colors: Array.isArray(value.colors) ? value.colors : [],
     rarity: String(value.rarity || "").toLowerCase(),
     layout: String(value.layout || "").toLowerCase(),
+    legality: value.legality && typeof value.legality === "object" ? value.legality : null,
     producedMana: Array.isArray(value.producedMana) ? value.producedMana : [],
     imageUrl: String(value.imageUrl || ""),
     manaCost: String(value.manaCost || ""),
@@ -187,6 +193,11 @@ function openCardDb() {
 }
 
 async function hydrateCardCacheFromIndexedDb() {
+  // Older stores are never read again; free their space (best effort).
+  try {
+    for (const name of LEGACY_CARD_DB_NAMES) indexedDB.deleteDatabase(name);
+  } catch (error) { /* no IndexedDB here */ }
+
   const db = await openCardDb();
   if (!db) return false;
 

@@ -30,8 +30,10 @@ Layout:
   `canBePauperCommander`, the rarity-aware `legalForCommander`, and `deadForColors` (a card whose ability keys on "black creature spells you cast" in a deck with no black; both builders skip it).
 
 - `js/api/` — `scryfall.js`, `edhrec.js`, `http.js` (fetch wrappers).
-  `scryfall.js`'s `convertScryfallCard` captures each card's `rarity`
-  (lowercased string), which is what the pauper legality checks key off of.
+  `scryfall.js`'s `convertScryfallCard` captures each card's `legality`
+  (Scryfall's verdict for Commander and Pauper Commander, "" when it has none), which `legalForCommander` and
+  `canBeActiveCommander` check first, and its `rarity`, the pauper fallback and the uncommon-commander test. The saved card
+  cache never expires, so a new ban reaches a returning player only when the cache version in `cache.js` is bumped.
 - `js/collection/csv.js` — ManaBox CSV parsing
 - `js/analysis/` — theme detection, scoring/role detection, commander matching, pairing,
   `plans.js` (plan options with owned-card coverage; see the plan-first spec)

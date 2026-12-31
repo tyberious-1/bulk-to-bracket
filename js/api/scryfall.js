@@ -37,6 +37,17 @@ function readManaCost(data) {
   return String(data.card_faces[0]?.mana_cost || "");
 }
 
+// Scryfall's own verdict for the two formats the app builds: "legal", "not_legal" or "banned". A card that is not out yet is
+// "not_legal" until its release day, so it gets no verdict ("") rather than one the saved cache would keep after release.
+function readFormatLegality(data) {
+  const released = !(data?.released_at && Date.parse(data.released_at) > Date.now());
+  const verdict = (format) => {
+    const status = String(data?.legalities?.[format] || "");
+    return status === "not_legal" && !released ? "" : status;
+  };
+  return { commander: verdict("commander"), pauperCommander: verdict("paupercommander") };
+}
+
 function convertScryfallCard(data) {
   const producedMana =
     Array.isArray(data.produced_mana) ? data.produced_mana :
@@ -55,6 +66,7 @@ function convertScryfallCard(data) {
     colors: Array.isArray(data.color_identity) ? data.color_identity : [],
     rarity: String(data.rarity || "").toLowerCase(),
     layout: String(data.layout || "").toLowerCase(),
+    legality: readFormatLegality(data),
     producedMana,
     imageUrl: pickCommanderImage(data),
     manaCost: readManaCost(data),
@@ -111,8 +123,8 @@ function collectCachedCards(uniqueNames) {
 
 // Layouts that are never part of a deck. A name lookup can land on one when a real card shares its name (No Way Out is both an
 // Innistrad: Midnight Hunt instant and a Planechase plane); the plane is colorless, so it fit every deck and Moxfield then
-// flagged the black instant.
-const NON_DECK_LAYOUTS = new Set(["planar", "scheme", "vanguard", "token", "double_faced_token", "emblem", "art_series", "augment", "host"]);
+// flagged the black instant. "front_card" is the card on the front of a Jumpstart pack: "Armed" answered for Armed // Dangerous.
+const NON_DECK_LAYOUTS = new Set(["planar", "scheme", "vanguard", "token", "double_faced_token", "emblem", "art_series", "augment", "host", "front_card"]);
 
 function isNonDeckLayout(card) {
   return NON_DECK_LAYOUTS.has(String(card?.layout || "").toLowerCase());
@@ -120,7 +132,7 @@ function isNonDeckLayout(card) {
 
 // The deck-legal card behind a name whose first answer was not one, or null when Scryfall has none.
 async function fetchPlayableCardByName(cardName, signal) {
-  const query = `!"${cleanCardNameForLookup(cardName)}" -layout:planar -layout:scheme -layout:vanguard -layout:token -layout:double_faced_token -layout:emblem -layout:art_series -layout:augment -layout:host`;
+  const query = `!"${cleanCardNameForLookup(cardName)}" ${[...NON_DECK_LAYOUTS].map((layout) => `-layout:${layout}`).join(" ")}`;
   try {
     const response = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(query)}`, { signal });
     if (!response.ok) return null;

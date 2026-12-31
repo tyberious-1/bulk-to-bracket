@@ -175,6 +175,11 @@ function castBlockedByCommander(card) {
   return faces.every((face) => faceCastBlocked(face, block.kinds));
 }
 
+// Scryfall's verdict for the active format, or "" when it has none (test fixtures, cards not released yet).
+function getFormatLegality(card) {
+  return String(card?.legality?.[isPauperFormat() ? "pauperCommander" : "commander"] || "");
+}
+
 function legalForCommander(cardColors, commanderColors, card) {
   if (card && castBlockedByCommander(card)) return false;
   // A plane, scheme, vanguard or token has no place in a deck whatever its colors (an old cached lookup can still hold one).
@@ -182,6 +187,9 @@ function legalForCommander(cardColors, commanderColors, card) {
   for (const color of cardColors) {
     if (!commanderColors.includes(color)) return false;
   }
+  const legality = getFormatLegality(card);
+  if (legality) return legality === "legal";
+  // No verdict: Pauper falls back to the rarity of the printing Scryfall returned, which misses cards common in another set.
   if (isPauperFormat() && card && card.rarity !== "common") return false;
   return true;
 }
