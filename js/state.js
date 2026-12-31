@@ -37,20 +37,6 @@ let curveFirstEnabled = false;
 // On by default; the build-mode switch turns it off, and a build then runs without any event.
 let eventEnginesEnabled = true;
 
-// Machine Build: fill the deck by how cards feed each other (machine.js event chains) instead of by role and type quotas.
-// Off by default since 2026-12-30: Seth compared both on the live site and the older builder came out better. The toggle
-// still turns it on. (It was the default from 2026-12-06.)
-const MACHINE_BUILD_DEFAULT = false;
-let machineBuildEnabled = MACHINE_BUILD_DEFAULT;
-
-function getMachineBuildEnabled() {
-  return machineBuildEnabled;
-}
-
-function setMachineBuildEnabled(enabled) {
-  machineBuildEnabled = Boolean(enabled);
-}
-
 // Support sliders: how many more or fewer ramp, draw, removal and wipe cards the player wants than the normal number.
 // 0 is the middle. Like the build-mode switches, they hold for the session and reset on reload.
 const supportAdjust = { ramp: 0, draw: 0, removal: 0, wipe: 0 };

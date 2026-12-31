@@ -1,5 +1,8 @@
 # Builder fix plan: the right plan when a theme or typal is picked
 
+> **2026-12-30: Loop Build was removed from the app.** Every line here about "the Loop" describes that removed builder and is history.
+> The rest still needs checking against the phase builder before it is used.
+
 Written 2026-12-16 from live web builds. **Nothing here is built. Each step waits for Seth's OK.**
 **M** = measured, **I** = inferred. Method and limits are at the end.
 

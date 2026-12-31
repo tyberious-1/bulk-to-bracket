@@ -11,7 +11,7 @@ description: Use when running or writing JXA test suites (dev/tests/jxa), choosi
 
 ## Limits of the offline builds (2026-12-16)
 
-- `dump_decks.js` builds the OLD phase builder unless `MODE_OVERRIDE = "machine"`; the app's default is Machine Build with the Loop.
+- `dump_decks.js` builds the same phase builder the site uses. `MODE_OVERRIDE` sets a build mode (for example `"noEvents"`).
 - The fixtures have no EDHREC theme pages and no Scryfall `otag:` lookups, so theme picks steer less than in the live app.
 - Every sample commander is in the collection, so a commander the player does not own is never tested. Add some to any new set.
 - Do not test a theme with `detectCardTags`: it also picks the cards. Use Scryfall's tags (bulk file `oracle_tags`) as the check.

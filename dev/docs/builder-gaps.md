@@ -1,5 +1,8 @@
 # Builder gaps and conflicting ideas
 
+> **2026-12-30: Loop Build was removed from the app.** Every line here about "the Loop" describes that removed builder and is history.
+> The rest still needs checking against the phase builder before it is used.
+
 From a read of the code on `main`, 2026-12-16, at Seth's request. Nothing in `js/` was changed. How the builder works today is in
 `.claude/skills/btb-build-pipeline/SKILL.md`. When a gap is closed, delete its row and fix the skill in the same commit.
 

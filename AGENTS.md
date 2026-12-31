@@ -18,16 +18,15 @@ user-facing project description.
 - Read the card's own text before judging a pick or blaming the pool (see `btb-deck-thinking`). Fix by category, not for one commander.
 - Never commit the friend's collection, `ManaBox_Collection*.csv` or `dev/card inventory.csv`; commit with explicit paths.
 
-**Default builder (changed 2026-12-30):** the live site (`origin/main`, 9d8a02a) has Machine Build OFF, so it uses the older builder.
-Seth compared both on the site and found it better than Loop Build. Do not make Loop Build the default again unasked. A branch
-cut before that commit still has `MACHINE_BUILD_DEFAULT = true` in `js/state.js`.
+**One builder (since 2026-12-30):** Loop Build and its Machine Build button were removed, because Seth compared both on the site and
+found the phase builder better. Do not bring Loop Build back unasked. Older branches and docs may still describe it.
 
 ## Index: touching X? Read Y first
 
 | If you are touching | Read |
 |---|---|
 | a `js/` file's place, load order, legality, format switch, tabs, API, CSV | `.claude/skills/btb-architecture/SKILL.md` |
-| `js/build/deck.js`, `loop-deck.js`, `machine.js`, `type-plan.js`, the Loop Build, themes and plans, ties, build modes | `.claude/skills/btb-build-pipeline/SKILL.md` |
+| `js/build/deck.js`, `machine.js`, `type-plan.js`, themes and plans, ties, build modes | `.claude/skills/btb-build-pipeline/SKILL.md` |
 | what the builder cannot do yet, open design conflicts | `dev/docs/builder-gaps.md` (read before explaining or fixing a build); proposed fixes in `dev/docs/builder-fix-plan.md` (not approved yet) |
 | `engines.js`, `abilities.js`, center links or weights, events, vehicles | `.claude/skills/btb-center-reader/SKILL.md` |
 | `archetypes.js`, `terms.js`, `bottom-up-deck.js`, Bottom-Up tab | `.claude/skills/btb-bottom-up/SKILL.md` |
@@ -124,8 +123,7 @@ Commander is a casual format where funny or interesting plays can matter more th
   (`js/analysis/discovery.js`), feeding the tab's existing owned-commander lookup.
   A plan is "light" when fewer than `PLAN_LIGHT_OWNED` (10) of its signature cards
   are owned. An offered plan's signature cards steer the build by name
-  (`modePrefs.planSignature`, `PLAN_SIGNATURE_BONUS` in `scoring.js`). Limits: the Loop Build never sees the
-  plan as a need, and plans join themes by shared cards, not meaning (`dev/docs/builder-gaps.md`).
+  (`modePrefs.planSignature`, `PLAN_SIGNATURE_BONUS` in `scoring.js`). Limit: plans join themes by shared cards, not meaning (`dev/docs/builder-gaps.md`).
 - A theme or typal offered to the player must match a card tag from a trusted source: Scryfall first, then EDHREC
   (Seth, 2026-12-16; not built yet).
 - Testing rules: the friend's collection (`ManaBox_Collection-1.csv` when it is on disk; as of 2026-11-03 only

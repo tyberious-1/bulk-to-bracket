@@ -10,11 +10,6 @@
 // Pure functions over cards: no DOM, no network. Depends on: cards.js (getCardText, getCardType, getCardSubtypes),
 // abilities.js (getCardAbilities).
 
-// A consumer stops gaining much from more feeders after this many: redundancy is insurance (two engines, several
-// feeders), but the fifteenth token maker adds little to one token payoff.
-const MACHINE_FEEDER_FULL = 6;
-const MACHINE_FEEDER_EXTRA = 0.25;
-
 // How often a creature attacks in a four-player game: measured 2026-12-02 over 40 Forge pod logs (Hardest AI, all four
 // seats pooled), the share of creatures able to attack that did. Flat from turn 3 to 12. A card that pays off on attacks
 // gets about a third of a trigger per creature-turn, not one; enter and cast triggers always happen. Evasive creatures
@@ -226,7 +221,7 @@ function machineConsumes(card) {
       if (ab.kind === "activated" && (tm = /^tap (?:an|two|three|x) untapped (\w+?)s? you control\b/.exec(line)) && !["creature", "artifact"].includes(tm[1])) out.push({ event: "enter", filter: [tm[1]], weight: 1 });
       if (/^sacrifice (?:a|another) (creature|artifact|token)/.test(line) && ab.kind === "activated") out.push({ event: "dies", filter: [], weight: 0.5, outlet: true });
     }
-    // the ability's words ride along, so a reader can ask what the trigger gives (loop-deck.js loopOutputWorth)
+    // the ability's words ride along, so a reader can ask what the trigger gives
     for (let i = before; i < out.length; i++) if (!out[i].line) out[i].line = line;
   }
   return out;
@@ -268,22 +263,6 @@ function machineFeeds(p, c) {
   }
   if (c.needsCounter && !getMachineProfile(p).produces.has("counter")) return strength * 0.5;
   return strength;
-}
-
-// The machine value of a whole deck (commanders count double as consumers and producers): per consumer, the feeders it
-// has, full value up to MACHINE_FEEDER_FULL and a little after.
-function machineDeckScore(cards, commanders = []) {
-  const all = [...commanders, ...cards];
-  let score = 0;
-  for (const c of all) {
-    for (const need of getMachineProfile(c).consumes) {
-      let feeders = 0;
-      for (const p of all) if (p !== c) feeders += machineFeeds(p, need);
-      const capped = Math.min(feeders, MACHINE_FEEDER_FULL) + Math.max(0, feeders - MACHINE_FEEDER_FULL) * MACHINE_FEEDER_EXTRA;
-      score += capped * need.weight * (commanders.includes(c) ? 2 : 1);
-    }
-  }
-  return score;
 }
 
 // Dead text (Seth 2026-12-04, Dathon: Crackling Perimeter with no Gates, Lightning Rift with no cycling, Weapons

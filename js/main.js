@@ -341,12 +341,6 @@ async function toggleEventEngines() {
   await runRegeneration();
 }
 
-async function toggleMachineBuild() {
-  if (!currentRunContext) return;
-  setMachineBuildEnabled(!getMachineBuildEnabled());
-  await runRegeneration();
-}
-
 // One rebuild at a time: a slider moved during a rebuild is picked up by one more rebuild after it.
 let supportRebuildRunning = false;
 let supportRebuildWanted = false;
@@ -825,12 +819,6 @@ if (curveFirstToggle) {
 if (eventEnginesToggle) {
   eventEnginesToggle.addEventListener("click", () => {
     toggleEventEngines();
-  });
-}
-
-if (machineBuildToggle) {
-  machineBuildToggle.addEventListener("click", () => {
-    toggleMachineBuild();
   });
 }
 

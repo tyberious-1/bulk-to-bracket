@@ -38,8 +38,8 @@ Layout:
 
 - `js/build/` — the deck builder itself: `type-plan.js` (target buckets by
   card type; also `CENTER_UPGRADE_MAX` 12, `CENTER_LINK_KEEP` 3, `CENTER_STRONG_LINK` 14 and `curveHasRoom(curvePlan, cmc, card)`,
-  which lets a card with `centerWeight` of 14 or more skip the curve band cap), `loop-deck.js` (the default fill, Loop Build; its card
-  reader is `js/analysis/machine.js`), `deck.js` (pools, the fill, swaps),
+  which lets a card with `centerWeight` of 14 or more skip the curve band cap), `deck.js` (pools, the fill, swaps;
+  the dead-text swaps read cards through `js/analysis/machine.js`),
   `manabase.js`, `bracket.js`
 - `js/ui/` — tab rendering (`commanders-tab.js`, `theme-tab.js`,
   `collection-analytics.js`, `commander.js`, `report.js`, `status.js`),

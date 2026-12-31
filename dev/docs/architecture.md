@@ -44,7 +44,7 @@ flowchart TD
 
     subgraph Build["js/build/"]
         TP["type-plan.js<br/>target buckets by type"]
-        LOOPD["loop-deck.js + analysis/machine.js<br/>Loop Build, the default fill"]
+        MACH["analysis/machine.js<br/>finds cards whose text does nothing here"]
         DECK["deck.js<br/>buildDeckFromScoredPool"]
         MANA["manabase.js"]
         BR["bracket.js"]
@@ -53,7 +53,7 @@ flowchart TD
     SCORE --> DECK
     PLANS --> DECK
     TP --> DECK
-    LOOPD --> DECK
+    MACH --> DECK
     DECK --> MANA
     DECK --> BR
 

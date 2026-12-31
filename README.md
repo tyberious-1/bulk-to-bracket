@@ -35,11 +35,9 @@ The build process:
 
 1. Reads what the commander's text needs, where the app understands it
 2. Gathers your owned cards: EDHREC matches, theme matches and support cards
-3. Fills each slot with the card the deck is shortest of: cards that feed the commander and each other, removal, draw, ramp, creatures
-4. Swaps out cards whose text would do nothing in this deck, then swaps in strong matches for the commander
+3. Fills the support jobs first (ramp, draw, removal, board wipes), then brings each card type up to EDHREC's average, best cards first
+4. Swaps in strong matches for the commander, then swaps out cards whose text would do nothing in this deck
 5. Builds the mana base, untapped lands first
-
-Turning off **Machine Build** uses the older builder, which fills by role counts and EDHREC's average card types.
 
 ### App overview
 
@@ -76,13 +74,12 @@ flowchart TD
     M -.->|Minimal Build| M1[Stop at commander, lands<br/>and support package]
     M -.->|Curve First| M2[Cap ramp and wipes<br/>boost cheap draw and removal]
     M -.->|Event Engines| M3[Score cards that cause<br/>the commander's events and<br/>link into its center]
-    M -.->|Machine Build off| OLD[Older builder<br/>roles, then card type targets]
     M --> P1[Fun slots<br/>up to 5, never replaced]
-    P1 --> P2[Loop fill<br/>each pick goes where the deck is shortest]
-    P2 --> P3[Swap out cards whose text does nothing here]
+    P1 --> P2[Support jobs<br/>ramp, draw, removal, wipes]
+    P2 --> P3[Card types up to EDHREC's average,<br/>then the best cards left]
     P3 --> P7[Center upgrades<br/>cards that link into the commander's plan]
-    OLD --> P7
-    P7 --> L[Mana base<br/>untapped lands first]
+    P7 --> P8[Swap out cards whose text does nothing here]
+    P8 --> L[Mana base<br/>untapped lands first]
     L --> BR[Bracket estimate]
     BR --> O[Export to Moxfield]
 ```
