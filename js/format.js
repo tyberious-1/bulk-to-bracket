@@ -16,6 +16,11 @@ function isPauperFormat() {
   return activeFormat === "pauperCommander";
 }
 
+// Pauper refuses only a banned commander: Scryfall's verdict there is about the 99, so an uncommon that can lead a deck
+// reads "not_legal".
 function canBeActiveCommander(card) {
-  return isPauperFormat() ? canBePauperCommander(card) : canBeCommander(card);
+  const legality = getFormatLegality(card);
+  if (legality === "banned") return false;
+  if (isPauperFormat()) return canBePauperCommander(card);
+  return legality !== "not_legal" && canBeCommander(card);
 }
