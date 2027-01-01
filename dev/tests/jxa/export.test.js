@@ -76,3 +76,18 @@ runSuite("export", {
     assertEqual(seen[0], '!"Greasefang, Okiba Boss"');
   }
 });
+
+runSuite("export: copying without the clipboard API", {
+  "copyTextWithSelection: reports whether the browser really copied, and cleans up": function () {
+    const run = (execCommand) => {
+      const box = { style: {}, selected: false, removed: false, setAttribute() {}, select() { this.selected = true; }, remove() { this.removed = true; } };
+      const doc = { createElement: () => box, body: { appendChild() {} }, execCommand };
+      return { copied: copyTextWithSelection("1 Forest", doc), box };
+    };
+    const good = run(() => true);
+    assertEqual([good.copied, good.box.value, good.box.selected, good.box.removed], [true, "1 Forest", true, true]);
+    assertEqual(run(() => false).copied, false);
+    const thrown = run(() => { throw new Error("blocked"); });
+    assertEqual([thrown.copied, thrown.box.removed], [false, true]);
+  }
+});

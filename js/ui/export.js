@@ -195,30 +195,44 @@ function displayMoxfieldExport(deck, commanderName, commanderThemes, strategyPro
   displayExportPreview(deck, commanderName, commanderThemes, strategyProfile, commanderColors);
 }
 
+// Copies through a selected text box, for browsers that refuse the clipboard API. True only when the browser says it copied.
+function copyTextWithSelection(text, doc = document) {
+  const box = doc.createElement("textarea");
+  box.value = text;
+  box.setAttribute("readonly", "");
+  box.style.position = "fixed";
+  box.style.opacity = "0";
+  doc.body.appendChild(box);
+  box.select();
+  try {
+    return Boolean(doc.execCommand("copy"));
+  } catch (error) {
+    return false;
+  } finally {
+    box.remove();
+  }
+}
+
+async function copyTextAndReport(text, copiedMessage) {
+  let copied = true;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    copied = copyTextWithSelection(text);
+  }
+  showToast(copied ? copiedMessage : "Copy failed. Select the text and copy it yourself.");
+}
+
 async function copyMoxfieldExport() {
   const box = document.getElementById("moxfieldExport");
   if (!box.value.trim()) return;
 
-  try {
-    await navigator.clipboard.writeText(box.value);
-    showToast("Decklist copied.");
-  } catch (error) {
-    box.select();
-    document.execCommand("copy");
-    showToast("Decklist copied.");
-  }
+  await copyTextAndReport(box.value, "Decklist copied.");
 }
 
 async function copyPreviewText() {
   const preview = document.getElementById("exportPreview");
   if (!preview.textContent.trim()) return;
 
-  const text = preview.textContent;
-
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast("Preview copied.");
-  } catch (error) {
-    showToast("Preview copied.");
-  }
+  await copyTextAndReport(preview.textContent, "Preview copied.");
 }

@@ -610,6 +610,39 @@ runSuite("deck", {
     assertEqual(count({ wipe: -5 }), 0);
   },
 
+  "buildDeckFromScoredPool: a two-faced card keeps its EDHREC credit when EDHREC names only the front face": function () {
+    const scoreWith = (edhrecName) => {
+      const card = makeCard("Test Front // Test Back", "creature — bear // land", "", 2, ["G"]);
+      const commander = makeCard(TEST_COMMANDER_NAME, "legendary creature — treefolk", "", 4, ["G"]);
+      const data = new Map([commander, card].map((c) => [normalizeCardName(c.name), c]));
+      const entries = [{ normalizedName: normalizeCardName(card.name), rawName: card.name, quantity: 1 }];
+      const pool = [{ name: card.name, role: "synergy", type: card.type, cmc: 2, colors: ["G"] }];
+      const modePrefs = getModePreferences("", getCommanderStrategyProfile(TEST_COMMANDER_NAME, [], ["G"]));
+      buildDeckFromScoredPool(pool, ["G"], { entries, byNormalized: new Map([[entries[0].normalizedName, 1]]) }, data, [], TEST_COMMANDER_NAME,
+        modePrefs, null, { ramp: 1, draw: 1, removal: 1, wipe: 1 },
+        edhrecName ? [{ name: edhrecName, synergy: 0.5, decks: 900, potential_decks: 1000, label: "High Synergy Cards", labels: ["High Synergy Cards"] }] : [],
+        { deckSize: 99, themeCardNames: new Map() });
+      return pool[0].score;
+    };
+    assertTrue(scoreWith("Test Front // Test Back") > scoreWith(""), "the full name earns credit");
+    assertEqual(scoreWith("Test Front"), scoreWith("Test Front // Test Back"));
+  },
+
+  "buildDeckFromScoredPool: a commander the player does not own is still read (its cost reaches the mana base)": function () {
+    const commander = { ...makeCard(TEST_COMMANDER_NAME, "legendary creature — treefolk", "", 4, ["G", "R"]), manaCost: "{R}{R}{R}{G}" };
+    const spells = Array.from({ length: 40 }, (_, i) => ({ ...makeCard("Green Bear " + i, "creature — bear", "", 2, ["G"]), manaCost: "{1}{G}" }));
+    const mountains = (owned, commanderCards) => {
+      const data = new Map((owned ? [commander, ...spells] : spells).map((c) => [normalizeCardName(c.name), c]));
+      const entries = spells.map((c) => ({ normalizedName: normalizeCardName(c.name), rawName: c.name, quantity: 1 }));
+      const modePrefs = getModePreferences("", getCommanderStrategyProfile(TEST_COMMANDER_NAME, [], ["G", "R"]));
+      const deck = buildDeckFromScoredPool([], ["G", "R"], { entries, byNormalized: new Map(entries.map((e) => [e.normalizedName, 1])) }, data, [],
+        TEST_COMMANDER_NAME, modePrefs, null, { ramp: 1, draw: 1, removal: 1, wipe: 1 }, [], { deckSize: 99, themeCardNames: new Map(), commanderCards });
+      return deck.filter((c) => c.name === "Mountain").reduce((n, c) => n + (c.quantity || 1), 0);
+    };
+    assertTrue(mountains(true) > 0, "owned: red sources for the commander");
+    assertEqual(mountains(false, [commander]), mountains(true));
+  },
+
   "buildDeckFromScoredPool: Minimal Build skips fun picks": function () {
     const odd = makeCard("Test Odd Favourite", "creature — squid", "", 7, ["G"]);
     const finalDeck = buildFixture(true, ["Test Odd Favourite"], [odd]);

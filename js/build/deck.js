@@ -330,6 +330,12 @@ function buildDeckFromScoredPool(
     commanderKeys.add(normalizeCardName(getPrimaryCardName(name)));
   }
 
+  // The commanders' own records. The caller passes them, because a commander the player does not own is not in the collection's
+  // card data; without them the collection is searched.
+  const commanderCards = (Array.isArray(options.commanderCards) && options.commanderCards.length
+    ? options.commanderCards
+    : commanderNames.map((name) => name && getByCardName(allOwnedCardData, name))).filter(Boolean);
+
   // Cards besides the commanders: 99 alone, 98 for a pair.
   const deckSize = Number(options.deckSize) || 99;
 
@@ -455,7 +461,7 @@ function buildDeckFromScoredPool(
     entry.score = scoreFallbackCard(card, commanderThemes, strategyProfile, commanderColors, modePrefs)
       + (fit.tier === 0 ? 12 : -10)
       + getThemeFitBonus(themeCardNames.get(key) || null)
-      + getEdhrecEvidenceScore(edhrecCardLookup.get(key), modePrefs);
+      + getEdhrecEvidenceScore(getByCardName(edhrecCardLookup, entry.name), modePrefs);
   }
 
   // Asked in order, so a generic card is only ever reached once the on-theme
@@ -919,7 +925,7 @@ function buildDeckFromScoredPool(
       // On the picked theme by its text, or named by the plan's own card list; with no theme picked every card passes.
       const isOnTheme = (card) => {
         const owned = getRedundancySource(card);
-        return Boolean(owned && (cardMatchesThemeFocus(owned, modePrefs) || modePrefs.planSignature?.has(normalizeCardName(owned.name))));
+        return Boolean(owned && (cardMatchesThemeFocus(owned, modePrefs) || (modePrefs.planSignature && getByCardName(modePrefs.planSignature, owned.name) !== undefined)));
       };
       let swaps = 0;
       for (const { card: cand, source } of strong) {
@@ -952,12 +958,11 @@ function buildDeckFromScoredPool(
     // still needs stay.
     if (typeof machineOwnFed === "function") {
       const src = (card) => getRedundancySource(card) || null;
-      const cmdSources = commanderNames.map((n) => allOwnedCardData.get(normalizeCardName(n)) || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(n)))).filter(Boolean);
       const pool = [...scoredNonlands, ...themeFallbackPool, ...genericFallbackPool];
-      const known = machineKnownWords([...pool.map(src), ...cmdSources]);
+      const known = machineKnownWords([...pool.map(src), ...commanderCards]);
       const out = new Set();
       for (let swaps = 0; swaps < DEAD_TEXT_SWAP_MAX; swaps += 1) {
-        const members = [...cmdSources, ...deck.map(src)];
+        const members = [...commanderCards, ...deck.map(src)];
         const roleCounts = getDeckRoleCounts();
         let victimIndex = -1;
         let low = MACHINE_DEAD_FED;
@@ -975,7 +980,7 @@ function buildDeckFromScoredPool(
         deck.splice(victimIndex, 1);
         out.add(normalizeCardName(gone.name));
         // candidates: not used, not taken out, not dead against the deck without the victim
-        const rest = [...cmdSources, ...deck.map(src)];
+        const rest = [...commanderCards, ...deck.map(src)];
         const blocked = new Set([...usedNames, ...out]);
         const alive = (card) => { const cs = src(card); return !cs || machineOwnFed(cs, rest, known) >= MACHINE_DEAD_FED; };
         const tiers = flexibleTiers.map((tier) => tier.filter((c) => !blocked.has(normalizeCardName(c.name)) && alive(c)));
@@ -1036,12 +1041,8 @@ function buildDeckFromScoredPool(
   // commander's cost (never in the deck's other spells) gets zero pips and
   // computeColorSourceTargets's splash floor never triggers for it, leaving
   // the mana base with ~0 sources for a color needed to cast the commander.
-  const resolvedCommanderCards = commanderNames
-    .map((name) => name && (allOwnedCardData.get(normalizeCardName(name))
-      || allOwnedCardData.get(normalizeCardName(getPrimaryCardName(name)))))
-    .filter(Boolean);
   const resolvedNonlandCards = [
-    ...resolvedCommanderCards,
+    ...commanderCards,
     ...deck.map((card) => getRedundancySource(card) || card)
   ];
   const colorTargets = computeColorSourceTargets(resolvedNonlandCards, commanderColors, targetLandCount);

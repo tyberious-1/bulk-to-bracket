@@ -419,7 +419,8 @@ async function performBuildFromContextInner() {
   // when a theme is actually focused, so the theme bonus has cards to
   // apply to.
   if (modePrefs.themeFocus) {
-    const alreadyIncluded = new Set(ownedCandidates.map((c) => normalizeCardName(c.name)));
+    // By record, not name: a two-faced card is in allOwnedCardData under its full name and its front face.
+    const alreadyIncluded = new Set(ownedCandidates.map((c) => allOwnedCardData.get(normalizeCardName(c.name))).filter(Boolean));
 
     // "Matches the focused theme" is, for almost any tribal focus, nearly the
     // same test as "is a creature of that type" -- the tribe's own creature
@@ -458,7 +459,8 @@ async function performBuildFromContextInner() {
     // cap are the strongest matches, not an arbitrary subset of them.
     const widenedMatches = [];
     for (const [normalizedName, card] of allOwnedCardData) {
-      if (alreadyIncluded.has(normalizedName) || !card) continue;
+      if (!card || alreadyIncluded.has(card)) continue;
+      alreadyIncluded.add(card);
       if (getCardType(card).includes("land")) continue;
       if (!legalForCommander(card.colors, commanders.colors, card) || deadForColors(card, commanders.colors)) continue;
       if (!cardMatchesThemeFocus(card, modePrefs)) continue;
@@ -475,7 +477,6 @@ async function performBuildFromContextInner() {
       if ((bucketCounts[bucket] || 0) >= (bucketCaps[bucket] ?? 15)) continue;
       bucketCounts[bucket] = (bucketCounts[bucket] || 0) + 1;
 
-      alreadyIncluded.add(normalizedName);
       ownedCandidates.push({ name: card.name, synergy: 0, decks: 0, label: "", labels: [] });
       ownedCardData.set(normalizedName, card);
     }
@@ -580,6 +581,7 @@ async function performBuildFromContextInner() {
     edhrecCards,
     {
       commanderNames: commanders.names,
+      commanderCards: [commanders.primary, commanders.partner].filter(Boolean),
       commanderTexts: [commanders.primary?.text, commanders.partner?.text],
       deckSize: commanders.deckSize,
       themeCardNames,
