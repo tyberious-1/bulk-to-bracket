@@ -117,7 +117,7 @@ Three ways to get there, all on their own tab:
 
 ### 2) Upload ManaBox CSV
 
-Export your collection from ManaBox and upload the `.csv`.
+Export your collection from ManaBox and upload the `.csv`. A full export lists your binders, so you can tick which ones count.
 
 ### 3) Generate
 

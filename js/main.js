@@ -698,7 +698,11 @@ function renderBinderOptions(collection) {
       </label>
       <div class="binder-note">${deckNote}${listNote}</div>`
     : listNote ? `<div class="binder-note">${listNote.trim()}</div>` : "";
-  wrap.innerHTML = binderList + deckToggle;
+  // Without this, a build with everything unticked is 99 basic lands and no reason why.
+  const nothingCounted = collection.entries.length
+    ? ""
+    : `<div class="binder-note" role="alert">⚠️ Nothing is ticked, so there are no cards to build with. Tick at least one.</div>`;
+  wrap.innerHTML = binderList + deckToggle + nothingCounted;
   wrap.classList.remove("hidden");
 }
 
