@@ -663,13 +663,15 @@ csvFileInput.addEventListener("change", async () => {
 
 // A full ManaBox export holds binders, decks and wish lists. Wish lists are never
 // owned; decks are owned but already built, so the player chooses whether their
-// cards count. A single-binder export has neither and shows nothing here.
+// cards count, and which binders count. A single-binder export shows nothing here.
 function renderBinderOptions(collection) {
   const wrap = document.getElementById("binderOptions");
   if (!wrap) return;
 
   const summary = collection?.binderSummary;
-  if (!summary || (!summary.deck && !summary.list)) {
+  const binders = summary?.binders || [];
+  const pickBinders = binders.length > 1 || binders.some((b) => collection.offBinders.includes(b.name.toLowerCase()));
+  if (!summary || (!summary.deck && !summary.list && !pickBinders)) {
     wrap.classList.add("hidden");
     wrap.innerHTML = "";
     return;
@@ -681,27 +683,49 @@ function renderBinderOptions(collection) {
   const deckNote = collection.includesDecks
     ? `Cards in your decks are counted.`
     : `The ${summary.deck} card${summary.deck === 1 ? " in a deck is" : "s in decks are"} excluded.`;
-  wrap.innerHTML = summary.deck
+  const binderList = pickBinders
+    ? `<div class="binder-note">Binders to count:</div>` + binders.map((b) => `
+      <label class="binder-option">
+        <input type="checkbox" data-binder="${escapeHtml(b.name)}" ${collection.offBinders.includes(b.name.toLowerCase()) ? "" : "checked"} />
+        ${escapeHtml(b.name)} (${b.quantity} card${b.quantity === 1 ? "" : "s"})
+      </label>`).join("")
+    : "";
+  const deckToggle = summary.deck
     ? `
       <label class="binder-option">
         <input id="includeDecksToggle" type="checkbox" ${collection.includesDecks ? "checked" : ""} />
         Count the ${summary.deck} card${summary.deck === 1 ? "" : "s"} that are in my decks
       </label>
-      <div class="binder-note">${deckNote} Binders are always counted.${listNote}</div>`
-    : `<div class="binder-note">Binders are counted.${listNote}</div>`;
+      <div class="binder-note">${deckNote}${listNote}</div>`
+    : listNote ? `<div class="binder-note">${listNote.trim()}</div>` : "";
+  // Without this, a build with everything unticked is 99 basic lands and no reason why.
+  const nothingCounted = collection.entries.length
+    ? ""
+    : `<div class="binder-note" role="alert">⚠️ Nothing is ticked, so there are no cards to build with. Tick at least one.</div>`;
+  wrap.innerHTML = binderList + deckToggle + nothingCounted;
   wrap.classList.remove("hidden");
 }
 
 document.addEventListener("change", (event) => {
-  if (event.target.id !== "includeDecksToggle") return;
+  const { id, dataset, checked } = event.target;
+  const binder = dataset?.binder;
+  if (id !== "includeDecksToggle" && binder === undefined) return;
   const current = getOwnedCollection();
   if (!current?.sourceRows) return;
 
-  setOwnedCollection(buildCollectionFromRows(current.sourceRows, { includeDecks: event.target.checked }));
+  let { includesDecks: includeDecks, offBinders } = current;
+  if (binder === undefined) includeDecks = checked;
+  else {
+    offBinders = offBinders.filter((name) => name !== binder.toLowerCase());
+    if (!checked) offBinders.push(binder.toLowerCase());
+  }
+  setOwnedCollection(buildCollectionFromRows(current.sourceRows, { includeDecks, offBinders }));
+  renderBinderOptions(getOwnedCollection());
   currentRunContext = null;
   resetCommanderScan();
   renderCommandersTab();
-  showToast(event.target.checked ? "Counting cards in decks." : "Leaving out cards in decks.");
+  const what = binder === undefined ? "cards in decks" : binder;
+  showToast(checked ? `Counting ${what}.` : `Leaving out ${what}.`);
 });
 
 // The partner field's eligibility filter reads the current primary pick on

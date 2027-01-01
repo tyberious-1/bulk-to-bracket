@@ -13,6 +13,13 @@ const CSV_PLAIN = [
   "Elvish Mystic,M19,3"
 ].join("\n");
 
+const CSV_BINDERS = [
+  "Binder Name,Binder Type,Name,Quantity",
+  "Main,binder,Llanowar Elves,2",
+  "Trade,binder,Elvish Mystic,1",
+  "Temp Out,binder,Sol Ring,1"
+].join("\n");
+
 runSuite("csv", {
   "parseCsvText: a single-binder export has no binder columns and every row is a binder row": function () {
     const rows = parseCsvText(CSV_PLAIN);
@@ -45,6 +52,20 @@ runSuite("csv", {
     assertEqual(collection.binderSummary.deck, 0);
     assertEqual(collection.binderSummary.list, 0);
     assertEqual(collection.entries.length, 2);
+  },
+
+  "buildCollectionFromRows: an unticked binder is left out, the others stay": function () {
+    const rows = parseCsvText(CSV_BINDERS);
+    const collection = buildCollectionFromRows(rows, { offBinders: ["trade"] });
+    assertTrue(!collection.byNormalized.has(normalizeCardName("Elvish Mystic")));
+    assertEqual(collection.byNormalized.get(normalizeCardName("Llanowar Elves")), 2);
+    assertEqual(collection.binderSummary.binders.length, 3);
+  },
+
+  "buildCollectionFromRows: the temp out binder starts unticked and can be ticked": function () {
+    const rows = parseCsvText(CSV_BINDERS);
+    assertTrue(!buildCollectionFromRows(rows).byNormalized.has(normalizeCardName("Sol Ring")));
+    assertTrue(buildCollectionFromRows(rows, { offBinders: [] }).byNormalized.has(normalizeCardName("Sol Ring")));
   },
 
   "parseCsvText: rejects a file without Name and Quantity": function () {

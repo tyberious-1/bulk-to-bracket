@@ -75,7 +75,8 @@ counts. Creatures, Vehicles and Spacecraft all count (Seth, 2026-12-31; the PDH 
 A single-binder export has no `Binder Type` column; a full export has binder /
 deck / list rows. `js/collection/csv.js` keeps the type on every row: wish-list
 rows are never owned, deck rows are excluded unless the player ticks "Count the cards
-in my decks" (the `binderOptions` control under the file input). The friend's
+in my decks" (the `binderOptions` control under the file input). The same control ticks each binder on or off; a binder named
+"temp out" starts off (`DEFAULT_OFF_BINDERS`, Seth's rule). The choice lasts until the next upload or reload. The friend's
 export (see memory) is the multi-binder case for testing.
 
 
