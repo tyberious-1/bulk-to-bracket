@@ -42,7 +42,8 @@ Layout:
   card type; also `CENTER_UPGRADE_MAX` 12, `CENTER_LINK_KEEP` 3, `CENTER_STRONG_LINK` 14 and `curveHasRoom(curvePlan, cmc, card)`,
   which lets a card with `centerWeight` of 14 or more skip the curve band cap), `deck.js` (pools, the fill, swaps;
   the dead-text swaps read cards through `js/analysis/machine.js`),
-  `manabase.js`, `bracket.js`
+  `manabase.js`, `bracket.js` (two-card combos come from `js/analysis/combo-data.js`, a generated file: refresh it with
+  `node dev/tools/make_combo_data.js`, never by hand, and keep the Commander Spellbook credit in the report and README)
 - `js/ui/` — tab rendering (`commanders-tab.js`, `theme-tab.js`,
   `collection-analytics.js`, `commander.js`, `report.js`, `status.js`),
   autocomplete, charts, export, hover previews
