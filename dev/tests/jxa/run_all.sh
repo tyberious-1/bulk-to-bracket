@@ -11,6 +11,7 @@ for t in dev/tests/jxa/*.test.js; do
   case "$t" in
     *commanders-tab*) extra=(js/ui/commanders-tab.js);;
     *theme-tab*) extra=(js/ui/theme-tab.js);;
+    *analytics-tab*) extra=(js/ui/collection-analytics.js);;
     *export*) extra=(js/ui/export.js);;
     *) extra=();;
   esac

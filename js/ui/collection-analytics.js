@@ -609,6 +609,32 @@ function renderConnectionsSection(collection) {
   return '<div class="analytics-section">' + renderCollapsible('card-connections', 'Engines your cards connect into (' + web.channels.length + ' kinds)', body) + '</div>';
 }
 
+// How much of the collection has card data. `waiting` names were never answered (new cards, another binder, a failed
+// request) and can be fetched; `unknown` names were answered with "no such card".
+function getCollectionLoadState(collection) {
+  const entries = getCollectionEntries(collection);
+  const state = { total: entries.length, loaded: 0, waiting: 0, unknown: [] };
+  for (const entry of entries) {
+    if (cardCache.get(entry.normalizedName)) state.loaded += 1;
+    else if (cardCache.has(entry.normalizedName)) state.unknown.push(entry.rawName);
+    else state.waiting += 1;
+  }
+  return state;
+}
+
+// Shown above the numbers whenever they do not cover the whole collection.
+function renderLoadNotice(state) {
+  let html = '';
+  if (state.waiting) {
+    html += '<div class="empty-state" role="status"><p>Only ' + state.loaded + ' of ' + state.total + ' different cards are loaded, so every number below is too low.</p>';
+    html += '<button id="fetchCardDataBtn" type="button">Fetch the other ' + state.waiting + '</button></div>';
+  }
+  if (state.unknown.length) {
+    html += '<p class="detail-note">Not counted, because Scryfall did not recognize the name: ' + nameList(state.unknown, 10) + '.</p>';
+  }
+  return html;
+}
+
 function renderAnalyticsPanel() {
   const panel = document.getElementById("analyticsPanel");
   if (!panel) return;
@@ -625,7 +651,19 @@ function renderAnalyticsPanel() {
     return;
   }
 
-  if (!cardCache || !cardCache.size) {
+  const loadState = getCollectionLoadState(collection);
+  if (!loadState.total) {
+    cachedByTypeSubtype = null;
+    panel.innerHTML = `
+      <div class="empty-state">
+        <p>No cards are being counted. Tick at least one binder on the Build a Deck tab.</p>
+      </div>
+    `;
+    bindAnalyticsTab();
+    return;
+  }
+
+  if (!loadState.loaded && loadState.waiting) {
     cachedByTypeSubtype = null;
     panel.innerHTML = `
       <div class="empty-state">
@@ -650,7 +688,7 @@ function renderAnalyticsPanel() {
     roleGroups.get(entry.role).push(entry);
   });
 
-  let html = renderCollectionSummary(byTypeSubtype, bySupportRole, monoColorDist);
+  let html = renderLoadNotice(loadState) + renderCollectionSummary(byTypeSubtype, bySupportRole, monoColorDist);
 
   // Color distribution
   html += '<div class="analytics-section">';
@@ -695,9 +733,18 @@ function renderAnalyticsPanel() {
   createMultiColorChart(multiColorDist);
 }
 
+let analyticsFetchBusy = false;
+
 async function fetchCollectionCardData() {
   const collection = getOwnedCollection();
-  if (!collection) return;
+  if (!collection || analyticsFetchBusy) return;
+
+  analyticsFetchBusy = true;
+  const btn = document.getElementById("fetchCardDataBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Fetching...";
+  }
 
   try {
     updateProgress(5, "Fetching card data...");
@@ -711,12 +758,16 @@ async function fetchCollectionCardData() {
         );
       }
     );
-    updateProgress(100, "Card data loaded", `${collection.uniqueRawNames.length} cards`);
-    renderAnalyticsPanel();
+    const { total, loaded, waiting } = getCollectionLoadState(collection);
+    updateProgress(100, waiting ? "Some cards did not load" : "Card data loaded", `${loaded} of ${total} cards`);
+    if (waiting) showToast(`${waiting} cards did not load. Try again in a minute.`);
   } catch (error) {
     console.error(error);
     showToast(error.message || "Unable to fetch card data.");
     updateProgress(0, "Error");
+  } finally {
+    analyticsFetchBusy = false;
+    renderAnalyticsPanel();
   }
 }
 

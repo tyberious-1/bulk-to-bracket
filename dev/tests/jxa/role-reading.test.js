@@ -26,6 +26,11 @@ runSuite("role-reading", {
 
   "removal: a power drop or your own creature pumped is not removal": () => {
     assertEqual(rrRoles("Dull Aura", "enchantment — aura", "Enchant creature\nEnchanted creature gets -3/-0."), "");
+    assertEqual(rrRoles("Small Shrink", "instant", "Target creature gets -3/-0 until end of turn."), "");
+    assertEqual(rrRoles("X Shrink", "instant", "Target creature gets -X/-0 until end of turn."), "");
+    assertEqual(rrRoles("Shrink Then Kill", "instant", "Target creature gets -3/-0 until end of turn. Then if that creature's power is 0 or less, destroy it."), "removal");
+    assertEqual(rrRoles("Real Shrink", "instant", "Target creature gets -0/-3 until end of turn."), "removal");
+    assertEqual(rrRoles("X Kill", "instant", "Target creature gets -X/-X until end of turn."), "removal");
     assertEqual(rrRoles("Growth Spurt", "instant", "Target creature you control gets +2/+2 until end of turn."), "");
   },
 
@@ -44,6 +49,13 @@ runSuite("role-reading", {
   "wipe: one-sided sweepers count, a wipe of only your own creatures does not": () => {
     assertEqual(rrRoles("Foe Fade", "sorcery", "Creatures your opponents control get -3/-3 until end of turn."), "wipe");
     assertEqual(rrRoles("Self Purge", "sorcery", "Destroy all creatures you control."), "");
+  },
+
+  "a spell with a land on the back is read by its spell side only": () => {
+    const card = { name: "Spark Field // Spark Cave", type: "instant // land", text: "spark field deals 1 damage to any target.\n{t}: add {r}.", raw: { card_faces: [{ name: "Spark Field", oracle_text: "Spark Field deals 1 damage to any target." }, { name: "Spark Cave", oracle_text: "{T}: Add {R}." }] } };
+    assertEqual(getCollectionRoles(card).join(","), "removal");
+    const landFront = { name: "Cave // Beast", type: "land // creature — beast", text: "{t}: add {r}.\ndraw a card.", raw: card.raw };
+    assertEqual(getCollectionRoles(landFront).join(","), "");
   },
 
   "getCollectionRoles: lands have no role, roles come back in a fixed order": () => {
