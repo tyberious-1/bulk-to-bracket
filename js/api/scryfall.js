@@ -88,9 +88,9 @@ async function fetchScryfallCardByName(cardName) {
   throw new Error(`Scryfall lookup failed for ${cardName}`);
 }
 
-// Creatures that qualify as Pauper commanders through a printing other than the one a lookup returns: about 970 names, six
+// Cards that qualify as Pauper commanders through a printing other than the one a lookup returns: about 970 names, six
 // pages. Kept a week in localStorage; an older copy is used at once and refreshed behind the scenes.
-const PAUPER_COMMANDER_QUERY = "is:paupercommander t:creature -r:uncommon";
+const PAUPER_COMMANDER_QUERY = "is:paupercommander (t:creature or t:vehicle or t:spacecraft) -r:uncommon";
 const PAUPER_COMMANDER_STORAGE_KEY = "mtg_commander_builder_pauper_commanders_v1";
 const PAUPER_COMMANDER_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const PAUPER_COMMANDER_PAGE_GAP_MS = 500;

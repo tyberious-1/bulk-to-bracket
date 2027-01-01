@@ -92,7 +92,7 @@ browser or served as static files — there is nothing to compile:
 
 - `index.html` — the main app, default Commander format.
 - `pauper.html` — Pauper Commander (PDH): commander must be an uncommon
-  creature, every other nonland card must be common. Shares every `js/`
+  creature, Vehicle or Spacecraft, every other nonland card must be common. Shares every `js/`
   file with `index.html`; the only difference is one inline
   `setActiveFormat("pauperCommander")` script tag (see `js/format.js` under
   `btb-architecture`) and page-specific copy/placeholders.

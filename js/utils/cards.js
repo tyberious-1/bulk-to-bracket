@@ -212,12 +212,11 @@ function canBeCommander(card) {
   return COMMANDER_PERMITTED_SUBTYPES.some((subtype) => frontType.includes(subtype));
 }
 
-// Pauper Commander (PDH): any uncommon creature, legendary or not. No
-// COMMANDER_PERMITTED_SUBTYPES escape hatch and no "can be your commander"
-// text rule -- PDH's own rule is literally "any uncommon creature."
+// Pauper Commander (PDH): any uncommon creature, Vehicle or Spacecraft,
+// legendary or not. No "can be your commander" text rule.
 //
 // One uncommon printing is enough, but a card record holds the rarity of a single printing. pauperCommanderNames holds the
-// creatures whose other printings qualify them (loadPauperCommanderNames in scryfall.js); while it is empty only the
+// cards whose other printings qualify them (loadPauperCommanderNames in scryfall.js); while it is empty only the
 // record's own rarity counts.
 let pauperCommanderNames = new Set();
 
@@ -227,7 +226,7 @@ function setPauperCommanderNames(names) {
 
 function canBePauperCommander(card) {
   const frontType = getCardType(card).split("//")[0];
-  if (!frontType.includes("creature")) return false;
+  if (!COMMANDER_PERMITTED_SUBTYPES.some((subtype) => frontType.includes(subtype))) return false;
   return card?.rarity === "uncommon" || pauperCommanderNames.has(normalizeCardName(card?.name || ""));
 }
 

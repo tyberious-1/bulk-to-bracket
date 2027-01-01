@@ -20,7 +20,7 @@ The builder is designed to preserve **theme synergy** while also covering the **
 ## 🟢 Pauper Commander (PDH) Mode
 
 There's a second page, `pauper.html`, for **Pauper Commander (PDH)** — commander
-must be any **uncommon creature** (legendary or not), and every other nonland
+must be any **uncommon creature, Vehicle or Spacecraft** (legendary or not), and every other nonland
 card must be **common** rarity. It's linked from the banner at the top of the
 main app, and links back the same way.
 

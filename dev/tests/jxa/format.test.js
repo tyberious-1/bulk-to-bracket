@@ -47,11 +47,19 @@ runSuite("format", {
     try {
       assertTrue(canBePauperCommander(card), "on the list");
       assertTrue(!canBePauperCommander({ name: "Llanowar Elves", type: "creature — elf druid", rarity: "common" }), "not on the list");
-      assertTrue(!canBePauperCommander({ name: "Sample Vehicle", type: "artifact — vehicle", rarity: "common" }), "still creatures only");
+      assertTrue(canBePauperCommander({ name: "Sample Vehicle", type: "artifact — vehicle", rarity: "common" }), "a Vehicle on the list");
       assertTrue(canBePauperCommander({ name: "New Card", type: "creature — elf", rarity: "uncommon" }), "an uncommon printing needs no list");
     } finally {
       setPauperCommanderNames([]);
     }
+  },
+
+  "canBePauperCommander: an uncommon Vehicle or Spacecraft can lead, legendary or not": function () {
+    assertTrue(canBePauperCommander({ type: "artifact — vehicle", rarity: "uncommon" }));
+    assertTrue(canBePauperCommander({ type: "artifact — spacecraft", rarity: "uncommon" }));
+    assertTrue(!canBePauperCommander({ type: "artifact — vehicle", rarity: "rare" }), "rare");
+    assertTrue(!canBePauperCommander({ type: "artifact — equipment", rarity: "uncommon" }), "other artifacts");
+    assertTrue(!canBePauperCommander({ type: "artifact // artifact — vehicle", rarity: "uncommon" }), "Vehicle only on the back");
   },
 
   "canBePauperCommander: rejects an uncommon non-creature": function () {

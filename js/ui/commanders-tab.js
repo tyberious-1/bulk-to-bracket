@@ -232,7 +232,7 @@ function renderCommandersTab() {
     panel.innerHTML = pauper
       ? `
       <div class="empty-state">
-        <p>Find the uncommon creatures in your collection that are eligible to
+        <p>Find the uncommon creatures, Vehicles and Spacecraft in your collection that are eligible to
         lead a Pauper Commander deck. EDHREC has no Pauper Commander data, so
         this reads your collection's own card data instead.</p>
         <button id="findUnrankedBtn" type="button">Find my commanders</button>
@@ -510,7 +510,7 @@ async function scanUnrankedCommanders() {
     );
     if (!unrankedCommanders.length) {
       showToast(pauper
-        ? "No uncommon creatures eligible to be a Pauper Commander were found in this collection."
+        ? "No uncommon creatures, Vehicles or Spacecraft eligible to be a Pauper Commander were found in this collection."
         : "Every commander you own is already ranked by EDHREC.");
     }
   } catch (error) {
