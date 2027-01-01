@@ -168,6 +168,12 @@ all while staying true to what’s actually in your collection.
 
 ---
 
+## Credits
+
+Two-card combo data comes from [Commander Spellbook](https://commanderspellbook.com).
+
+---
+
 ## 📜 License
 
 MIT License

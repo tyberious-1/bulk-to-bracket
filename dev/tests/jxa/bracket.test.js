@@ -111,9 +111,8 @@ runSuite("bracket", {
     assertEqual(info.raisedBy[1].cards.join("|"), "Chrome Mox");
   },
 
-  "raisedBy names extra turns, combo pieces and tutors": function () {
+  "raisedBy names extra turns and tutors": function () {
     assertEqual(bracketInfoFor(["Time Warp", "Time Stretch"]).raisedBy[0].cards.join("|"), "Time Warp|Time Stretch");
-    assertEqual(bracketInfoFor(["Protean Hulk", "Food Chain"]).raisedBy[0].cards.join("|"), "Protean Hulk|Food Chain");
     const tutors = bracketInfoFor(["Diabolic Intent", "Eladamri's Call", "Green Sun's Zenith"]);
     assertEqual(tutors.bracket, 3);
     assertEqual(tutors.raisedBy[0].cards.length, 3);
@@ -132,5 +131,57 @@ runSuite("bracket", {
     assertTrue(text.endsWith("Without it, this deck would be Bracket 2."), text);
     assertTrue(describeBracketReason(bracketInfoFor(["Time Warp", "Time Stretch"])).endsWith("Without these cards, this deck would be Bracket 2."));
     assertEqual(describeBracketReason(bracketInfoFor([])), "Nothing found that raises it.");
+  },
+
+  // Two-card combos come from Commander Spellbook's list (combo-data.js). Seth's own pair is the first case.
+  "a two-card combo with the commander raises the bracket, and only the other card can be cut": function () {
+    const info = bracketInfoFor(["Flourishing Defenses"], "High Perfect Morcant");
+    assertEqual(info.bracket, 4);
+    assertEqual(info.raisedBy[0].cards.join("|"), "High Perfect Morcant|Flourishing Defenses");
+    assertEqual(info.bracketWithout, 2);
+    assertEqual(describeBracketReason(info),
+      "Raised to Bracket 4 by High Perfect Morcant + Flourishing Defenses (a two-card combo). Without Flourishing Defenses, this deck would be Bracket 2.");
+    assertEqual(info.combos[0].url, "https://commanderspellbook.com/combo/1084-7151");
+  },
+
+  "one half of a combo does not raise the bracket": function () {
+    assertEqual(bracketInfoFor(["Flourishing Defenses"]).bracket, 2);
+    assertEqual(bracketInfoFor(["Protean Hulk", "Food Chain"]).bracket, 2, "two combo cards that do not combo together");
+  },
+
+  "a pair that needs something more is listed but does not raise the bracket": function () {
+    const info = bracketInfoFor(["Exquisite Blood", "Sanguine Bond"]);
+    assertEqual(info.bracket, 2);
+    assertEqual(info.combos.length, 1);
+    assertEqual(info.combos[0].level, 0);
+  },
+
+  "a combo of two Game Changers is named beside the Game Changer rule": function () {
+    const info = bracketInfoFor(["Thassa's Oracle", "Demonic Consultation"]);
+    assertEqual(info.bracket, 4);
+    assertEqual(info.raisedBy[0].cards.length, 2);
+  },
+
+  "a combo that only works with a card as commander is skipped when that card is in the 99": function () {
+    const pair = TWO_CARD_COMBO_PAIRS[4].split(" ").find((p) => p.includes("c"));
+    const nameOf = (piece) => TWO_CARD_COMBO_CARDS.split("|").find((c) => c.startsWith(parseInt(piece, 10) + ":")).replace(/^\d+:/, "");
+    const [leader, other] = pair.split("-").sort((a, b) => b.includes("c") - a.includes("c")).map(nameOf);
+    assertEqual(findTwoCardCombos([{ name: other }], leader).length, 1, `${leader} leading ${other}`);
+    assertEqual(findTwoCardCombos([{ name: other }, { name: leader }], "Test Commander").length, 0);
+  },
+
+  "two-faced cards are found by full name or front face": function () {
+    const two = TWO_CARD_COMBO_CARDS.split("|").find((c) => c.includes(" // "));
+    const id = parseInt(two, 10), full = two.replace(/^\d+:/, "");
+    const pair = Object.values(TWO_CARD_COMBO_PAIRS).join(" ").split(" ").find((p) => !p.includes("c") && p.split("-").includes(String(id)));
+    const otherId = pair.split("-").find((x) => x !== String(id));
+    const other = TWO_CARD_COMBO_CARDS.split("|").find((c) => c.startsWith(otherId + ":")).replace(/^\d+:/, "");
+    assertEqual(findTwoCardCombos([{ name: full }, { name: other }], "X").length, 1);
+    assertEqual(findTwoCardCombos([{ name: full.split(" // ")[0] }, { name: other }], "X").length, 1);
+  },
+
+  "no two combo cards share a front-face name": function () {
+    const fronts = TWO_CARD_COMBO_CARDS.split("|").map((c) => normalizeCardName(c.replace(/^\d+:/, "").split(" // ")[0]));
+    assertEqual(new Set(fronts).size, fronts.length);
   }
 });

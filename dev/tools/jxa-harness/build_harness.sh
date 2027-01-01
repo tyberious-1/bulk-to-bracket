@@ -15,6 +15,7 @@ scripts=(
   js/analysis/themes.js
   js/analysis/mechanics-data.js
   js/analysis/catalog-data.js
+  js/analysis/combo-data.js
  js/analysis/abilities.js
   js/analysis/scoring.js
   js/analysis/engines.js

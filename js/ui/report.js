@@ -91,6 +91,21 @@ function displayDeckSummary(deck, commanderName, commanderColors) {
   if (summary) summary.innerHTML = "";
 }
 
+// The combos behind a bracket, each linked to its page, with the credit Commander Spellbook's terms ask for.
+function renderComboList(combos) {
+  if (!combos.length) return "";
+  const list = (items) => items
+    .map(({ cards, url }) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cards.join(" + "))}</a>`)
+    .join("<br>");
+  const firm = combos.filter((combo) => combo.level > 0);
+  const maybe = combos.filter((combo) => combo.level === 0);
+  return `<div class="power-card-subtitle power-card-reason" id="bracketCombos">${[
+    firm.length ? `Two-card combos in this deck:<br>${list(firm)}` : "",
+    maybe.length ? `Could combo with a little help, so talk it over with your table. Not counted in the bracket:<br>${list(maybe)}` : "",
+    `Combo data from <a href="https://commanderspellbook.com" target="_blank" rel="noopener noreferrer">Commander Spellbook</a>.`
+  ].filter(Boolean).join("<br>")}</div>`;
+}
+
 function displayDeckBracket(bracketInfo) {
   const el = document.getElementById("deckBracket");
   const badgeClass =
@@ -108,6 +123,7 @@ function displayDeckBracket(bracketInfo) {
       </div>
       <div class="badge ${badgeClass}">${escapeHtml(bracketInfo.label)}</div>
       <div class="power-card-subtitle power-card-reason" id="bracketReason">${escapeHtml(describeBracketReason(bracketInfo))}</div>
+      ${renderComboList(bracketInfo.combos)}
     </div>
   `;
 }

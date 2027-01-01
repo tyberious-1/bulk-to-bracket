@@ -6,6 +6,7 @@ Look here before writing a new tool; scratchpad tools are lost on reboot, so mov
 ## dev/tools/
 
 - `make-app-zip.sh`: Zips just the app: index.html, pauper.html, style.css, js/ and README.md (about 0.6 MB). Leaves out tools/ (fixtures, one of them a friend's collection), tests/, docs/, .git and any personal CSV, so nothing private or heavy goes along.
+- `make_combo_data.js`: Builds js/analysis/combo-data.js: every two-card combo in Commander Spellbook's bulk file, with how the bracket rules treat it. Usage (from the repo root): node dev/tools/make_combo_data.js [variants.json.gz] With no file it downloads th...
 
 ## dev/tools/forge-sim
 
