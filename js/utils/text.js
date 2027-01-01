@@ -9,6 +9,13 @@ function getPrimaryCardName(name) {
   return String(name || "").split("//")[0].trim();
 }
 
+// A Map value by card name, whichever way the map spells a two-faced card: EDHREC lists some as "Front // Back" and others by
+// the front face alone, while a card record always has the full name.
+function getByCardName(map, name) {
+  const exact = map.get(normalizeCardName(name));
+  return exact !== undefined ? exact : map.get(normalizeCardName(getPrimaryCardName(name)));
+}
+
 function normalizeUnicodeName(name) {
   return String(name || "")
     .normalize("NFD")

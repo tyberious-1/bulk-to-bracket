@@ -13,6 +13,8 @@ description: Use when something behaves oddly in the bulk-to-bracket repo (wrong
 
 - Scryfall's card-collection endpoint rejects "Front // Back" style double-faced
   names — look up the front face name instead.
+- EDHREC lists some two-part cards in full (Wear // Tear) and others by the front face alone, while a card record always has the full
+  name: look up EDHREC data by card name with `getByCardName` (`text.js`), never a bare `map.get`.
 - EDHREC's own "A // B" naming means a *partner commander pair*, not a
   double-faced card — same separator, opposite meaning, don't conflate them.
 - A card name can belong to two Scryfall cards: No Way Out is a black Midnight Hunt sorcery and a colorless Planechase plane, and the

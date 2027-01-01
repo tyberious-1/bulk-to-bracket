@@ -1,3 +1,18 @@
+runSuite("scoring: names of two-faced cards", {
+  "getByCardName: finds a front-face entry, prefers the full name, and returns undefined for neither": function () {
+    assertEqual(getByCardName(new Map([["front", 1]]), "Front // Back"), 1);
+    assertEqual(getByCardName(new Map([["front", 1], ["front // back", 2]]), "Front // Back"), 2);
+    assertEqual(getByCardName(new Map([["front", 1]]), "Other // Front"), undefined);
+  },
+  "a plan's signature card named by its front face gets the plan bonus": function () {
+    const card = { name: "Front // Back", type: "creature — bear // land", text: "", cmc: 2, colors: [] };
+    const bonus = (name) => scoreFallbackCard(card, [], getCommanderStrategyProfile("X", [], []), [],
+      { ...getModePreferences("theme:tokens", getCommanderStrategyProfile("X", [], [])), planSignature: new Map(name ? [[name, 0.5]] : []) });
+    assertTrue(bonus("front") > bonus(""), "front face");
+    assertEqual(bonus("front"), bonus("front // back"));
+  }
+});
+
 runSuite("scoring", {
   "detectRole: exiling only your own creatures is not a wipe": function () {
     const own = { type: "Enchantment", text: "When this enchantment enters, exile all creatures you control. Then create that many 5/5 red dragon creature tokens with flying." };

@@ -1140,7 +1140,7 @@ function getThemeFocusAdjustment(card, tags, modePrefs) {
   // lift that grows with how often decks of the plan play it. Measured on 27
   // plans before this, a plan build held about the same signature cards as the
   // default build, because only tag matches steered it.
-  const signatureRate = modePrefs.planSignature?.get(normalizeCardName(card.name));
+  const signatureRate = modePrefs.planSignature ? getByCardName(modePrefs.planSignature, card.name) : undefined;
   if (signatureRate !== undefined) adjustment += PLAN_SIGNATURE_BONUS + PLAN_SIGNATURE_BONUS * signatureRate;
 
   // No per-tribe addition here: scoreFallbackCard's own tribal loop
