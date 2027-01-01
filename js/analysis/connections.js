@@ -132,7 +132,9 @@ function readCardLinks(card, knownTypes) {
         case "counters": if (e.counter === "+1/+1") gives.add("counters"); break;
         case "gain-life": case "lose-life": gives.add("life-event"); break;
         case "land-to-battlefield": gives.add("landfall"); break;
-        case "destroy": case "damage": gives.add("dies"); break;
+        // "Destroy target artifact" and damage to a player never make a creature die.
+        case "destroy": if (/\bdestroy(?:s|ed)? (?:it|them)\b|\bdestroy[^.]*\b(?:creatures?|permanents?)\b/.test(line)) gives.add("dies"); break;
+        case "damage": if (/\bdamage[^.]*\b(?:creatures?|permanents?|any (?:other )?targets?|targets|to it)\b/.test(line)) gives.add("dies"); break;
         case "sacrifice": gives.add("sacrifice-event"); break;
         case "anthem-lord": {
           const word = String(e.type || "").replace(/ves$/, "f").replace(/s$/, "");

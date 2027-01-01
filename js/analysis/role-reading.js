@@ -34,7 +34,9 @@ function abilityRemoves(text) {
   if (/deals? (?:\w+|x) damage (?:divided as you choose )?(?:among|to) [^.]*?(?:any target|target (?:\w+ )*?(?:creature|planeswalker|battle)|up to \w+ target)/.test(t)) return true;
   if (/deals? damage equal to [^.]*?power to (?:another )?target (?:\w+ )*?(?:creature|planeswalker)/.test(t)) return true;
   if (/\bfights? (?:up to one )?(?:another )?target\b/.test(t) || /\bfights? (?:up to one )?(?:target )?creature (?:an opponent|you don't)/.test(t)) return true;
-  if (/target (?:\w+ )*?creature(?:s)? (?:an opponent controls |you don't control )?(?:gets?|get) [+-]?[0-9x]+\/-[0-9x]+/.test(t) && !/creatures? you control/.test(t.split(/gets?|get/)[0])) return true;
+  // A toughness drop can kill; a power-only drop (-3/-0) cannot.
+  if (/target (?:\w+ )*?creature(?:s)? (?:an opponent controls |you don't control )?(?:gets?|get) [+-]?[0-9x]+\/-(?:x|[1-9]\d*)/.test(t) && !/creatures? you control/.test(t.split(/gets?|get/)[0])) return true;
+  if (/target (?:\w+ )*?creature gets? [+-]?[0-9x]+\/-0[^\n]*\bdestroy it\b/.test(t)) return true;
   if (/put (?:a|an|two|three|x|\d+) -1\/-1 counters? on target (?:\w+ )*?creature/.test(t) && !/target [^.]*you control/.test(t)) return true;
   // An edict: the opponent picks the creature.
   if (/(?:each opponent|each player|target (?:player|opponent)|defending player) sacrifices (?:a|an|one|two|three|x|\w+) (?:\w+ )?(?:or \w+ )?(?:creatures?|artifacts?|enchantments?|permanents?|planeswalkers?|vehicles?)/.test(t)) return true;
@@ -89,8 +91,20 @@ function abilityUntapsLand(text) {
   return /\buntap (?:target|all|up to \w+) lands?\b|\buntap target land\b/.test(text);
 }
 
+// A spell with a land on the back (Spikefield Hazard // Spikefield Cave) as its spell side alone; null for a card that is
+// a land in front, or whose face texts are not known.
+function spellSideOfLandCard(card) {
+  const front = getFrontFaceTypeLine(getCardType(card));
+  const text = card?.raw?.card_faces?.[0]?.oracle_text;
+  if (front.includes("land") || text === undefined) return null;
+  return { ...card, type: front, text: String(text).toLowerCase(), raw: undefined };
+}
+
 function getCollectionRoles(card) {
-  if (getCardType(card).includes("land")) return [];
+  if (getCardType(card).includes("land")) {
+    const spellSide = spellSideOfLandCard(card);
+    return spellSide ? getCollectionRoles(spellSide) : [];
+  }
   const roles = new Set(getRoleContributions(card));
   const lines = roleReadingLines(card);
 

@@ -26,4 +26,10 @@ description: Use when editing js/analysis/collection-summary.js, role-reading.js
   Deep 15, guesses). Measured 2026-11-09 on the 8,619 owned nonland cards (0.5 s): 16 of 24 channels read Deep, so a big
   collection does not separate engines; a fed-or-starved flag was tried first and read "fed" everywhere. The "dies" supply counts
   every destroy and damage effect, so it runs high. `byColor` gives the depth in a deck of one color (that color's single-color cards plus colorless; gold cards are left out, as in the role rows), and that is where engines separate: landfall G 28 against W 6, graveyard B 155. It reads each card alone, not card-to-card pairs.
-
+- Partly loaded data (2027-01-01): any lookup (even commander autocomplete) puts cards in cardCache, so "cache not empty" never
+  means "collection loaded". `getCollectionLoadState` counts loaded, waiting and unknown names and `renderLoadNotice` shows the gap with
+  a fetch button. A failed Scryfall request no longer marks its cards as unknown, so the next load asks again.
+- Power-only drops (-3/-0) are not removal; a spell with a land on the back is read by its spell side; "dies" makers are only destroy
+  and damage that can hit a creature (owned cards: removal 1,533 to 1,495, dies makers 1,113 to 824). Gaps: "deals damage equal to its power"
+  (bite spells) is not labeled damage, and a destroy that names a creature type ("target Knight") is not read as a creature dying.
+- Browser check: `node dev/tools/jxa-harness/analytics_smoke.js [index.html|pauper.html]` (real clicks, failed fetch and retry, binders).

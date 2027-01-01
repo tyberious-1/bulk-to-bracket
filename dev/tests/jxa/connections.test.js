@@ -21,6 +21,18 @@ runSuite("connections", {
     assertEqual(dies.status, "thin");
   },
 
+  "only destroy and damage that can hit a creature make a creature die": () => {
+    const payoff = cnCard("Tithe", "enchantment", "Whenever another creature dies, you gain 1 life.");
+    const givers = (text) => cnRow(cnWeb([payoff, cnCard("Spell", "sorcery", text)]), "dies").givers;
+    assertEqual(givers("Destroy target artifact."), 0);
+    assertEqual(givers("Destroy target artifact or enchantment."), 0);
+    assertEqual(givers("Spell deals 3 damage to target player."), 0);
+    assertEqual(givers("Destroy target creature."), 1);
+    assertEqual(givers("Choose target creature. Spell deals 3 damage to it."), 1);
+    assertEqual(givers("Destroy all nonland permanents."), 1);
+    assertEqual(givers("Spell deals 3 damage to any target."), 1);
+  },
+
   "a payoff nothing feeds has depth zero": () => {
     const web = cnWeb([
       cnCard("Lone Payoff", "enchantment", "Whenever a land enters the battlefield under your control, you gain 1 life.")

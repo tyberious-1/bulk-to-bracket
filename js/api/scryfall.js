@@ -307,10 +307,8 @@ async function fetchCardDataBatchWithProgress(cardNames, progressCallback) {
         return fetchChunk(chunk, attempt + 1);
       }
 
-      console.warn("Scryfall chunk failed after retries; marking cards as unavailable.", error);
-      for (const requestedName of chunk) {
-        if (!cardCache.has(requestedName)) cardCache.set(requestedName, null);
-      }
+      // Left out of the cache, not marked as unknown (null): a later load asks for these names again.
+      console.warn("Scryfall chunk failed after retries; its cards stay unloaded until the next load.", error);
       return [];
     } finally {
       clearTimeout(timer);
