@@ -1,7 +1,7 @@
 // Scryfall access: single-card lookups, autocomplete, and the batched
 // collection endpoint used to hydrate an entire uploaded CSV.
 //
-// Depends on: cache.js, constants.js, http.js, text.js, themes.js
+// Depends on: cache.js, cards.js, constants.js, format.js, http.js, text.js, themes.js
 
 function pickCommanderImage(data) {
   if (data.image_uris?.normal) return data.image_uris.normal;
@@ -88,8 +88,72 @@ async function fetchScryfallCardByName(cardName) {
   throw new Error(`Scryfall lookup failed for ${cardName}`);
 }
 
+// Cards that qualify as Pauper commanders through a printing other than the one a lookup returns: about 970 names, six
+// pages. Kept a week in localStorage; an older copy is used at once and refreshed behind the scenes.
+const PAUPER_COMMANDER_QUERY = "is:paupercommander (t:creature or t:vehicle or t:spacecraft) -r:uncommon";
+const PAUPER_COMMANDER_STORAGE_KEY = "mtg_commander_builder_pauper_commanders_v1";
+const PAUPER_COMMANDER_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const PAUPER_COMMANDER_PAGE_GAP_MS = 500;
+const PAUPER_COMMANDER_PAGE_TIMEOUT_MS = 6000;
+const PAUPER_COMMANDER_RETRY_MS = 60000;
+
+let pauperCommanderNamesReady = null;
+
+function readPauperCommanderPayload(raw, now) {
+  try {
+    const payload = JSON.parse(raw);
+    if (!Array.isArray(payload?.names) || !payload.names.length) return null;
+    return { names: payload.names, fresh: now - Number(payload.savedAt || 0) <= PAUPER_COMMANDER_MAX_AGE_MS };
+  } catch (error) {
+    return null;
+  }
+}
+
+// All pages or an error: a partial list is never used or saved.
+async function fetchPauperCommanderNames() {
+  const names = [];
+  let url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(PAUPER_COMMANDER_QUERY)}&unique=cards`;
+  while (url) {
+    const page = await fetchJsonWithTimeout(url, {}, PAUPER_COMMANDER_PAGE_TIMEOUT_MS);
+    for (const card of page.data || []) names.push(card.name);
+    url = page.has_more ? page.next_page : null;
+    if (url) await sleep(PAUPER_COMMANDER_PAGE_GAP_MS);
+  }
+  return names;
+}
+
+async function refreshPauperCommanderNames() {
+  try {
+    const names = await fetchPauperCommanderNames();
+    if (!names.length) return;
+    setPauperCommanderNames(names);
+    try {
+      localStorage.setItem(PAUPER_COMMANDER_STORAGE_KEY, JSON.stringify({ savedAt: Date.now(), names }));
+    } catch (error) { /* no room: fetched again next visit */ }
+  } catch (error) {
+    console.warn("Unable to load the Pauper commander list; judging each card by one printing.", error);
+    // Not retried on every lookup, so an outage costs one wait a minute at most.
+    setTimeout(() => { pauperCommanderNamesReady = null; }, PAUPER_COMMANDER_RETRY_MS);
+  }
+}
+
+// Resolves (never rejects) once canBePauperCommander can judge every printing. Does nothing outside the Pauper format.
+function loadPauperCommanderNames() {
+  if (!isPauperFormat()) return Promise.resolve();
+  if (!pauperCommanderNamesReady) {
+    let raw = null;
+    try { raw = localStorage.getItem(PAUPER_COMMANDER_STORAGE_KEY); } catch (error) { /* storage blocked */ }
+    const saved = readPauperCommanderPayload(raw, Date.now());
+    if (saved) setPauperCommanderNames(saved.names);
+    const refresh = saved && saved.fresh ? null : refreshPauperCommanderNames();
+    pauperCommanderNamesReady = saved ? Promise.resolve() : refresh;
+  }
+  return pauperCommanderNamesReady;
+}
+
 async function getCommander(name) {
   try {
+    await loadPauperCommanderNames();
     const data = await fetchScryfallCardByName(name);
     return convertScryfallCard(data);
   } catch (error) {
@@ -158,6 +222,7 @@ const SCRYFALL_RATE_LIMIT_WAIT_MAX_MS = 15000;
 
 async function fetchCardDataBatchWithProgress(cardNames, progressCallback) {
   await cardCacheReady;
+  await loadPauperCommanderNames();
 
   const uniqueNames = Array.from(new Set(cardNames.map(normalizeCardName)));
   const missingNames = uniqueNames.filter((name) => !cardCache.has(name));

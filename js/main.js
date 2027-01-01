@@ -828,6 +828,7 @@ bindCommandersTab();
 bindThemeTab();
 bindBottomUpTab();
 hydrateCardCacheFromStorage();
+loadPauperCommanderNames();
 renderPreviewEmptyState();
 renderCommandersTab();
 updateGenerateButtonState();

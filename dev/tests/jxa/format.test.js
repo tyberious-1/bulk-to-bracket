@@ -40,6 +40,28 @@ runSuite("format", {
     assertTrue(!canBePauperCommander({ type: "creature — elf", rarity: "common" }));
   },
 
+  "canBePauperCommander: a creature printed at uncommon in another set can lead": function () {
+    const card = { name: "Burning-Tree Emissary", type: "creature — human shaman", rarity: "common" };
+    assertTrue(!canBePauperCommander(card), "without the list, only this printing is known");
+    setPauperCommanderNames(["Burning-Tree Emissary", "Sample Vehicle"]);
+    try {
+      assertTrue(canBePauperCommander(card), "on the list");
+      assertTrue(!canBePauperCommander({ name: "Llanowar Elves", type: "creature — elf druid", rarity: "common" }), "not on the list");
+      assertTrue(canBePauperCommander({ name: "Sample Vehicle", type: "artifact — vehicle", rarity: "common" }), "a Vehicle on the list");
+      assertTrue(canBePauperCommander({ name: "New Card", type: "creature — elf", rarity: "uncommon" }), "an uncommon printing needs no list");
+    } finally {
+      setPauperCommanderNames([]);
+    }
+  },
+
+  "canBePauperCommander: an uncommon Vehicle or Spacecraft can lead, legendary or not": function () {
+    assertTrue(canBePauperCommander({ type: "artifact — vehicle", rarity: "uncommon" }));
+    assertTrue(canBePauperCommander({ type: "artifact — spacecraft", rarity: "uncommon" }));
+    assertTrue(!canBePauperCommander({ type: "artifact — vehicle", rarity: "rare" }), "rare");
+    assertTrue(!canBePauperCommander({ type: "artifact — equipment", rarity: "uncommon" }), "other artifacts");
+    assertTrue(!canBePauperCommander({ type: "artifact // artifact — vehicle", rarity: "uncommon" }), "Vehicle only on the back");
+  },
+
   "canBePauperCommander: rejects an uncommon non-creature": function () {
     assertTrue(!canBePauperCommander({ type: "sorcery", rarity: "uncommon" }));
   },

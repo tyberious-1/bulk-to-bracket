@@ -216,7 +216,7 @@ function renderThemeTabResultsList() {
     container.innerHTML = `
       <p class="theme-tab-status">
         ${isPauperFormat()
-          ? `None of your owned uncommon creatures match ${escapeHtml(themeTabSelected.label)}.`
+          ? `None of your Pauper commanders match ${escapeHtml(themeTabSelected.label)}.`
           : `None of your owned commanders show up in EDHREC's top commanders for ${escapeHtml(themeTabSelected.label)}.`}
       </p>
     `;

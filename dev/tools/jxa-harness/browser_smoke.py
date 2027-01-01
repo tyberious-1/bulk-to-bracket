@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Browser smoke test: builds one deck through the real page (index.html or pauper.html) in headless
 Firefox, with every network call served from the harness fixtures (nothing leaves this machine, and your
-CSV is not read; a stand-in collection is made from dev/tools/jxa-harness/owned_raw.json).
+CSV is not read; a stand-in collection is made from dev/tools/jxa-harness/owned_raw.json). Exception: pauper.html asks
+Scryfall for its Pauper commander list at page load, before the fixtures take over.
 
 Usage: python3 dev/tools/jxa-harness/browser_smoke.py index.html "Greasefang, Okiba Boss"
        python3 dev/tools/jxa-harness/browser_smoke.py index.html "Omnath, Locus of Rage" --toggle   (also clicks the Event Engines switch)
