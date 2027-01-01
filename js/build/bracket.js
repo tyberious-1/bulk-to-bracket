@@ -38,7 +38,6 @@ function detectGameChangers(deck, commanderNames) {
 }
 
 function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNames) {
-  const names = deck.map((c) => normalizeCardName(c.name));
   const nonlands = deck.filter((c) => c.role !== "land");
 
   // By contribution, not by a card's single primary role -- the same reading
@@ -85,14 +84,18 @@ function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNa
   // twice overstated the very decks the gates below already catch.
   const gameChangers = detectGameChangers(deck, commanderNames);
   const gameChangerKeys = new Set(gameChangers.map((name) => normalizeCardName(name)));
-  const countExcludingGameChangers = (list) =>
-    names.filter((n) => list.includes(n) && !gameChangerKeys.has(n)).length;
+  const namesExcludingGameChangers = (list) =>
+    deck.map((c) => c.name).filter((name) => list.includes(normalizeCardName(name)) && !gameChangerKeys.has(normalizeCardName(name)));
 
-  const fastManaCount = countExcludingGameChangers(fastManaCards);
-  const tutorCount = countExcludingGameChangers(tutorCards);
-  const extraTurnCount = countExcludingGameChangers(extraTurnCards);
-  const massLandDenialCount = countExcludingGameChangers(massLandDenialCards);
-  const compactComboCount = countExcludingGameChangers(compactComboCards);
+  const fastManaCount = namesExcludingGameChangers(fastManaCards).length;
+  const tutors = namesExcludingGameChangers(tutorCards);
+  const extraTurns = namesExcludingGameChangers(extraTurnCards);
+  const massLandDenial = namesExcludingGameChangers(massLandDenialCards);
+  const compactCombos = namesExcludingGameChangers(compactComboCards);
+  const tutorCount = tutors.length;
+  const extraTurnCount = extraTurns.length;
+  const massLandDenialCount = massLandDenial.length;
+  const compactComboCount = compactCombos.length;
   const gameChangerCount = gameChangers.length;
 
   // Brackets are decided by the criteria the official system names, not by a
@@ -100,12 +103,14 @@ function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNa
   // so a sum of desirable-deck qualities can only drift from them: the support
   // package this builder deliberately fills used to contribute 7.45 of a 8.95
   // total, which read every honest Bracket 2 deck as Bracket 4.
+  //
+  // Each gate keeps the cards that tripped it, so the report can name them.
   const gates = [];
   let bracket = 2;
 
-  function requireAtLeast(minimum, reason) {
+  function requireAtLeast(minimum, why, cards) {
     if (bracket < minimum) bracket = minimum;
-    gates.push(reason);
+    gates.push({ minimum, why, cards });
   }
 
   // Brackets as of the 2026-12-14 update: 1-3 allow no intent to take more
@@ -114,22 +119,25 @@ function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNa
   // at 3 with no fast-mana ones, up to six at 4 with at most three fast mana;
   // past that is 5. Any combo pair counts, since the card data cannot say when
   // it assembles.
-  const fastManaGameChangerCount = gameChangers.filter((name) => GAME_CHANGER_FAST_MANA.has(normalizeCardName(name))).length;
-  if (massLandDenialCount > 0) requireAtLeast(5, `mass land denial: ${massLandDenialCount}`);
-  if (extraTurnCount >= 2) requireAtLeast(4, `more than one extra turn: ${extraTurnCount}`);
-  if (compactComboCount >= 2) requireAtLeast(4, `two-card combo pieces: ${compactComboCount}`);
-  if (gameChangerCount > 6) requireAtLeast(5, `more than six game changers: ${gameChangerCount}`);
-  else if (fastManaGameChangerCount > 3) requireAtLeast(5, `more than three fast-mana game changers: ${fastManaGameChangerCount}`);
-  else if (gameChangerCount > 3) requireAtLeast(4, `more than three game changers: ${gameChangerCount}`);
-  else if (fastManaGameChangerCount > 0) requireAtLeast(4, `fast-mana game changers: ${fastManaGameChangerCount}`);
-  else if (gameChangerCount > 0) requireAtLeast(3, `game changers: ${gameChangerCount}`);
+  // Checked separately, not as an else-if chain: a deck can break the total and the fast-mana limit at once.
+  const fastManaGameChangers = gameChangers.filter((name) => GAME_CHANGER_FAST_MANA.has(normalizeCardName(name)));
+  if (massLandDenialCount > 0) requireAtLeast(5, "mass land denial", massLandDenial);
+  if (extraTurnCount >= 2) requireAtLeast(4, "more than one extra-turn card", extraTurns);
+  if (compactComboCount >= 2) requireAtLeast(4, "cards often used in two-card combos", compactCombos);
+  if (gameChangerCount > 6) requireAtLeast(5, "more than six Game Changers", gameChangers);
+  else if (gameChangerCount > 3) requireAtLeast(4, "more than three Game Changers", gameChangers);
+  else if (gameChangerCount > 0) requireAtLeast(3, gameChangerCount === 1 ? "a Game Changer" : "Game Changers", gameChangers);
+  if (fastManaGameChangers.length > 3) requireAtLeast(5, "more than three fast-mana Game Changers", fastManaGameChangers);
+  else if (fastManaGameChangers.length > 0) {
+    requireAtLeast(4, fastManaGameChangers.length === 1 ? "a fast-mana Game Changer" : "fast-mana Game Changers", fastManaGameChangers);
+  }
 
   // Bracket 2 expects few tutors; past a handful the deck is playing a different
   // game even with no Game Changer in it. Most of the named tutors are
   // themselves Game Changers and were counted above, so in practice this fires
   // only for the handful that are not -- Diabolic Intent, Eladamri's Call,
   // Green Sun's Zenith, Finale of Devastation.
-  if (tutorCount >= 3) requireAtLeast(3, `heavy tutoring: ${tutorCount}`);
+  if (tutorCount >= 3) requireAtLeast(3, "three or more tutors, this app's own rule", tutors);
 
   // Exhibition is a deliberate choice rather than an accident, so it takes a
   // deck with no acceleration, no selection, no combo, and a curve saying that
@@ -140,7 +148,6 @@ function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNa
 
   if (powerCardCount === 0 && avgCmc > 3.2 && removalCount + wipeCount < 6) {
     bracket = 1;
-    gates.push("no accelerants, tutors or combos, and a slow curve");
   }
 
   // Bracket 5 (Unlimited, which includes cEDH) is assigned only by the card
@@ -157,8 +164,19 @@ function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNa
     gameChangerCount * 2
   ).toFixed(2));
 
+  // Only the gates that set the final bracket: a Game Changer does not explain a 5 that Armageddon caused.
+  const raisedBy = gates.filter((gate) => gate.minimum === bracket).map(({ why, cards }) => ({ why, cards }));
+
+  // What the same deck reads as with those cards gone. None is given when one of them is the commander, which cannot be cut.
+  const raisingKeys = new Set(raisedBy.flatMap((reason) => reason.cards).map(normalizeCardName));
+  const leaderKeys = (Array.isArray(commanderNames) ? commanderNames : [commanderNames]).filter(Boolean).map(normalizeCardName);
+  const bracketWithout = raisedBy.length && !leaderKeys.some((key) => raisingKeys.has(key))
+    ? estimateDeckBracket(deck.filter((c) => !raisingKeys.has(normalizeCardName(c.name))), commanderThemes, commanderColors, commanderNames).bracket
+    : null;
+
   const reasons = [];
-  if (gates.length) reasons.push(...gates);
+  if (gates.length) reasons.push(...gates.map((gate) => `${gate.why}: ${gate.cards.length}`));
+  else if (bracket === 1) reasons.push("no accelerants, tutors or combos, and a slow curve");
   else reasons.push("no game changers, mass land denial, extra-turn chain or two-card combo");
   if (fastManaCount) reasons.push(`fast mana: ${fastManaCount}`);
   if (extraTurnCount === 1) reasons.push("one extra-turn spell, which cannot chain");
@@ -171,9 +189,24 @@ function estimateDeckBracket(deck, commanderThemes, commanderColors, commanderNa
     label: getBracketLabel(bracket),
     score,
     reasons,
+    raisedBy,
+    bracketWithout,
     gameChangers,
     roleCounts
   };
+}
+
+// One plain sentence or two for the report: which cards set the bracket, why, and what it would be without them.
+function describeBracketReason(bracketInfo) {
+  const { bracket, raisedBy, bracketWithout } = bracketInfo;
+  if (!raisedBy.length) return "Nothing found that raises it.";
+
+  const causes = raisedBy.map(({ why, cards }) => `${cards.join(", ")} (${why})`).join("; ");
+  const cardCount = new Set(raisedBy.flatMap((reason) => reason.cards)).size;
+  const without = bracketWithout === null
+    ? ""
+    : ` Without ${cardCount === 1 ? "it" : "these cards"}, this deck would be Bracket ${bracketWithout}.`;
+  return `Raised to Bracket ${bracket} by ${causes}.${without}`;
 }
 
 function generateWarnings(deck, commanderThemes, bracketInfo) {

@@ -1,7 +1,7 @@
 // The Deck Report panel: skeletons, empty/error states, stat cards, bracket
 // badge, game changers, build breakdown, and warnings.
 //
-// Depends on: deck-stats.js, dom.js, text.js
+// Depends on: bracket.js, deck-stats.js, dom.js, text.js
 
 function renderLoadingState() {
   const preview = document.getElementById("exportPreview");
@@ -107,6 +107,7 @@ function displayDeckBracket(bracketInfo) {
         <div class="power-card-subtitle">A quick strength estimate based on your final list.</div>
       </div>
       <div class="badge ${badgeClass}">${escapeHtml(bracketInfo.label)}</div>
+      <div class="power-card-subtitle power-card-reason" id="bracketReason">${escapeHtml(describeBracketReason(bracketInfo))}</div>
     </div>
   `;
 }

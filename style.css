@@ -440,6 +440,7 @@ button:disabled {
 
 .power-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -447,8 +448,15 @@ button:disabled {
 
 .power-card-copy {
   display: flex;
+  flex: 1 1 0;
+  min-width: 0;
   flex-direction: column;
   gap: 6px;
+}
+
+/* A full row under the badge: beside it, a phone leaves the text a few words wide. */
+.power-card-reason {
+  flex: 1 0 100%;
 }
 
 .deck-bracket .badge {
