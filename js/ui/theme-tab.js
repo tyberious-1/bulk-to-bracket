@@ -29,7 +29,9 @@ const THEME_TAB_TAG_OVERRIDES = {
   // covers both landfall and land-tutoring text (see detectCardTags), and
   // EDHREC's real page for that is "lands-matter".
   lands: { label: "Lands Matter", slug: "lands-matter" },
-  etb: { label: "ETB", slug: "etb" }
+  etb: { label: "ETB", slug: "etb" },
+  // EDHREC's page is called "Colorless"; the detector reads colorless creatures, which is what the label says.
+  "colorless creatures": { label: "Colorless Creatures", slug: "colorless" }
 };
 
 // Tribal types with no EDHREC tag page of their own (too rare to track) --

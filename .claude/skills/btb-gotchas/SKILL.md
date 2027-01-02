@@ -112,3 +112,8 @@ description: Use when something behaves oddly in the bulk-to-bracket repo (wrong
   player to paste the text instead.
 
 
+- Colorless creatures (2027-01-01, `getColorlessCreatureJobs` in `cards.js`): `card.colors` is color IDENTITY, so a card's own color is
+  read from its mana cost or devoid. Jobs: body, maker (reminder text counts: Fabricate, job select), face-down (morph, disguise,
+  manifest, cloak) and payoff. Agreed with Scryfall on all 251 owned colorless creatures. Scryfall's `synergy-colorless` tag (63 cards)
+  also holds lands, mana and colorless-SPELL cards (Zhulodok, Ugin's Labyrinth) that this theme leaves out on purpose. A commander that only
+  makes colorless tokens (Saheeli) is not a colorless plan. Avoid regex lookbehind in `js/`: older phone browsers reject the whole file.
