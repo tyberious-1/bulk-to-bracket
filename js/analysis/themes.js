@@ -132,7 +132,7 @@ const TRIBAL_PLURAL_ALIASES = {
 // these after EDHREC's themes, so a plan nobody has posted (Charix as Lockdown) can still be built from the collection.
 // Each name resolves through getThemeAliases to tags detectCardTags produces.
 const APP_THEMES = [
-  "+1/+1 counters", "artifacts", "aristocrats", "auras", "blink", "burn", "card draw", "clones", "control", "counterspells",
+  "+1/+1 counters", "artifacts", "aristocrats", "auras", "blink", "burn", "card draw", "clones", "colorless creatures", "control", "counterspells",
   "defenders", "discard", "enchantress", "equipment", "etb", "extra combats", "extra turns", "glass cannon", "go wide", "graveyard",
   "group hug", "hatebears", "infect", "lands matter", "lifegain", "lockdown", "mill", "ninjutsu", "power matters",
   "proliferate", "reanimator", "sacrifice", "sagas", "spell copy", "spellslinger", "theft", "tokens",
@@ -197,6 +197,7 @@ function getThemeAliases(theme) {
     "thopters": ["thopter tribal", "thopters"],
     "constructs": ["construct tribal", "artifacts"],
     "x spells": ["x spells"],
+    "colorless": ["colorless creatures"],
     "burn": ["burn"],
     "discard": ["discard"],
     "etb": ["etb"],
@@ -350,6 +351,7 @@ function getCommanderThemeGroups(texts) {
   const ownWords = lowered.replace(/\([^)]*\)/g, "");
   if (/\bblights?\b|-1\/-1 counters?\b/.test(ownWords)) plays.push("minus 1 minus 1 counters");
   if (/\bproliferate\b/.test(ownWords)) plays.push("proliferate");
+  if (namesColorlessCreatures(ownWords)) plays.unshift("colorless creatures");
   // Last resort, when the center reader found no plan: what the theme readers see in the commander's own words
   // (detectCardTags on its text alone, not its type line or stats). Measured 2026-11-25 over 700 owned commanders: 510
   // derived no theme, so a new card with no EDHREC themes (Sarcophagus) fell back to counting the pool. A keyword the
@@ -409,6 +411,8 @@ function readCommanderPlan(commanderTexts, commanderColors = []) {
   if (freeCast && !/instant|sorcery|mana value [0-3] or less/.test(freeCast)) {
     payout.push((commanderColors || []).map((c) => String(c).toUpperCase()).includes("G") ? "stompy" : "big mana");
   }
+  // "Put a +1/+1 counter on each colorless creature you control" (Vannifar): the creatures are what the 99 must supply.
+  if (namesColorlessCreatures(own)) fuel.push("colorless creatures");
   const attacks = /whenever [^.]*?\b(?:attacks|deals combat damage)/.test(own);
   if (attacks && /^(?:hexproof|shroud|indestructible|ward)\b/m.test(own)) payout.push("voltron");
   // A token kind the commander eats is its fuel (Greta: "Sacrifice a Food: put a +1/+1 counter", "Sacrifice a Food: draw").
@@ -899,6 +903,9 @@ function cardMatchesCatalogTheme(card, resolved) {
 }
 
 function cardMatchesThemeText(card, theme) {
+  // The word "colorless" is on mana rocks and not on most colorless creatures: read what the card is. Checked against
+  // Scryfall's own color data (251 of 251 owned) and its synergy-colorless tag; see btb-gotchas.
+  if (getThemeAliases(theme).includes("colorless creatures")) return getColorlessCreatureJobs(card).length > 0;
   const resolved = resolveCatalogTheme(theme);
   if (resolved) {
     const exact = cardMatchesCatalogTheme(card, resolved);

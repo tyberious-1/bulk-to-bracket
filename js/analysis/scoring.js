@@ -770,6 +770,7 @@ const THEME_TEXT_READERS = [
   ["rad counters", /\brad counter/],
   ["connive", /\bconniv/],
   ["devoid", /\bdevoid\b/],
+  ["colorless creatures", (type, text, card) => getColorlessCreatureJobs(card).length > 0],
   ["foretell", /\bforetell/],
   ["curses", /\bcurse\b/],
   ["annihilator", /\bannihilator\b/],

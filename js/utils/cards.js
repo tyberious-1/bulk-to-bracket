@@ -246,3 +246,36 @@ function deadForColors(card, colors) {
   }
   return false;
 }
+
+// Colorless creatures (Vannifar, Evolved Enigma, 2027-01-01). card.colors is color IDENTITY, so a card's own color is read from
+// its mana cost: no colored symbol, or devoid. A card with no cost at all falls back to its identity.
+function isColorlessCard(card) {
+  if (/(?:^|\n)devoid\b/.test(getCardText(card))) return true;
+  const cost = String((card && card.manaCost) || "");
+  if (cost) return !/\{[^}]*[WUBRG][^}]*\}/i.test(cost);
+  return Array.isArray(card && card.colors) && card.colors.length === 0;
+}
+
+// How a card serves a deck that wants colorless creatures: "body" (it is one), "maker" (it creates colorless creature tokens;
+// reminder text counts, that is where Fabricate prints its Servo), "face-down" (morph, disguise, manifest, cloak: a face-down
+// creature has no color) and "payoff" (it names colorless creatures, colorless spells you cast or face-down creatures you control).
+function getColorlessCreatureJobs(card) {
+  const jobs = [];
+  const type = getCardType(card);
+  if (type.split("—")[0].includes("land")) return jobs;
+  const text = getCardText(card);
+  const own = text.replace(/\([^)]*\)/g, " ");
+  if (type.includes("creature") && isColorlessCard(card)) jobs.push("body");
+  // "create", never "creates": a token an opponent gets is not yours. The same goes for "manifests".
+  if (/\bcreate\b[^.]*\bcolorless\b[^.]*\bcreature tokens?\b/.test(text) || /\bincubate\b/.test(own)) jobs.push("maker");
+  if (/(?:^|\n)(?:mega)?morph\b|(?:^|\n)disguise\b|\bmanifest\b|\bcloak (?:a|an|the|that|those|it|two|three|x|up to)\b/.test(own)) jobs.push("face-down");
+  const castsColorless = /\bwhenever you cast a colorless spell\b(?! with mana value)|\bcolorless permanents? you control\b|\bcolorless spells (?:you cast|from)\b(?! from your hand with mana value)/;
+  if (namesColorlessCreatures(own) || castsColorless.test(own) || /\bface-down (?:creatures?|permanents?) you control\b/.test(own)) jobs.push("payoff");
+  return jobs;
+}
+
+// "another colorless creature you control", "other colorless creatures": the creatures it cares about, not a token it makes
+// ("3/3 colorless creature token") nor one it answers ("destroy target colorless creature").
+function namesColorlessCreatures(text) {
+  return /\bcolorless creatures?\b(?! tokens?\b)/.test(String(text || "").toLowerCase().replace(/\b(?:destroy|exile|counter|return|sacrifice) (?:up to \w+ )?target colorless\b/g, " "));
+}

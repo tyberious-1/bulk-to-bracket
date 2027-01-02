@@ -184,6 +184,7 @@ function getCommanderCenter(commanderTexts) {
         if (a.kind === "triggered" && a.trigger.includes("leaves-battlefield") && /^(?:when|whenever) (?!another\b|a\b|an\b|one or more\b|each\b|target\b|nontoken\b)/.test(line)) add({ kind: "leaves" });
         if (/\b(?:where x is|equal to) (?:its|this creature's|[a-z', -]{2,40}?'s) power\b/.test(line)) add({ kind: "self-power" });
         if (a.kind !== "keyword") for (const ty of readCenterTypes(bare)) add({ kind: "type", type: ty });
+        if (namesColorlessCreatures(line.replace(/\([^)]*\)/g, " "))) add({ kind: "colorless" });
         // Shapes a commander runs on that name no card type: what it does when it attacks or enters, the gear it carries,
         // the top of the library, mana that scales, a sacrifice it makes, and tapping.
         const selfSubject = /^(?:when|whenever) (?!another\b|a\b|an\b|one or more\b|each\b|target\b|nontoken\b|you\b|your\b)/.test(bare);
@@ -758,6 +759,7 @@ const ENGINE_DEVOTION_PIP_CAP = 12;
 // event or exchange (design spec, section 3). Weights are first guesses, meant to be measured.
 const CENTER_BONUS_CAP = 20;
 const CENTER_LINK_WEIGHTS = {
+  "colorless-body": 6, "colorless-maker": 6, "colorless-face-down": 6, "colorless-payoff": 10,
   "protects": 6, "damage-payoff": 6, "grants-evasion": 3, "makes-leave": 10, "comes-back-on-leave": 8, "leave-payoff": 8, "raises-power": 8,
   "supplies-power": 8, "big-power": 10, "multiplies-power": 10, "ramps-at-power": 10, "reads-power": 8, "grants-delivery": 3,
   "counts-type": 5, "boosts-type": 8, "reads-count": 8, "mech-same": 8, "fight-source": 6, "fight-body": 4, "ladder-step": 2, "ladder-etb": 6, "small-evasion": 2, "haste-body": 4, "mana-token": 4, "ninja-enabler": 6, "tap-untap": 5, "tap-haste": 4, "copy-target": 6, "pillow-piece": 8, "draw-for-hand": 5, "kw-member": 5, "big-toughness": 10, "supplies-toughness": 6, "land-matters": 6, "combat-sink": 4, "bend-fodder": 6, "story-member": 5, "life-loss": 8, "enter-member": 5, "enter-maker": 6, "scry-source": 6, "discard-source": 6, "discard-payoff": 6, "big-spell": 5, "cheap-spell": 3, "spell-copy": 8, "double-strike": 6, "extra-combat": 10, "attack-payoff": 6, "haste-giver": 4, "blink": 10, "etb-doubler": 12, "bounce-own": 6, "etb-body": 3, "attach-member": 5, "attach-helper": 8, "attach-tutor": 6, "attach-payoff": 6, "top-setup": 6, "free-cast": 6, "mana-sink": 6, "mana-doubler": 10, "untaps": 8, "tap-payoff": 6, "term-link": 6, "term-link-common": 2, "term-doubler": 10, "type-member": 5, "type-payoff": 8, "type-lord": 8, "type-maker": 6,
@@ -787,6 +789,7 @@ function getCenterLinks(card, needs) {
   const usesLabel = (label) => abilities.some((ab) => ab.effects.some((e) => e.label === label));
 
   for (const c of needs.center) {
+    if (c.kind === "colorless") for (const job of getColorlessCreatureJobs(card)) add("colorless-" + job, "colorless creature " + job);
     if (c.kind === "quantity" && /power$/.test(c.measure)) {
       if (isCreature && power >= 6) add("big-power", "power " + power);
       else if (isCreature && power >= 4) add("supplies-power", "power " + power);
